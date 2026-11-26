@@ -1,0 +1,2 @@
+Neu: „Lauti unterstützen“ öffnet eine Spendenseite (Ko-fi).
+Neu: Der QR-Code-Scanner zum Koppeln von Handys braucht keine Google-Dienste mehr.

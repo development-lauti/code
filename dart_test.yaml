@@ -1,0 +1,3 @@
+# Tests rely on real-time waits and shared singletons; running files in
+# parallel makes them flaky. Matches scripts/coverage.sh (-j 1).
+concurrency: 1

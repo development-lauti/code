@@ -1,0 +1,668 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:audio_service/audio_service.dart';
+import 'package:flutter/services.dart' show PlatformException, rootBundle;
+import 'package:just_audio/just_audio.dart';
+import 'package:lauti/datamodel/enums.dart';
+import 'dart:developer';
+import 'package:lauti/datamodel/lauti_media.dart';
+import 'package:lauti/datamodel/lauti_playlist.dart';
+import 'package:lauti/navidrome/navidrome_service.dart';
+import 'package:lauti/navidrome/subsonic_cache.dart';
+import 'package:lauti/navidrome/subsonic_cover_cache.dart';
+import 'package:lauti/stats/stats_service.dart';
+import 'package:path_provider/path_provider.dart';
+
+class LautiAudio {
+  final AudioPlayer _player = AudioPlayer(androidOffloadSchedulingEnabled: false);
+  final AudioPlayer _effectsPlayer = AudioPlayer(androidOffloadSchedulingEnabled: false);
+  bool _isDisposed = false;
+  bool _isAudioAvailable = false;
+  bool? _lastNotifiedPlaying;
+  String? _plingFilePath;
+  List<LautiMedia> _currentMediaList = [];
+  // Name of the playlist loaded via playPlaylist(), shown as the subtitle of
+  // the lock-screen/notification media controls. Empty for single items.
+  String _currentPlaylistName = '';
+  final List<void Function(bool isPlaying)> _callbacksOnPlayPause = [];
+
+  // Wall-clock tracking of actual playback time (pauses don't count), fed
+  // into StatsService for the "total playback time" stat on the History tab.
+  DateTime? _playbackSegmentStart;
+  Timer? _statsCheckpointTimer;
+
+  // On some devices the very first playback attempt after a cold app start
+  // fails with a platform-level ExoPlayer error (the audio HAL/AudioFlinger
+  // hasn't finished warming up yet) even though setAudioSource()/play()
+  // returned normally — the failure only surfaces later, asynchronously, on
+  // playbackEventStream. Re-attaching the same card then works because the
+  // pipeline is warm. Rather than leave the child with silence until they
+  // retry, remember how to replay the last play request and retry it once
+  // automatically when such an error is detected.
+  Future<void> Function()? _retryLastPlay;
+  bool _retryInFlight = false;
+  int _consecutiveRetries = 0;
+  static const _maxConsecutiveRetries = 2;
+  // The cold-start failure can also come just *after* the player reported
+  // ready/playing: media3 then throws from its audio sink a few hundred ms
+  // into the first item (seen on a Pixel 8a, IllegalArgumentException in
+  // DefaultAudioSink.getFramesPerEncodedSample). An error within this window
+  // of playback starting still counts as a cold-start failure and is retried
+  // instead of being treated as an unplayable item.
+  static const _earlyFailureWindow = Duration(seconds: 3);
+  DateTime? _playingSince;
+
+  // A media item that can't be played (feed/stream 404, server down, file
+  // gone) is skipped with a pling instead of leaving silence. The gate keeps
+  // a run of failures down to a single pling until something plays again.
+  final FailurePlingGate _failurePling = FailurePlingGate();
+  // Sources of the current play request, index-aligned with
+  // [_currentMediaList], so a failed item can be skipped by reloading the
+  // sequence at the next index.
+  List<Uri> _currentUris = [];
+  int _lastFailedIndex = -1;
+
+  LautiAudio() {
+    _player.playerStateStream.listen((state) {
+      if (state.playing) {
+        if (state.processingState == ProcessingState.completed) {
+          _endStatsSegment();
+          _notifyPlayPause(false);
+          return;
+        }
+        if (state.processingState == ProcessingState.ready) {
+          _playingSince ??= DateTime.now();
+          _failurePling.rearm();
+        }
+        _startStatsSegment();
+        _notifyPlayPause(true);
+      } else {
+        if (state.processingState == ProcessingState.completed) {
+          _isAudioAvailable = false;
+        }
+        _endStatsSegment();
+        _notifyPlayPause(false);
+      }
+    });
+    _player.playbackEventStream.listen((_) {}, onError: (Object e, StackTrace st) {
+      log('Playback error: $e');
+      _handlePlaybackError(e);
+    });
+  }
+
+  /// Called for every playback error, whether thrown by setAudioSource() or
+  /// reported later on playbackEventStream (on Android the same failure can
+  /// arrive both ways). Before the current request has played for
+  /// [_earlyFailureWindow], the request is first retried to recover from a transient cold-start
+  /// failure (see [_retryLastPlay]); after that the failing item is treated
+  /// as unplayable: pling, then continue with the next item.
+  void _handlePlaybackError(Object e) {
+    if (_isDisposed || _retryInFlight || e is PlayerInterruptedException) {
+      return;
+    }
+    final retry = _retryLastPlay;
+    // Nothing has played yet, or only for a moment: a cold-start failure.
+    final failedEarly = !_playedPastEarlyWindow;
+    if (!failedEarly) _consecutiveRetries = 0;
+    if (failedEarly &&
+        retry != null &&
+        _consecutiveRetries < _maxConsecutiveRetries) {
+      _retryInFlight = true;
+      _consecutiveRetries++;
+      Future.delayed(const Duration(milliseconds: 300), () async {
+        try {
+          if (!_isDisposed) await retry();
+        } finally {
+          _retryInFlight = false;
+        }
+      });
+      return;
+    }
+    final index = _errorIndex(e) ?? _player.currentIndex ?? 0;
+    if (index <= _lastFailedIndex) return; // same failure reported twice
+    _lastFailedIndex = index;
+    unawaited(_skipFailedItem(index));
+  }
+
+  bool get _playedPastEarlyWindow =>
+      _playingSince != null &&
+      DateTime.now().difference(_playingSince!) >= _earlyFailureWindow;
+
+  static int? _errorIndex(Object e) {
+    final details = switch (e) {
+      PlayerException(:final details) => details,
+      PlatformException(:final details) => details,
+      _ => null,
+    };
+    final index = details is Map ? details['index'] : null;
+    return index is int ? index : null;
+  }
+
+  Future<void> _skipFailedItem(int index) async {
+    _plingForFailure();
+    final next = index + 1;
+    if (next >= _currentUris.length) {
+      log('Last item failed, nothing left to play.');
+      await stop();
+      return;
+    }
+    log('Item $index failed, skipping to $next.');
+    try {
+      await _player.setAudioSource(
+        ConcatenatingAudioSource(
+            children: [for (final uri in _currentUris) AudioSource.uri(uri)]),
+        initialIndex: next,
+      );
+      await _player.play();
+    } catch (e) {
+      log('Error while skipping failed item: $e');
+      _handlePlaybackError(e);
+    }
+  }
+
+  void _plingForFailure() {
+    if (_failurePling.tryConsume()) unawaited(playPling());
+  }
+
+  /// Resets the per-request failure bookkeeping before a new play request.
+  void _beginRequest(List<LautiMedia> media, List<Uri> uris) {
+    _currentMediaList = media;
+    _currentUris = uris;
+    // Only a request that played past the early-failure window clears the
+    // retry budget; a retry of an early failure keeps counting.
+    if (_playedPastEarlyWindow) _consecutiveRetries = 0;
+    _playingSince = null;
+    _lastFailedIndex = -1;
+  }
+
+  /// Resolves the URI to play for [media], or null if it can't be played
+  /// (feed unreachable or empty, local/recorded file missing). Remote
+  /// streams that 404 only fail later, inside the player.
+  Future<Uri?> _resolveUri(LautiMedia media) async {
+    try {
+      switch (media.type) {
+        case LautiMediaType.rss:
+          final rssUrl = await media.getNextRssUrl();
+          if (rssUrl == null) {
+            log('No valid RSS URL found for media: ${media.name}');
+            return null;
+          }
+          return Uri.parse(rssUrl);
+        case LautiMediaType.subsonic:
+          return await _subsonicUri(media);
+        case LautiMediaType.local:
+          return await _existingFileUri(media.url);
+        case LautiMediaType.record:
+          if (media.url.isEmpty) {
+            log('No recording yet, playing dummy tone instead.');
+            return Uri.file(await _resolvePlingFilePath());
+          }
+          return await _existingFileUri(media.url);
+        default:
+          log('Unsupported media type: ${media.type}');
+          return null;
+      }
+    } catch (e) {
+      log('Could not resolve media ${media.name}: $e');
+      return null;
+    }
+  }
+
+  static Future<Uri?> _existingFileUri(String path) async {
+    if (await File(path).exists()) return Uri.file(path);
+    log('File not found: $path');
+    return null;
+  }
+
+  void _startStatsSegment() {
+    if (_playbackSegmentStart != null) return;
+    _playbackSegmentStart = DateTime.now();
+    _statsCheckpointTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      _flushStatsSegment(restart: true);
+    });
+  }
+
+  void _endStatsSegment() {
+    _statsCheckpointTimer?.cancel();
+    _statsCheckpointTimer = null;
+    _flushStatsSegment(restart: false);
+  }
+
+  /// Records the elapsed time since the segment started (or since the last
+  /// checkpoint) into StatsService. Called periodically while playing so a
+  /// crash/kill mid-playback only loses at most one checkpoint interval, and
+  /// on every play->pause/stop/complete transition.
+  void _flushStatsSegment({required bool restart}) {
+    final start = _playbackSegmentStart;
+    if (start == null) return;
+    final now = DateTime.now();
+    unawaited(StatsService.instance.addPlaybackDuration(now.difference(start)));
+    _playbackSegmentStart = restart ? now : null;
+  }
+
+  /// Dispose the player when it's no longer needed
+  Future<void> dispose() async {
+    if (!_isDisposed) {
+      _endStatsSegment();
+      await _player.dispose();
+      await _effectsPlayer.dispose();
+      _isDisposed = true;
+    }
+  }
+
+  /// Play a short audio cue (e.g. when a card is re-attached while its
+  /// playlist is already running) without interrupting the main playback.
+  Future<void> playPling() async {
+    try {
+      final path = await _resolvePlingFilePath();
+      await _effectsPlayer.setFilePath(path);
+      await _effectsPlayer.play();
+    } catch (e) {
+      log('Error while playing pling sound: $e');
+    }
+  }
+
+  // just_audio's setAsset() is unreliable on the Linux (media_kit) backend,
+  // so the asset is copied to a real file once and played via setFilePath,
+  // the same way local media is played elsewhere in this class. Also reused
+  // as the dummy-tone fallback for a Record slot with nothing recorded yet.
+  Future<String> _resolvePlingFilePath() async {
+    if (_plingFilePath != null) return _plingFilePath!;
+    final data = await rootBundle.load('assets/sounds/pling.wav');
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/lauti_pling.wav');
+    await file.writeAsBytes(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      flush: true,
+    );
+    _plingFilePath = file.path;
+    return _plingFilePath!;
+  }
+
+  void registerOnPlayPause(void Function(bool isPlaying) callback) {
+    _callbacksOnPlayPause.add(callback);
+  }
+
+  void deregisterOnPlayPause(void Function(bool isPlaying) callback) {
+    _callbacksOnPlayPause.remove(callback);
+  }
+
+  void _notifyPlayPause(bool isPlaying) {
+    if (_lastNotifiedPlaying == isPlaying) return;
+    _lastNotifiedPlaying = isPlaying;
+    for (final callback in _callbacksOnPlayPause) {
+      callback.call(isPlaying);
+    }
+  }
+
+  /// Check if the player is disposed
+  bool get isDisposed => _isDisposed;
+
+  /// Position within the currently playing track.
+  Stream<Duration> get positionStream => _player.positionStream;
+
+  /// Duration of the currently playing track, if known.
+  Stream<Duration?> get durationStream => _player.durationStream;
+
+  /// Index of the currently playing track within the loaded playlist.
+  Stream<int?> get currentIndexStream => _player.currentIndexStream;
+
+  /// The media item currently loaded at the player's current index, if any.
+  LautiMedia? get currentMedia {
+    final index = _player.currentIndex;
+    if (index == null || index < 0 || index >= _currentMediaList.length) {
+      return null;
+    }
+    return _currentMediaList[index];
+  }
+
+  /// Play a playlist, optionally starting at [startMedia] instead of the
+  /// first item. [startMedia] is resolved after shuffling so it still points
+  /// at the tapped item even when [PlaylistSort.shuffle] is active.
+  Future<void> playPlaylist(LautiPlaylist playlist,
+      {double volume = 1.0, LautiMedia? startMedia}) async {
+    if (playlist.media.isEmpty) {
+      log('Playlist is empty. Nothing to play.');
+      return;
+    }
+
+    _retryLastPlay = () => playPlaylist(playlist, volume: volume, startMedia: startMedia);
+    try {
+      List<LautiMedia> mediaList = List.from(playlist.media);
+
+      // Apply sorting
+      if (playlist.sort == PlaylistSort.shuffle) {
+        mediaList.shuffle();
+      }
+      // If inOrder, keep the current order
+      _currentPlaylistName = playlist.name;
+
+      // Unplayable items are dropped up front, so the indices of the
+      // sequence stay aligned with the playable media.
+      final playable = <LautiMedia>[];
+      final uris = <Uri>[];
+      for (final media in mediaList) {
+        final uri = await _resolveUri(media);
+        if (uri == null) continue;
+        playable.add(media);
+        uris.add(uri);
+      }
+      _beginRequest(playable, uris);
+      if (playable.length < mediaList.length) _plingForFailure();
+
+      if (uris.isEmpty) {
+        log('No valid audio sources to play.');
+        return;
+      }
+      final initialIndex = startMedia == null
+          ? 0
+          : playable
+              .indexWhere((m) => m.mediaId == startMedia.mediaId)
+              .clamp(0, uris.length - 1);
+      _isAudioAvailable = true;
+      await _player.setAudioSource(
+        ConcatenatingAudioSource(
+            children: [for (final uri in uris) AudioSource.uri(uri)]),
+        initialIndex: initialIndex,
+      );
+      await _player.setVolume(volume); // Set the volume
+      await _player.play();
+      log('Playlist started playing.');
+    } catch (e) {
+      log('Error while playing playlist: $e');
+      _handlePlaybackError(e);
+    }
+  }
+
+  /// Plays a music server song from the device when it was cached earlier
+  /// (even if caching is now off); otherwise streams it and, if caching is
+  /// on, downloads it in the background for next time.
+  Future<Uri> _subsonicUri(LautiMedia media) async {
+    final cached = await SubsonicCache.instance.cachedFile(media.url);
+    if (cached != null) return Uri.file(cached.path);
+    unawaited(SubsonicCache.instance.ensureCached(media.url));
+    return Uri.parse(NavidromeService.instance.getStreamUrl(media.url));
+  }
+
+  // `_player.playing` only reflects whether play() (vs pause()) was called
+  // last — once a playlist finishes on its own, just_audio leaves it true
+  // even though nothing is audible anymore. Treat a naturally-completed
+  // player as not playing so re-attaching a finished card's tag restarts it
+  // immediately instead of going through the pling/double-tap-restart flow.
+  bool isPlaying() =>
+      _player.playing && _player.processingState != ProcessingState.completed;
+  bool isAudioAvailable() => _isAudioAvailable;
+
+  /// Play a single media item
+  Future<void> playMedia(LautiMedia media) async {
+    _currentPlaylistName = '';
+    _retryLastPlay = () => playMedia(media);
+    try {
+      final uri = await _resolveUri(media);
+      _beginRequest([media], [if (uri != null) uri]);
+      if (uri == null) {
+        _plingForFailure();
+        return;
+      }
+      _isAudioAvailable = true;
+      log('Playing ${media.type.name} audio: $uri');
+      await _player.setAudioSource(AudioSource.uri(uri));
+      await _player.play();
+    } catch (e) {
+      log('Error while playing media: $e');
+      _handlePlaybackError(e);
+    }
+  }
+
+  /// Loads [media] into the player without starting playback. Used after
+  /// Kids Mode finishes a recording, so the freshly recorded file is what
+  /// the existing play button plays next, instead of the stale placeholder
+  /// (or dummy tone) source that was loaded when the card was attached.
+  Future<void> loadMedia(LautiMedia media) async {
+    _beginRequest([media], [if (media.url.isNotEmpty) Uri.file(media.url)]);
+    _currentPlaylistName = '';
+    try {
+      if (media.type == LautiMediaType.local) {
+        await _player.setFilePath(media.url);
+      } else if (media.type == LautiMediaType.record) {
+        final path = media.url.isNotEmpty ? media.url : await _resolvePlingFilePath();
+        await _player.setFilePath(path);
+      } else {
+        log('loadMedia: unsupported media type ${media.type}');
+        return;
+      }
+      _isAudioAvailable = true;
+      log('Loaded media without playing: ${media.url}');
+    } catch (e) {
+      log('Error while loading media: $e');
+    }
+  }
+
+  /// Stop playback
+  Future<void> stop() async {
+    try {
+      await _player.stop();
+      // _notifyPlayPause(false);
+      log('Playback stopped.');
+    } catch (e) {
+      log('Error while stopping playback: $e');
+    }
+  }
+
+  Future<void> seekToPrevious() async {
+    try {
+      await _player.seekToPrevious();
+      log('Playback stopped.');
+    } catch (e) {
+      log('Error while stopping playback: $e');
+    }
+  }
+
+  Future<void> seekToNext() async {
+    try {
+      await _player.seekToNext();
+      log('Playback stopped.');
+    } catch (e) {
+      log('Error while stopping playback: $e');
+    }
+  }
+
+  /// Seek forward/backward by [offset] relative to the current position,
+  /// clamped to the current track's bounds.
+  Future<void> seekRelative(Duration offset) async {
+    try {
+      final duration = _player.duration;
+      var target = _player.position + offset;
+      if (target < Duration.zero) target = Duration.zero;
+      if (duration != null && target > duration) target = duration;
+      await _player.seek(target);
+    } catch (e) {
+      log('Error while seeking: $e');
+    }
+  }
+
+  Future<void> playOrPause() async {
+    try {
+      // A naturally-completed item has nothing left to toggle — pressing
+      // play should restart it from the beginning instead of doing nothing.
+      if (_player.processingState == ProcessingState.completed) {
+        await _player.seek(Duration.zero, index: _player.currentIndex);
+        _isAudioAvailable = true;
+        await _player.play();
+        log('Restarted completed playback.');
+        return;
+      }
+      if (!_isAudioAvailable) {
+        return;
+      }
+      if (_player.playing) {
+        await _player.pause();
+        //_notifyPlayPause(false);
+      } else {
+        await _player.play();
+        //_notifyPlayPause(true);
+      }
+      log('Playback toggled.');
+    } catch (e) {
+      log('Error while toggling playback: $e');
+    }
+  }
+
+  /// Get the duration of a media in seconds
+  Future<double?> getDurationInSeconds(String url) async {
+    Duration? duration;
+    final AudioPlayer tempPlayer = AudioPlayer(
+      androidOffloadSchedulingEnabled: false,
+    );
+    try {
+      duration = await tempPlayer.setFilePath(url);
+      return (duration!.inSeconds).toDouble();
+    } catch (e) {
+      return null;
+    } finally {
+      await tempPlayer.dispose();
+    }
+  }
+}
+
+/// Publishes [audio]'s main player to the Android MediaSession, which gives
+/// the lock screen, notification shade and headset/Bluetooth buttons their
+/// media controls. Only the main player is exposed — the pling effects
+/// player and the temporary duration-probing players stay invisible there.
+/// Top-level (not a member) so fakes implementing [LautiAudio] are unaffected.
+Future<void> initSystemMediaControls(LautiAudio audio) async {
+  await AudioService.init(
+    builder: () => _LautiAudioHandler(audio),
+    config: const AudioServiceConfig(
+      androidNotificationChannelId: 'com.limonaturan.lauti.audio',
+      androidNotificationChannelName: 'Lauti playback',
+      androidNotificationIcon: 'drawable/ic_stat_lauti',
+      androidNotificationOngoing: false,
+      androidStopForegroundOnPause: true,
+    ),
+  );
+}
+
+class _LautiAudioHandler extends BaseAudioHandler with SeekHandler {
+  final LautiAudio _audio;
+  // Guards against a slow cover lookup overwriting the item of a newer track.
+  int _mediaItemGeneration = 0;
+
+  _LautiAudioHandler(this._audio) {
+    final player = _audio._player;
+    player.playbackEventStream.listen((_) => _broadcastState(),
+        onError: (Object _, StackTrace __) => _broadcastState());
+    player.playerStateStream.listen((_) => _broadcastState());
+    player.currentIndexStream.listen((_) => _broadcastMediaItem());
+    player.durationStream.listen((_) => _broadcastMediaItem());
+  }
+
+  void _broadcastState() {
+    final player = _audio._player;
+    final playing = _audio.isPlaying();
+    playbackState.add(playbackState.value.copyWith(
+      controls: [
+        MediaControl.skipToPrevious,
+        if (playing) MediaControl.pause else MediaControl.play,
+        MediaControl.skipToNext,
+      ],
+      systemActions: const {MediaAction.seek},
+      androidCompactActionIndices: const [0, 1, 2],
+      processingState: switch (player.processingState) {
+        ProcessingState.idle => AudioProcessingState.idle,
+        ProcessingState.loading => AudioProcessingState.loading,
+        ProcessingState.buffering => AudioProcessingState.buffering,
+        ProcessingState.ready => AudioProcessingState.ready,
+        ProcessingState.completed => AudioProcessingState.completed,
+      },
+      playing: playing,
+      updatePosition: player.position,
+      bufferedPosition: player.bufferedPosition,
+      speed: player.speed,
+      queueIndex: player.currentIndex,
+    ));
+  }
+
+  Future<void> _broadcastMediaItem() async {
+    final generation = ++_mediaItemGeneration;
+    final media = _audio.currentMedia;
+    if (media == null) return;
+    final album = _audio._currentPlaylistName;
+    MediaItem item(Uri? artUri) => MediaItem(
+          id: '${media.mediaId}',
+          title: media.name.isNotEmpty ? media.name : 'Lauti',
+          album: album.isNotEmpty ? album : null,
+          duration: _audio._player.duration,
+          artUri: artUri,
+        );
+    mediaItem.add(item(null));
+    if ((media.type == LautiMediaType.subsonic ||
+            media.type == LautiMediaType.rss) &&
+        media.coverArtId.isNotEmpty) {
+      final cover = await SubsonicCoverCache.instance.coverFile(media.coverArtId);
+      if (cover != null && generation == _mediaItemGeneration) {
+        mediaItem.add(item(Uri.file(cover.path)));
+      }
+    }
+  }
+
+  @override
+  Future<void> play() async {
+    if (!_audio.isPlaying()) await _audio.playOrPause();
+  }
+
+  @override
+  Future<void> pause() async {
+    if (_audio.isPlaying()) await _audio.playOrPause();
+  }
+
+  @override
+  Future<void> stop() async {
+    await _audio.stop();
+    await super.stop();
+  }
+
+  @override
+  Future<void> seek(Duration position) => _audio._player.seek(position);
+
+  @override
+  Future<void> skipToNext() => _audio.seekToNext();
+
+  @override
+  Future<void> skipToPrevious() => _audio.seekToPrevious();
+}
+
+/// Lets one failure pling through, then stays closed until [rearm] is
+/// called (when something actually played), so a run of unplayable items
+/// produces a single pling instead of one per item.
+class FailurePlingGate {
+  bool _armed = true;
+
+  /// Returns true if a pling should play now, and closes the gate.
+  bool tryConsume() {
+    if (!_armed) return false;
+    _armed = false;
+    return true;
+  }
+
+  void rearm() => _armed = true;
+}
+
+class LautiAudioFactory {
+  static LautiAudio? _instance;
+  static LautiAudio Function()? _factory;
+  static LautiAudio create() => (_factory ?? () => _getInstance())();
+  static void register(LautiAudio Function()? factory) {
+    _factory = factory;
+  }
+
+  static LautiAudio _getInstance() {
+    _instance ??= LautiAudio();
+    return _instance!;
+  }
+
+  static void reset() {
+    _factory = null;
+  }
+}

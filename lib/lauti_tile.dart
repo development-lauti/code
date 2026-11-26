@@ -1,0 +1,768 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'dart:io';
+import 'dart:math';
+import 'dart:ui' show ImageFilter;
+import 'card_settings.dart';
+import 'l10n/app_localizations.dart';
+import 'navidrome/subsonic_cover_cache.dart';
+import 'datamodel/lauti.dart';
+
+/// Speed dial entry in the shared neutral style (surfaceContainerHigh), so
+/// every dial looks the same and only the main button carries accent colour.
+SpeedDialChild lautiSpeedDialChild(
+  BuildContext context, {
+  required IconData icon,
+  required String label,
+  required VoidCallback onTap,
+}) {
+  final scheme = Theme.of(context).colorScheme;
+  return SpeedDialChild(
+    child: Icon(icon),
+    backgroundColor: scheme.surfaceContainerHigh,
+    foregroundColor: scheme.onSurface,
+    label: label,
+    onTap: onTap,
+  );
+}
+
+class LautiTile extends StatelessWidget {
+  final Widget child;
+  final String title;
+  final Color? backgroundColor;
+  const LautiTile(
+      {super.key,
+      required this.child,
+      this.title = 'no_title',
+      this.backgroundColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+        child: Container(
+      color: backgroundColor,
+      alignment: Alignment.topLeft,
+      padding: EdgeInsets.all(8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != 'no_title')
+            Text(title,
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          child
+        ],
+      ),
+    ));
+  }
+}
+
+class LautiSectionHeader extends StatelessWidget {
+  final String text;
+  const LautiSectionHeader(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, top: 16, bottom: 4),
+      child: Text(
+        text.toUpperCase(),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.8,
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+        ),
+      ),
+    );
+  }
+}
+
+class LautiEmptyState extends StatelessWidget {
+  final String imageAsset;
+  final String? message;
+  final Widget? child;
+  const LautiEmptyState(
+      {super.key, required this.imageAsset, this.message, this.child});
+
+  // Visual whitespace to leave above the FAB (and, when there's a child,
+  // between the message and the child, so the two gaps match).
+  static const double _fabGap = 36;
+  static const double fabClearance = _fabGap + 56 + 16;
+  // Bottom padding needed to reserve that much visible space above the FAB:
+  // the gap itself plus the extended FAB's own height (56) and its bottom
+  // margin (16).
+  static const double _bottomGap = _fabGap + 56 + 16;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: Center(
+            child: Theme.of(context).brightness == Brightness.dark
+                ? const SizedBox.shrink()
+                : FractionallySizedBox(
+                    widthFactor: 0.6,
+                    heightFactor: 0.6,
+                    child: Image.asset(imageAsset, fit: BoxFit.contain),
+                  ),
+          ),
+        ),
+        Padding(
+          padding:
+              const EdgeInsets.only(bottom: _bottomGap, left: 24, right: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (message != null) Text(message!, textAlign: TextAlign.center),
+              if (child != null) const SizedBox(height: _fabGap),
+              if (child != null) child!,
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Permanently reserved bottom area of the Cards page that shows the next
+/// step of the inline product tour. A short fade zone at its top edge blends
+/// it into the content above instead of drawing a hard line.
+class TourStepArea extends StatelessWidget {
+  final String text;
+  const TourStepArea({super.key, required this.text});
+
+  static const double _fadeHeight = 28;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = Theme.of(context).scaffoldBackgroundColor;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: -_fadeHeight,
+          height: _fadeHeight,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [bg.withValues(alpha: 0), bg],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Container(
+          key: const ValueKey('tour-step-area'),
+          width: double.infinity,
+          color: bg,
+          padding: const EdgeInsets.only(
+              left: 24,
+              right: 24,
+              top: 12,
+              bottom: LautiEmptyState.fabClearance),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: Text(text, key: ValueKey(text), textAlign: TextAlign.center),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+int _stringToSeed(String input) {
+  int hash = 0;
+  for (int i = 0; i < input.length; i++) {
+    hash = input.codeUnitAt(i) + ((hash << 5) - hash);
+  }
+  return hash.abs();
+}
+
+Color _seedToColor(int seed) {
+  final Random random = Random(seed);
+  return Color.fromARGB(
+    0xFF,
+    100 + random.nextInt(156),
+    100 + random.nextInt(156),
+    100 + random.nextInt(156),
+  );
+}
+
+List<Color> generateColorPaletteFromString(String input, int count) {
+  int seed = _stringToSeed(input);
+  Color baseColor = _seedToColor(seed);
+
+  HSLColor baseHsl = HSLColor.fromColor(baseColor);
+  final Random random = Random(seed);
+
+  List<Color> colors = [];
+
+  for (int i = 0; i < count; i++) {
+    double hueShift = ((random.nextDouble() * 40) - 20);
+    double newHue = (baseHsl.hue + hueShift) % 360;
+
+    double saturation = (baseHsl.saturation * (0.7 + 0.6 * random.nextDouble()))
+        .clamp(0.4, 1.0);
+    double lightness =
+        (baseHsl.lightness * (0.7 + 0.6 * random.nextDouble())).clamp(0.3, 0.9);
+
+    colors.add(
+      HSLColor.fromAHSL(1.0, newHue, saturation, lightness).toColor(),
+    );
+  }
+
+  return colors;
+}
+
+/// Corner radius of avatars; matches the Material 3 FAB.
+const double kAvatarRadius = 16;
+
+class CardAvatar extends StatelessWidget {
+  final String id;
+
+  /// Tint with the theme's icon-square colour (`primaryContainer`, as on the
+  /// Extras page) instead of the id-derived hues; used on the set overview.
+  final bool tinted;
+
+  /// Base colour for [tinted]; defaults to `primaryContainer`.
+  final Color? tintColor;
+
+  /// Box size and corner radius; default to the standard 60×60 avatar. The
+  /// pixel pattern is scaled to cover the box, so non-square boxes work.
+  final double width;
+  final double height;
+  final double borderRadius;
+
+  /// Keep the cells at standard-avatar size and add more of them to fill the
+  /// box, instead of scaling the 4×4 pattern up (which blurs into a flat
+  /// colour on large areas such as the drawer header).
+  final bool tiled;
+
+  const CardAvatar(this.id,
+      {super.key,
+      this.tinted = false,
+      this.tintColor,
+      this.width = 60,
+      this.height = 60,
+      this.borderRadius = kAvatarRadius,
+      this.tiled = false,
+      this.tintVariation = 0.25,
+      this.cellSize = _defaultCellSize});
+
+  /// Edge length of one cell on the standard 60×60 avatar.
+  static const double _defaultCellSize = 15;
+
+  /// Cell edge length for [tiled]; larger values give wider areas of similar
+  /// colour (the blur scales along).
+  final double cellSize;
+
+  /// How strongly the per-pixel lightness variation of the generated palette
+  /// shows through on a tinted avatar.
+  final double tintVariation;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget pattern;
+    if (tiled) {
+      pattern = LayoutBuilder(builder: (context, constraints) {
+        final cols = (constraints.maxWidth / cellSize).ceil().clamp(1, 1000);
+        final rows = (constraints.maxHeight / cellSize).ceil().clamp(1, 1000);
+        return FittedBox(
+          fit: BoxFit.cover,
+          clipBehavior: Clip.hardEdge,
+          child: SizedBox(
+              width: cols * cellSize,
+              height: rows * cellSize,
+              child: _grid(context, cols, rows,
+                  blur: 10 * cellSize / _defaultCellSize)),
+        );
+      });
+    } else {
+      pattern = FittedBox(
+        fit: BoxFit.cover,
+        clipBehavior: Clip.hardEdge,
+        child: SizedBox(
+            width: 60, height: 60, child: _grid(context, 4, 4, blur: 10)),
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: Container(
+        width: width,
+        height: height,
+        color: Colors.black12,
+        child: pattern,
+      ),
+    );
+  }
+
+  Widget _grid(BuildContext context, int cols, int rows,
+      {required double blur}) {
+    var colors = generateColorPaletteFromString(id, cols * rows);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    if (tinted) {
+      final base = HSLColor.fromColor(
+          tintColor ?? Theme.of(context).colorScheme.primaryContainer);
+      final lights = [for (final c in colors) HSLColor.fromColor(c).lightness];
+      final mean = lights.reduce((a, b) => a + b) / lights.length;
+      colors = [
+        for (final l in lights)
+          base
+              .withLightness(
+                  (base.lightness + (l - mean) * tintVariation).clamp(0.0, 1.0))
+              .toColor()
+      ];
+    }
+    final dim = dark ? 0.6 : 1.0;
+    final matrix = <double>[
+      dim,
+      0,
+      0,
+      0,
+      0,
+      0,
+      dim,
+      0,
+      0,
+      0,
+      0,
+      0,
+      dim,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+    ];
+
+    Widget grid = ImageFiltered(
+      imageFilter: ImageFilter.blur(
+        sigmaX: blur,
+        sigmaY: blur,
+        tileMode: TileMode.clamp,
+      ),
+      child: GridView.builder(
+        itemCount: colors.length,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: cols,
+        ),
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        itemBuilder: (context, index) {
+          return ColoredBox(
+            color: colors[index],
+          );
+        },
+      ),
+    );
+    if (dark && !tinted) {
+      grid =
+          ColorFiltered(colorFilter: ColorFilter.matrix(matrix), child: grid);
+    }
+    return grid;
+  }
+}
+
+/// Settings-row avatar: the tinted pixel-art avatar for [id] (unique per
+/// setting) with the setting's [icon] centred on top.
+class SettingsIconAvatar extends StatelessWidget {
+  final String id;
+  final IconData icon;
+
+  /// Shifts [icon] from the centre, for glyphs whose visual centre is off
+  /// (e.g. `phonelink_lock`, whose phone sits right of the glyph's middle).
+  final Offset iconOffset;
+
+  const SettingsIconAvatar(this.id, this.icon,
+      {super.key, this.iconOffset = Offset.zero});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onPrimaryContainer;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        CardAvatar(id, tinted: true),
+        Transform.translate(
+          offset: iconOffset,
+          child: Icon(icon, size: 28, color: color),
+        ),
+      ],
+    );
+  }
+}
+
+/// Rounded-square 60×60 avatar showing an album/podcast cover (music server,
+/// feed image or embedded in a local file), falling back to
+/// the pixel-art [CardAvatar] for [id] while the cover loads, when there is
+/// none ([coverArtId] null/empty), or when it can't be fetched.
+class CoverArtAvatar extends StatefulWidget {
+  final String id;
+  final String? coverArtId;
+
+  final bool tinted;
+
+  const CoverArtAvatar(this.id,
+      {super.key, this.coverArtId, this.tinted = false});
+
+  @override
+  State<CoverArtAvatar> createState() => _CoverArtAvatarState();
+}
+
+class _CoverArtAvatarState extends State<CoverArtAvatar> {
+  Future<File?>? _cover;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCover();
+  }
+
+  @override
+  void didUpdateWidget(CoverArtAvatar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.coverArtId != widget.coverArtId) _loadCover();
+  }
+
+  void _loadCover() {
+    final id = widget.coverArtId;
+    _cover = id == null || id.isEmpty
+        ? null
+        : SubsonicCoverCache.instance.coverFile(id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = CardAvatar(widget.id, tinted: widget.tinted);
+    if (_cover == null) return fallback;
+    return FutureBuilder<File?>(
+      future: _cover,
+      initialData: SubsonicCoverCache.instance.knownFile(widget.coverArtId!),
+      builder: (context, snapshot) {
+        final file = snapshot.data;
+        if (file == null) return fallback;
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(kAvatarRadius),
+          child: Image.file(
+            file,
+            width: 60,
+            height: 60,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => fallback,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Shared row chrome used by cards, sets, and playlist items: an avatar, a
+/// gap, then arbitrary [content], inside a fixed-height bordered box.
+class LautiListRow extends StatelessWidget {
+  final String avatarId;
+
+  /// Music server cover shown instead of the pixel-art avatar, if set.
+  final String? coverArtId;
+  final bool tinted;
+  final Widget content;
+  final VoidCallback? onTap;
+
+  /// Row background; defaults to the theme's surface.
+  final Color? color;
+
+  const LautiListRow({
+    super.key,
+    required this.avatarId,
+    this.coverArtId,
+    this.tinted = false,
+    required this.content,
+    this.onTap,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: color,
+      child: InkWell(
+        onTap: onTap,
+        child: Ink(
+          decoration: cardDecoration,
+          padding: const EdgeInsets.all(8),
+          height: 80,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              CoverArtAvatar(avatarId, coverArtId: coverArtId, tinted: tinted),
+              const SizedBox(width: 15, height: 0),
+              content,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Whether a [SwipeActionListItem] offers a play action on top of delete.
+enum SwipeActionMode { deleteOnly, deleteAndPlay }
+
+/// Swipeable list row used for cards, playlist items, and sets.
+///
+/// Swiping left reveals a trash icon on red, but only slides [child] by a
+/// fixed [_revealWidth] — completing the swipe pins it open rather than
+/// deleting; [onDelete] only fires when the revealed trash icon is tapped.
+/// Swiping right (when [mode] is [SwipeActionMode.deleteAndPlay]) reveals a
+/// play icon on green and fires [onPlay] as soon as the drag passes a
+/// threshold, snapping straight back afterwards instead of staying open.
+///
+/// Only one instance can be pinned open at a time (app-wide): opening a new
+/// one automatically slides any previously-open item back closed.
+class SwipeActionListItem extends StatefulWidget {
+  final Widget child;
+  final SwipeActionMode mode;
+  final VoidCallback onDelete;
+  final VoidCallback? onPlay;
+
+  const SwipeActionListItem({
+    super.key,
+    required this.child,
+    required this.onDelete,
+    this.mode = SwipeActionMode.deleteAndPlay,
+    this.onPlay,
+  }) : assert(mode != SwipeActionMode.deleteAndPlay || onPlay != null);
+
+  @override
+  State<SwipeActionListItem> createState() => _SwipeActionListItemState();
+
+  /// Slides shut whichever [SwipeActionListItem] is currently pinned open, if
+  /// any. Called on every navigation event (see [SwipeActionNavigatorObserver])
+  /// and by list pages when the user taps a row to navigate away, so a
+  /// pinned-open trash icon never lingers when the page is revisited.
+  static void closeOpen() =>
+      _SwipeActionListItemState._openInstance?._forceClose();
+}
+
+/// Registered as a [MaterialApp.navigatorObservers] entry so that any
+/// navigation — pushing a new page or returning to a previous one — closes
+/// whichever [SwipeActionListItem] happens to be pinned open.
+class SwipeActionNavigatorObserver extends NavigatorObserver {
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    SwipeActionListItem.closeOpen();
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    SwipeActionListItem.closeOpen();
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    SwipeActionListItem.closeOpen();
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    SwipeActionListItem.closeOpen();
+  }
+}
+
+class _SwipeActionListItemState extends State<SwipeActionListItem> {
+  static const double _revealWidth = 72.0;
+  static const double _openThresholdFraction = 0.4;
+  static const Duration _releaseSnapDuration = Duration(milliseconds: 200);
+
+  // Tracks whichever SwipeActionListItem (across the whole app) is currently
+  // pinned open, so opening a new one slides any previously-open item back.
+  static _SwipeActionListItemState? _openInstance;
+
+  double _dragExtent = 0;
+  bool _isDragging = false;
+
+  bool get _canPlay => widget.mode == SwipeActionMode.deleteAndPlay;
+
+  void _forceClose() {
+    if (!mounted) return;
+    setState(() {
+      _dragExtent = 0;
+      _isDragging = false;
+    });
+  }
+
+  void _clearOpenInstanceIfSelf() {
+    if (identical(_openInstance, this)) {
+      _openInstance = null;
+    }
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    final openInstance = _openInstance;
+    if (openInstance != null && !identical(openInstance, this)) {
+      openInstance._forceClose();
+    }
+    setState(() {
+      _isDragging = true;
+      final maxExtent = _canPlay ? _revealWidth : 0.0;
+      _dragExtent =
+          (_dragExtent + details.delta.dx).clamp(-_revealWidth, maxExtent);
+    });
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    setState(() {
+      _isDragging = false;
+      if (_dragExtent <= -_revealWidth * _openThresholdFraction) {
+        _dragExtent = -_revealWidth;
+        _openInstance = this;
+      } else if (_canPlay &&
+          _dragExtent >= _revealWidth * _openThresholdFraction) {
+        _dragExtent = 0;
+        _clearOpenInstanceIfSelf();
+        widget.onPlay!();
+      } else {
+        _dragExtent = 0;
+        _clearOpenInstanceIfSelf();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _clearOpenInstanceIfSelf();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragUpdate: _onDragUpdate,
+      onHorizontalDragEnd: _onDragEnd,
+      child: Stack(
+        children: [
+          if (_canPlay)
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: _revealWidth,
+              child: Container(
+                color: Colors.green,
+                alignment: Alignment.center,
+                child: const Icon(Icons.play_arrow, color: Colors.white),
+              ),
+            ),
+          Positioned(
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: _revealWidth,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                _clearOpenInstanceIfSelf();
+                widget.onDelete();
+              },
+              child: Container(
+                color: Colors.red,
+                alignment: Alignment.center,
+                child: const Icon(Icons.delete, color: Colors.white),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: AnimatedContainer(
+              duration: _isDragging ? Duration.zero : _releaseSnapDuration,
+              curve: Curves.easeOut,
+              transform: Matrix4.translationValues(_dragExtent, 0, 0),
+              child: widget.child,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Rounded info banner: icon (or custom [leading]) plus a bold coloured label.
+/// Shared by the music server connection status and the NFC notice.
+class LautiStatusBanner extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String label;
+  final Widget? leading;
+  const LautiStatusBanner(
+      {super.key,
+      required this.icon,
+      required this.color,
+      required this.label,
+      this.leading});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          leading ?? Icon(icon, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(color: color, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown only when the device has no (enabled) NFC reader.
+class NfcStatusBanner extends StatefulWidget {
+  const NfcStatusBanner({super.key});
+
+  @override
+  State<NfcStatusBanner> createState() => _NfcStatusBannerState();
+}
+
+class _NfcStatusBannerState extends State<NfcStatusBanner> {
+  bool _unavailable = false;
+
+  @override
+  void initState() {
+    super.initState();
+    NfcFactory.getInstance().isAvailable().then((ok) {
+      if (mounted && !ok) setState(() => _unavailable = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_unavailable) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: LautiStatusBanner(
+        icon: Icons.nfc,
+        color: Theme.of(context).colorScheme.error,
+        label: AppLocalizations.of(context)!.textNfcNotAvailable,
+      ),
+    );
+  }
+}

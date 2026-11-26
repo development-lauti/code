@@ -1,0 +1,180 @@
+# Architecture
+
+How Lauti is put together: a map of the code and the reasons behind the non-obvious parts. Names here (files, types, methods) can be searched for; for the details, read the code. Commands and must-follow rules are in [`CLAUDE.md`](../CLAUDE.md).
+
+## Bird's-eye view
+
+Lauti is a Flutter app (Android, with Linux desktop for development) that plays audio when a child holds an NFC tag to the phone. Parents assign media to cards in **parent mode**; **Kids Mode** is a locked full-screen overlay where attaching a card plays its playlist.
+
+## Code map
+
+### Domain model — `lib/datamodel/`
+
+```
+Lauti (root)
+ ├── LautiSetOverview  (loads/manages all sets)
+ │    └── LautiSet     (named collection of cards, e.g. "Bedtime stories")
+ │         └── LautiCard  (one physical NFC tag)
+ │              └── LautiPlaylist  (media assigned to the card)
+ │                   └── LautiMedia (one audio item: local file, RSS feed, music server track, or recording)
+ ├── LautiAudio        (audio player via just_audio)
+ └── History           (recently played playlists)
+```
+
+The classes use a **callback-based observer pattern**, with no Provider/Riverpod/Bloc. Domain objects expose `onModify(callback)` / `offModify(callback)`, and widgets call `setState` inside those callbacks.
+
+### Storage — `lib/storage/`
+
+- `LautiDb` opens `lauti_domain.db` (SQLite) with these tables: `lauti_sets`, `lauti_cards`, `lauti_playlists`, `lauti_media`, `lauti_history`, `lauti_feeds`, plus (v6) `lauti_couplings` and `lauti_file_hashes` for coupled sets (v7/v8 added coupling columns). Desktop uses `sqflite_common_ffi`, Android the standard `sqflite` driver.
+- `LautiRepository` is a singleton with CRUD methods for all entities. It uses record DTOs (`SetRecord`, `CardRecord`, `PlaylistRecord`, `MediaRecord`, `HistoryRecord`).
+- Startup order: `LautiDb.initialize()` → `Lauti()` → `Lauti.initialize()` (loads sets and history).
+
+**Persistence rules:** each domain object has a `_isPersistedToDb` flag (except `LautiMedia`, which always saves). Setters call `unawaited(_save())` only when the flag is set. A new object becomes persisted via `markPersistedToDb()` after its first insert.
+
+- New card: `LautiSet._saveNewCard()` saves the playlist, then the card, then calls `card.markPersistedToDb()`.
+- Sets are persisted by `LautiSetOverview.addSet()` and loaded via `LautiSetOverview.load()`.
+- History entries are written in `History.addPlaylist()` and pruned to 200 rows.
+
+### NFC
+
+`Nfc` is abstract (`lib/datamodel/lauti.dart`). On Android, `_NfcImpl` wraps `nfc_manager` and reads the ISO 14443 UID as a hex string (`aa:bb:cc:dd`). On Linux, `NfcLinuxImpl` exposes `simulateCardAttached(cardId)`. `NfcFactory` is a singleton, so tests can inject their own implementation.
+
+The manifest declares `android.hardware.nfc` as optional (`required="false"`), so Google Play also offers Lauti to devices without NFC. There `_NfcImpl` never starts a session, and `NfcStatusBanner` says that cards can't be scanned. Imported or joined (coupled) sets and the card-list Kids Mode still work.
+
+What happens when a tag is scanned:
+- **Parent mode:** `LautiSet._digestCard()` adds the card to the set or updates it, and fires `_saveNewCard` async.
+- **Kids mode:** `LautiSet._playMedia()` plays the card's playlist at the set's `maxVolume` (see [Pling](#pling) for re-attach and edge cases).
+
+### Mode switching and password
+
+`Lauti.setMode(LautiMode)` toggles between `parent` and `kid`. Kids Mode shows a full-screen black overlay (`KidsModeCard`) with 4 circular buttons. To exit, the parent presses them in the saved sequence.
+
+What else the overlay shows is the set's `LautiSet.kidsModeControls` (`KidsModeControls` in `enums.dart`). Parents choose it in `KidsModeSettingsPanel`, which is pinned above the card list:
+- `none`: only the 4 buttons; NFC cards start playback.
+- `buttons`: sideways transport buttons (previous, play/pause, next, record) above the 4 buttons.
+- `list`: for older kids. Always dark (`lautiTheme(Brightness.dark)`, `theme_settings.dart`). From top to bottom: a read-only list of the set's cards with media, the parent mode's `AudioPlayerBar` (shown once something has played), and the 4 buttons. Rows show only the cover and the card's name. A card with a Record slot gets its record button above the bar; while recording, pause/resume and stop replace the bar so playback can't start over the recording. Tapping a row calls `LautiSet.playCard()`, which is the same path as attaching the tag (counters, history, re-attach pling). Rows can't be opened, swiped or edited, and their order is frozen when Kids Mode opens so a tapped card doesn't jump to the top.
+
+`isAudioControlEnabled` is derived (`!= none`). The choice is stored in the old boolean column `lauti_sets.is_audio_control_enabled` as 0/1/2, so no migration was needed. Exports and sync snapshots write `kidsModeControls` by name and keep the boolean `isAudioControlEnabled` for older versions (reading falls back to it). The snapshot signature only gains a `controls=list` line for the list, so sets coupled before it existed keep their signatures.
+
+`PasswordService` (`lib/extras_password.dart`) has three internal states: `display`, `edit`, `kids`. The password is exactly 4 distinct button indices, stored via `shared_preferences`.
+
+### Audio — `lib/datamodel/lauti_audio.dart`
+
+`LautiAudio` wraps `just_audio`'s `AudioPlayer` (plus a second player for sound effects). `playPlaylist()` builds a `ConcatenatingAudioSource` and respects `PlaylistSort` (inOrder / shuffle) and `PlaylistPlayMode` (all / one). On Linux it needs `JustAudioMediaKit.ensureInitialized()`.
+
+For RSS media, `LautiMedia.getNextRssUrl()` fetches the feed at play time (latest or random episode). `CustomRssFeed` (`lib/rss_parser.dart`) does the HTTP fetch and XML parsing.
+
+The main player is published to the Android MediaSession (`initSystemMediaControls`), which gives the lock screen, notification and headset buttons their controls.
+
+**Cold-start retry:** on some devices the first playback after a cold start fails asynchronously (the audio HAL isn't warm yet). The error can even arrive a few hundred ms *after* the player reported ready/playing: on a Pixel 8a, media3 1.4.1 throws `IllegalArgumentException` from `DefaultAudioSink.getFramesPerEncodedSample`. Until a request has played for `_earlyFailureWindow` (3 s), `_handlePlaybackError` retries the request up to 2 times instead of skipping the item with a pling.
+
+#### Pling
+
+`assets/sounds/pling.wav`, played on the effects player so main playback isn't interrupted. It plays when:
+
+- **A playing card is re-attached.** A quick second re-attach within the restart window restarts the playlist instead (`LautiSet._playMedia`).
+- **Kids Mode sees an unknown card or a card without media.** The child still gets feedback that the tag was read.
+- **An item is unplayable.** Failing or empty feeds and missing local/recorded files are dropped before playback. Stream errors (404, server down) are skipped at runtime by reloading the sequence at the next index, but only once the cold-start retries are used up. On Android the same error can arrive both from `setAudioSource` and on `playbackEventStream`, so failures are de-duplicated by index.
+- **A Record slot has nothing recorded yet.** The pling is the dummy tone, so a Record card never plays silence.
+
+`FailurePlingGate` limits a run of failures to one pling. It is re-armed only when something has actually played.
+
+#### Record media type (voice messages)
+
+`LautiMediaType.record` is the fourth media type, alongside `local`/`rss`/`subsonic`. A playlist with a Record slot may contain **only** that one item: `LautiSpeedDial` (`lib/datamodel/lauti_playlist.dart`) offers "Record" only while the playlist is empty, and hides the other add-options once a Record item exists.
+
+- Adding one creates an empty placeholder via `LautiMedia.markAsRecordPlaceholder()`.
+- Recording happens live in Kids Mode (`lib/kids_mode.dart`), not in the playlist editor. When the card is attached, a red-dot button starts/pauses/resumes/stops a recording via `LautiRecorder` (`lib/datamodel/lauti_recorder.dart`, wrapping the `record` package). The button only shows when `LautiSet.isAudioControlEnabled` is on. On stop, `LautiMedia.recordedFileUrl =` persists the path.
+- `LautiSet.currentlyPlayingCard` tells the record button which card is attached, so it acts on that card's Record slot.
+- Recording on Linux needs `parecord`, `pactl` and `ffmpeg` installed.
+
+### Music server (Subsonic) — `lib/navidrome/`
+
+`NavidromeService` (singleton) talks to any Subsonic-compatible server (Navidrome, Airsonic, Gonic, …) with token auth (MD5 + salt). Endpoints: `/rest/ping`, `/rest/search3`, `/rest/getSong`, `/rest/stream`, `/rest/getCoverArt`. API version `1.16.1`.
+
+- `MusicServerListTile` (Extras page) shows the hostname and live connection status. `MusicServerSettingsPage` has URL/user/password, "Test connection" / "Save", and a "Keep songs on device" switch.
+- Durations come from `search3`. Rows saved with `0` are backfilled via `getSong` when first shown (`LautiMedia.refreshSubsonicDurationIfMissing()`).
+
+**Offline cache** (`subsonic_cache.dart`): songs are stored as `<songId>.mp3` under `getApplicationSupportDirectory()/subsonic_cache/`. Downloads only happen while `NavidromeService.isCacheEnabled` is on (pref `navidrome_cache_enabled`, default off). Turning it on, or importing a set with music-server items, calls `cacheAll()`. Playback (`LautiAudio._subsonicUri`) uses a cached file whenever one exists, even with the switch off. Otherwise it streams and triggers a background download. `pruneUnused()` deletes files no `lauti_media` row references anymore, and runs after deleting a music-server item, a card or a set.
+
+**Covers** (`subsonic_cover_cache.dart`): music-server rows store `album_id` and `cover_art_id`, taken from `search3` or backfilled by `refreshSubsonicInfoIfMissing()`. `SubsonicCoverCache` downloads covers into `subsonic_covers/` on first display. This is always on and pruned together with the song cache. `cacheAll()` runs after a set import (once `refreshSubsonicInfoIfMissing()` has backfilled missing album/cover ids, which retries if the server was unreachable), at startup, and when the song-download switch is turned on, so imported sets get covers even if the first attempt failed. Exports carry cover ids only, never image bytes. For podcasts, an rss row stores the feed's channel image URL (`CustomRssFeed.channelImageUrl`) in the same `cover_art_id` column. Ids starting with `http` are downloaded directly (`u_<md5>.img`), and older rows are backfilled by `refreshRssInfoIfMissing()`. Local files store the cover embedded in their tags (ID3v2 APIC, MP4 covr, FLAC/OGG picture, read with `audio_metadata_reader` in an isolate) as `local_<md5 of image>`. The image goes into the same cache dir, so the tracks of one album share an id. Local ids are never downloaded and never exported. `localUrl` extracts the cover, and `refreshLocalCoverIfMissing()` backfills older and imported rows, or rows whose cached image is gone. `CoverArtAvatar` / `LautiListRow(coverArtId:)` fall back to the pixel-art `CardAvatar`. A card shows a cover only if all its items share one (`LautiPlaylist.singleAlbumCoverArtId`: one music-server album, or all rss items or all local items with the same cover).
+
+### Coupled sets — `lib/sync/`
+
+Two or more phones that use the **same physical NFC cards** can share one set. Cards are matched by tag UID, so different tags don't match. Phones only sync with each other on the same Wi-Fi, with lauti open on both; there is no internet relay.
+
+- **Pairing.** "Couple this Set" (⋮ menu on the Cards tab and on a set page) calls `CouplingService.couple(setId, approve: …)`. For an uncoupled set this creates a couple group (`coupleId` plus a random 32-byte `groupKey`). It always creates a **one-time** `InviteCode` (`LAUTI-COUPLE|2|token|hostDeviceId|setName`), shown as a QR code with a "Copy code" button. The code doesn't contain the group key.
+  - The token is 32 random bytes. The joiner sends `{op: join, device}`, sealed with the token, under `inviteTag` = sha256(`lauti-invite:<token>`). Phone A then asks its user "Allow this phone to join?" (`approve`, capped at 2 min). Allow or Deny, the code is used up and the sheet shows a fresh one; a second request while the question is open gets `busy`. Only on Allow does phone A reply with `coupleId` and `groupKey`, sealed with the token. Open codes live in memory (`_invites`) and `closeInvite()` withdraws them when the sheet closes.
+  - The group stays pending (in memory only, no title icon, not announced) until the first phone joins with `hello`. Closing the sheet before a phone was allowed in leaves the set uncoupled.
+  - The other phone uses "Join another phone's Set" to scan (`ScanCodePage`, `flutter_zxing`: zxing-cpp, no ML Kit, so it's F-Droid-clean) or paste the code, waits for the approval and fetches the manifest. Where the set goes depends on where "Join another phone's Set" was opened (`JoinTarget`):
+    - From Cards ⋮ (while the Cards tab isn't coupled), it always goes to the Cards tab, after confirming to replace existing cards.
+    - From the Sets speed dial, it is always a new named set; the name is prefilled from phone 1. `LautiSetOverview.reload()` notifies the overview (`registerOnChanged`), so the set shows right away.
+  - A refusal shows its own message (`SyncException.isDenied`). While receiving, the sheet says "Preparing…" until the files this phone lacks are known (it hashes its local audio first), then shows the percentage.
+  - In the ⋮ menu sheets, Export and the coupling entries form their own block (`showMenuSheet(sharing: …)`), between the set actions and the Kids Mode settings.
+  - Any member can show a code, so a third phone can join from any of them.
+- **Identity and crypto.** Each phone has a secp256k1 keypair (`DeviceIdentity`, in shared_preferences); its x-only public key is the device id. Everything exchanged is sealed under the group key (`SyncCrypto`: AES-256-CTR plus HMAC-SHA256, encrypt-then-MAC, with keys derived from the group key; not AES-GCM, because pointycastle's GCM runs at ~1 MB/s and blocked the UI while receiving songs). Groups are found by `coupleTag` = sha256 of the couple id.
+- **Members and new keys.** `lauti_couplings.members` (v8) lists the other phones known to be in the group: the inviting phone adds a phone it allowed in, the joiner adds the inviting phone, and anyone sending a valid announcement is added.
+  - When a phone uncouples, it makes a new `coupleId`/`groupKey` and seals it once per remaining member with a key only the two can derive (sha256 of `lauti-rekey:` + their ECDH secret, `sharedSecret` in `device_ecdh.dart`), then forgets the group.
+  - The `{left: true, rekey}` announcement under the old tag is kept as a *leave notice* (`_LeaveNotice`, shared_preferences `lauti.sync.pending_leaves.<deviceId>`) until every member it names got it: it is delivered whenever such a member shows up on the Wi-Fi (`onDeviceReachable`, `refresh`). Notices expire after 90 days. Links keep running while notices are pending.
+  - A remaining phone accepts the new key only from a device in its member list, then switches (`SetCoupling.rekey`) and announces under the new tag. A request is answered with the key it came with, even if it moved the group.
+  - Members the leaving phone didn't know (it never met them on the Wi-Fi) get the new key from a phone that switched: it queues a `{moved: true, gone, rekey}` notice of its own, sealed per pair the same way and accepted only from a known member.
+  - This needs the device's private key (`CouplingService.privateKey`, from `DeviceIdentity`); without it (most tests) keys stay. A phone that is lost, rather than uncoupled, can't be cut off this way.
+- **Versions.**
+  - A version is a UTC millisecond datetime. `lauti_couplings` stores, per set:
+    - `base_version`: what this phone has.
+    - `lineage`: the versions it builds on.
+    - `base_signature`: `SetSnapshot.signature`. It covers settings, card UIDs, playlist names and sort, and item type/url/rss option. Files are identified by sha256, not by path; music-server songs by their song id. Attach counters and play times are excluded.
+    - `head_version` / `head_author`: the newest version another phone announced.
+  - v7 added `base_files_signature` (unused since songs aren't sent between phones) and `own_content_pending`: this phone published content that others may not have pulled yet. v8 added `members` (see above).
+  - When the announced head has the same content signature as this phone's base, it is taken in the background without a transfer and never counts as a conflict.
+  - A conflict needs content changes here: unpublished edits, or a published version (`own_content_pending`) that is missing from the remote lineage.
+  - Every repository write emits `LautiRepository.changes`. `CouplingService` debounces this for 3 s, recomputes the signature and, if it changed, publishes a new version and announces it. If another phone is already ahead, it doesn't publish; the set shows the conflict icon instead.
+  - `SetCoupling.state` drives the title icon: `link` when up to date, `cloud_download` when changes are available, `sync_problem` for a conflict.
+- **Pull** (pull-to-refresh on the card list, or tapping the title icon): `CouplingService.pull()`.
+  1. Asks phones on the same Wi-Fi for their head version.
+  2. Fetches the manifest from a phone that has the newest version. The original author doesn't need to be online.
+  3. If this phone has unpublished edits, or its version isn't in the remote lineage, asks the user: "Overwrite my changes" or "Uncouple".
+  4. Downloads the missing files and verifies their hashes.
+  5. Replaces the set (`SetApplier`), keeping this phone's attach counters.
+  6. Shows "x modified, y added, z deleted" (`SetDiff`).
+- **Files.**
+  - Audio of local and recorded items is received into `<docs>/audio/sync/<sha256><ext>` (`BlobStore`, pruned when no longer referenced). A file this phone already has anywhere (any local or recorded item, found by its cached hash, `BlobStore.localAudioByHash`) is reused in place and never transferred.
+  - Music-server songs and their covers are never sent between phones. After a pull or join, the receiver downloads them from its own server (`SetApplier.downloadFromServer`, forced even with the cache switch off). Without access to that server, they stay unplayable until it has access. Song ids are server-specific, so coupled phones should use the same server.
+  - Covers extracted from local audio (`local_` ids) can't be downloaded; they travel with the snapshot into `SubsonicCoverCache`.
+  - File hashes are cached in `lauti_file_hashes`, keyed by path, size and mtime.
+- **Transport** (`SyncLink`):
+  - `LanLink` (Wi-Fi, the only link): an HTTP server on an ephemeral port with `POST /sync` (length-prefixed sealed frames), discovered via mDNS `_lauti._tcp` (bonsoir) with TXT `id=<deviceId>`. Announcements are pushed directly to discovered phones; a phone that shows up later asks for heads (`onDeviceReachable`). After joining, a phone also asks, which is how it learns the other members.
+    - The server is open to the whole network, so it limits strangers. A request whose tag the host doesn't accept (`SyncHost.acceptsTag`) is refused before its body is read. Bodies are capped at 64 KB and must arrive within 10 s. At most 16 requests (6 per address) run at once, and 503 is returned beyond that.
+    - Refused requests and requests nobody answers (bad seal) count as strikes. Once an address has 60 strikes within a minute, it is blocked for a minute (429). Valid traffic is never throttled.
+- **Lifecycle.** `main()` builds the service (`load()`, then `connect()` without awaiting it). Links only start once a set is coupled or a join begins. `refresh()` runs when the app resumes. Sync only happens while lauti is open; there's no background service.
+- **Tests.** Pass `ownsSet` so several in-process "phones" can share one database. `FakeSyncHub`/`FakeSyncLink` (`test/support/fake_sync.dart`) simulate the Wi-Fi; `FakeSyncLink.away` takes one phone off it. `LanLink(useMdns: false)` + `addPeerForTest` exercises real HTTP.
+
+### Support / in-app purchases — `lib/support/`
+
+`SupportService` (singleton) sells one-time consumable donations (€1, €2, €5, €10) through a `StoreBackend` (`store_backend.dart`). `store_backend_select.dart` picks the backend at compile time: `store_backend_play.dart` (Play Billing via `in_app_purchase`, the only file importing that plugin) or `store_backend_none.dart` (never available). The service only starts the store on Android/iOS, because the plugin isn't registered on desktop. Debug builds skip the store and record donations locally (`buyDummy`). After a purchase, the thank-you state shows for 30 days. The service is initialized lazily from `SupportWidget.initState()`.
+
+`SupportWidget` sits on the Extras page: the description text and a right-aligned "Support Lauti" FAB-style button. In the Play build the button opens a bottom sheet with one FAB-style button per amount; tapping one closes the sheet and starts the purchase. In the F-Droid build (`useDonateLink` in `donate_link.dart`, i.e. `appFlavor == 'fdroid'`) the button opens `donateUrl` in the browser instead.
+
+### Build flavors (Android)
+
+`android/app/build.gradle` has two flavors in the `store` dimension, both with `applicationId com.limonaturan.lauti`:
+
+- **`play`** (the default via `default-flavor: play` in `pubspec.yaml`, so plain `flutter run`/`flutter build apk` use it): Play Billing donations. The BILLING permission comes from the `in_app_purchase` plugin's manifest.
+- **`fdroid`**: no proprietary libraries. F-Droid rejects Play Billing, and Flutter can't drop a Dart plugin per flavor, so `scripts/fdroid_prepare.sh` runs first: it removes `in_app_purchase` from `pubspec.yaml`, points `store_backend_select.dart` at the stub and deletes the Play backend. It changes the working tree, so run it only in F-Droid's build checkout or a scratch clone. Then `flutter build apk --release --flavor fdroid`. Recipe draft: `docs/fdroid.md`.
+
+The QR scanner is `flutter_zxing` in both flavors, so only Play Billing differs.
+
+### Onboarding — `lib/onboarding/`
+
+`OnboardingService` persists `onboarding_kids_mode_started`. While `tourActive` (Kids Mode never started), the Cards page and the playlist editor reserve a `TourStepArea` (`lib/lauti_tile.dart`) at the bottom. Its text is derived from live state: no cards → hold an NFC tag; no media → add audio; media present → start Kids Mode. `startKidsMode()` ends the tour for good. There are no dialogs.
+
+### UI
+
+- **Cards page** (`LautiSetWidget`, `lib/datamodel/lauti_set.dart`): the pinned `KidsModeSettingsPanel` above a `ListView` of swipeable `LautiCardWidget`s. Collapsed, it shows the title "Kindermodus" over two captioned values: *Bedienung* (the Kids Mode controls) and *Lautstärke* (the max volume, in a fixed width so the row doesn't shift). Tapping it opens a panel with radio buttons (icon, label and one-line explanation each) and the volume slider. The panel floats over the list in a `Stack` instead of pushing it down, and tapping the list behind it closes it. The same widget is used on the Cards tab and on a set page. An empty set hides the panel: there is nothing to play in Kids Mode yet.
+- **Extras page** (`lib/pages/lauti_extras_page.dart`): Support → `SupportWidget`; General → `PasswordListTile`; Advanced → `MusicServerListTile`.
+- **Shared widgets** (`lib/lauti_tile.dart`): `LautiTile`, `LautiSectionHeader` (small-caps separator used on Extras, Cards and History), `CardAvatar` (60×60 colour grid seeded by card id, via `generateColorPaletteFromString`).
+- **Controllers** (`lib/controller.dart`): static handler classes (`ScaffoldAudioController`, `SaveSetController`, …) let widgets talk across the tree without threading callbacks through constructors. Each has a single `static Function?` handler.
+
+### Localization
+
+ARB files are in `lib/l10n/` (English, German). The generated code is `lib/l10n/app_localizations*.dart`.

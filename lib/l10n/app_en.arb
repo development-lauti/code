@@ -1,0 +1,247 @@
+{
+  "@@locale": "en",
+  "titleKidsMode": "Kids Mode",
+  "@titleKidsMode": {
+    "description": "The title text for child mode."
+  },
+  "startKidsMode": "Start Kids Mode",
+  "cards": "Cards",
+  "sets": "Sets",
+  "extras": "Settings",
+  "descriptionSupport": "This app is free to use. There's no ads nor do we track any of your activities. If you like this app then consider supporting us.",
+  "titleVirtualCards": "Virtual Cards",
+  "descriptionVirtualCards": "Lauti reads NFC cards and plays the linked audio files. If you don’t have any cards yet, you can add virtual cards here.",
+  "numberVirtualCards": "Number of virtual cards:",
+  "exceptionOnlyAllowedInEditMode": "You can only assign media in Edit mode.",
+  "exceptionNewCardsToBeAttachedInEditMode": "New cards can only be added in Edit mode.",
+  "exceptionNoMediaAssigned": "No media assigned.",
+  "exceptionCardNotFound": "Card not found.",
+  "exceptionUnsavedChanges": "You cannot navigate to another tab having unsaved changes on this page.",
+  "buttonTextEdit": "Edit",
+  "buttonTextCancel": "Cancel",
+  "buttonTextSave": "Save",
+  "infoVirtual": "virtual",
+  "descriptionChildModeSettings": "Enjoy the assigned media in kids mode.",
+  "kidsModeControlsCaption": "Controls",
+  "kidsModeVolumeCaption": "Volume",
+  "kidsModeControlsNone": "NFC cards only",
+  "kidsModeControlsButtons": "Audio buttons",
+  "kidsModeControlsList": "Card list",
+  "kidsModeControlsNoneDescription": "No controls on the screen",
+  "kidsModeControlsButtonsDescription": "Kids can pause and skip to the next or previous track",
+  "kidsModeControlsListDescription": "Kids pick cards on the screen and get the audio buttons",
+  "titlePassword": "Kids Mode Password",
+  "descriptionPassword": "In kids mode, only the essential elements are shown on the screen. To exit, press the four buttons below in the correct order, without pausing too long between taps.",
+  "textAssignMedia": "Tap to assign media.",
+  "textStatistics": "Statistics",
+  "textListeningDuration": "Listening time (hh:mm)",
+  "buttonAdd": "Add",
+  "textAudioSource": "Audio source",
+  "textLocal": "Local audio file",
+  "textRecordAudio": "Recorder",
+  "textRecordSlotName": "rec",
+  "textNotYetRecorded": "Not recorded yet",
+  "textFile": "File",
+  "textSelect": "Select",
+  "textRssFeedShort": "Podcast",
+  "textNone": "None",
+  "textRssFeed": "Podcast entry",
+  "textLatest": "Latest entry",
+  "textRandom": "Random entry",
+  "textLatestShort": "latest",
+  "textRandomShort": "random",
+  "textEnterUrl": "Enter the podcast URL (RSS feed)",
+  "textRssTitleHint": "Podcast name",
+  "adviceRssLaw": "Please make sure that you are legally allowed to play the contents of this podcast. By adding it, you confirm that you hold all necessary rights.",
+  "passwordNotSet": "Please first set a password for Kids Mode: Menu → Settings → Kids Mode Password.",
+  "textCloneSet": "Clone Set",
+  "textDeleteSet": "Delete Set",
+  "textCreateSet": "Create Set",
+  "textTitle": "Title",
+  "buttonConfirm": "Confirm",
+  "history": "History",
+  "textSetOverview": "Create sets to group your cards together into themed collections. Each card can belong to multiple sets, giving you the flexibility to organize content in different ways.",
+  "msgNoCardsInSet": "You don't have any cards in this set. Hold an NFC tag near the top of your phone to scan it. Once scanned, the tag will show up as a card here.",
+  "msgNoPasswordMaintained": "You can't start Kids Mode. You need to set a password first so you can exit Kids Mode later. Open Menu → Settings → Kids Mode Password.",
+  "diffNow": "just now",
+  "diffMinute": "{input} min ago",
+  "diffHour": "{input} h ago",
+  "diffDay": "{input} d ago",
+  "setLastPlayedNever": "never",
+  "boxShufflePlayback": "Shuffle playback",
+  "historyEmpty": "No media has been played yet.",
+  "historyDescription": "Recently played playlists:",
+  "unnamedPlaylist": "Unnamed Playlist",
+  "labelMaxVolume": "Maximum Volume",
+  "@labelMaxVolume": {
+    "description": "Label for the maximum volume slider."
+  },
+  "textImportSet": "Import Set",
+  "textShareSet": "Share this Set",
+  "textMoveToCards": "Move to Cards",
+  "textMoveToCardsConfirmTitle": "Move set to Cards?",
+  "textMoveToCardsConfirmBody": "This will replace all cards currently on the Cards page with the cards from this set. This cannot be undone.",
+  "textSaveAsSet": "Save as Set",
+  "errorSetNameExists": "A set with this name already exists.",
+  "errorUnsupportedAudioFile": "That file isn't a supported audio format.",
+  "errorRssReadFailed": "That podcast couldn't be read. Please check the link.",
+  "errorInvalidSetFile": "That's not a valid Lauti set file.",
+  "permissionStorageRequiredTitle": "Storage permission needed",
+  "permissionStorageRequiredBody": "Lauti needs permission to access your device's audio files to add a local file. You can grant it in Settings.",
+  "buttonOpenSettings": "Open Settings",
+  "textTopPlayedThisWeek": "Top 5 – This Week",
+  "textLoadMore": "Load more",
+  "textLastPlayed": "Last Played",
+  "historyPlaylistChanged": "changed",
+  "historyPlaylistDeleted": "deleted",
+  "textYourStats": "Your Stats",
+  "statsCardsPlayed": "cards played",
+  "statsPlaybackTime": "playback time",
+  "statsCosts": "costs",
+  "supportDescription": "Lauti has no ads, no tracking, and all features are completely free. I built it for my own child; if it brings a little joy to yours, your support keeps me going.",
+  "supportOneTime": "One-time",
+  "supportCta": "Support Lauti",
+  "supportThankYou": "Thank you for your support!",
+  "supportSheetThanks": "Thank you for considering supporting Lauti! Choose an amount:",
+  "textPasswordConfigured": "Password set",
+  "textPasswordNotConfigured": "Not configured",
+  "extrasGroupSupport": "Support",
+  "extrasGroupGeneral": "General",
+  "extrasGroupAdvanced": "Settings",
+  "titleDarkMode": "Dark mode",
+  "textDarkModeDescription": "Use a dark appearance.",
+  "titleKioskMode": "Kiosk Mode",
+  "textKioskModeDescription": "Prevents leaving the app while in Kids Mode.",
+  "textMusicServer": "Music server",
+  "textAboutLauti": "About Lauti",
+  "textAboutLautiSubtitle": "Open the Lauti overview page",
+  "snackbarCantOpenLink": "Couldn't open the link",
+  "textNfcNotAvailable": "This device has no NFC reader, so cards can't be scanned.",
+  "textMusicServerNotConfigured": "Not configured",
+  "textMusicServerDescription": "Connect to a Subsonic-compatible music server (Navidrome, Airsonic, Gonic…) to search and play songs from your personal library.",
+  "textNavidromeServer": "Server URL",
+  "textNavidromeUsername": "Username",
+  "textNavidromePassword": "Password",
+  "textNavidromeTest": "Test connection",
+  "textNavidromeSearch": "Search songs…",
+  "textNavidromeNoResults": "No songs found",
+  "textMusicServerConnected": "Connected",
+  "textMusicServerNotConnected": "Can't reach server",
+  "textMusicServerChecking": "Checking connection…",
+  "snackbarMusicServerSaved": "Music server settings saved",
+  "snackbarMusicServerNotConfigured": "Music server not configured. Set it up in Settings.",
+  "textMusicServerCacheSongs": "Keep songs on device",
+  "textMusicServerCacheSongsDescription": "Songs are downloaded once and reused instead of being streamed every time. Turning this off keeps songs already saved.",
+  "textMusicServerCacheProgress": "Downloading {done} of {total}…",
+  "@textMusicServerCacheProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "snackbarRecorderNeedsEmptyPlaylist": "The recorder can only be used when there are no other items in the playlist.",
+  "snackbarRecordSlotIsExclusive": "A recorder card can't hold other items. Remove the recording first.",
+  "buttonUndo": "Undo",
+  "snackbarCardDeleted": "Card deleted",
+  "snackbarMediaDeleted": "Item removed",
+  "snackbarMicPermissionDenied": "Microphone permission is required to record",
+  "snackbarSetDeleted": "Set deleted",
+  "audioBarNothingPlaying": "Nothing playing",
+  "@audioBarNothingPlaying": {
+    "description": "Placeholder title in the drawer's audio bar when no media is loaded."
+  },
+  "msgNoMediaInSet": "None of your cards have audio yet. Tap a card to open it and add a song or podcast.",
+  "@msgNoMediaInSet": {
+    "description": "Snackbar shown when Start Kids Mode is pressed but no card in the set has any media."
+  },
+  "kidsModeDefaultPasswordHint": "You're using the default lock. To leave Kids Mode, quickly tap the four buttons from left to right. Set your own code any time under Menu → Settings → Kids Mode Password.",
+  "@kidsModeDefaultPasswordHint": {
+    "description": "Permanent note on the Kids Mode overlay while the default password is still in effect."
+  },
+  "tourStepAssignAudio": "Card detected! Tap the card to open it, add an audio file, then come back here.",
+  "tourStepStartKidsMode": "All set! You can now start Kids Mode.",
+  "tourStepPlaylistAddAudio": "This card has no audio yet. Tap Add to add audio.",
+  "tourStepPlaylistGoBack": "Nice! Now go back and start Kids Mode.",
+  "textCoupleSet": "Couple this Set",
+  "textShowCoupleCode": "Show couple code",
+  "textUncouple": "Uncouple",
+  "textUncoupleConfirmTitle": "Uncouple this Set?",
+  "textUncoupleConfirmBody": "This phone stops sending and receiving changes for this set. The cards stay as they are.",
+  "textJoinCoupledSet": "Join another phone's Set",
+  "textCoupleSheetBody": "Both phones must be on the same Wi-Fi. On the other phone, open Lauti, choose “Join another phone's Set” and scan this code. The code works only once, and only while this window is open. Keep Lauti open on both phones until it's done.",
+  "buttonCopyCode": "Copy code",
+  "msgCodeCopied": "Code copied",
+  "textWaitingForPhone": "Waiting for the other phone…",
+  "msgPhoneJoined": "Another phone is now coupled with this set",
+  "textScanCoupleHint": "Both phones must be on the same Wi-Fi, with Lauti open on the other phone showing the code.",
+  "textScanCoupleCode": "Scan couple code",
+  "buttonPasteCode": "Paste code",
+  "errorInvalidCoupleCode": "This is not a Lauti couple code",
+  "textConnecting": "Connecting to the other phone…",
+  "textPreparing": "Preparing…",
+  "errorPhoneUnreachable": "The other phone can't be reached, or the code is no longer valid. Both phones must be on the same Wi-Fi, with Lauti open on the other phone showing the code.",
+  "textAllowJoinTitle": "Allow this phone to join?",
+  "textAllowJoinBody": "A phone used this set's couple code. Only allow it if you just showed the code to that phone: it will be able to see and change the set.",
+  "buttonAllow": "Allow",
+  "buttonDeny": "Deny",
+  "textWaitingForApproval": "Waiting for the other phone to allow joining…",
+  "errorJoinDenied": "The other phone didn't allow joining. Ask for a new code.",
+  "textJoinReplaceCardsTitle": "Replace your cards?",
+  "textJoinReplaceCardsBody": "The cards on your Cards tab will be replaced by the coupled set.",
+  "textJoinNameTitle": "Name of the coupled set",
+  "msgSetReceived": "Coupled set received",
+  "msgSyncUnreachable": "No coupled phone reachable on this Wi-Fi",
+  "msgSyncFailed": "Sync failed",
+  "msgUncoupled": "Set uncoupled",
+  "textConflictTitle": "Changes on both devices",
+  "textConflictBody": "Another phone changed this set while it was changed here too. Overwrite your changes with theirs, or uncouple this set to keep yours?",
+  "buttonOverwriteMine": "Overwrite my changes",
+  "tooltipCoupled": "Coupled set",
+  "tooltipChangesAvailable": "Changes available – pull down to update",
+  "tooltipConflict": "Conflicting changes",
+  "textReceiving": "Receiving set… {percent} %",
+  "@textReceiving": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "msgSyncModified": "{count, plural, =1{1 card modified} other{{count} cards modified}}",
+  "@msgSyncModified": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "msgSyncAdded": "{count, plural, =1{1 card added} other{{count} cards added}}",
+  "@msgSyncAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "msgSyncDeleted": "{count, plural, =1{1 card deleted} other{{count} cards deleted}}",
+  "@msgSyncDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "msgSyncUpdated": "Set updated",
+  "msgSyncFiles": "{count, plural, =1{1 audio file received} other{{count} audio files received}}",
+  "@msgSyncFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

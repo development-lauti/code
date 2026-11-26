@@ -1,0 +1,2 @@
+New: "Support Lauti" opens a donation page (Ko-fi).
+New: the QR code scanner for coupling phones no longer needs Google services.

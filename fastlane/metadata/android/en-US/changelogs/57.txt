@@ -1,0 +1,1 @@
+An empty set no longer shows the Kids Mode settings; they appear with the first card.
