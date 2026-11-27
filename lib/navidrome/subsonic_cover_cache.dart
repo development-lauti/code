@@ -156,8 +156,21 @@ class SubsonicCoverCache {
 
   /// Stores [bytes] as a local cover. The id is a hash of the image, so the
   /// tracks of one album share a cover id (and a card shows its cover).
-  Future<String?> storeLocalCover(Uint8List bytes) async {
+  ///
+  /// Concurrent stores of the same image (e.g. the tracks of one album,
+  /// extracted at once on import) share one write: separate writes would
+  /// race on the same `.part` file and all but one would fail.
+  Future<String?> storeLocalCover(Uint8List bytes) {
     final id = '$_localPrefix${md5.convert(bytes)}';
+    // Block body on purpose, see [coverFile].
+    return _storing[id] ??= _storeLocalCover(id, bytes).whenComplete(() {
+      _storing.remove(id);
+    });
+  }
+
+  final Map<String, Future<String?>> _storing = {};
+
+  Future<String?> _storeLocalCover(String id, Uint8List bytes) async {
     final file = await _fileFor(id);
     if (!await file.exists()) {
       final partFile = File('${file.path}.part');
@@ -169,7 +182,8 @@ class SubsonicCoverCache {
       } catch (e) {
         log('SubsonicCoverCache: could not store $id: $e');
         if (await partFile.exists()) await partFile.delete();
-        return null;
+        // Same content under the same name: if it is there now, we're fine.
+        if (!await file.exists()) return null;
       }
     }
     _known[id] = file;

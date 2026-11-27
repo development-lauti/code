@@ -1,0 +1,1 @@
+Cards show their album cover again when several tracks of the same album were added or imported at once; before, some tracks could lose their cover.

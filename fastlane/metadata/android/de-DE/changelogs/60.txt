@@ -1,0 +1,1 @@
+Karten zeigen wieder ihr Albumcover, wenn mehrere Titel desselben Albums gleichzeitig hinzugefügt oder importiert wurden; bisher konnten einzelne Titel ihr Cover verlieren.

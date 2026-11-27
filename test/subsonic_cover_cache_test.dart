@@ -131,6 +131,19 @@ void main() {
       expect(SubsonicCoverCache.isLocalId(id), isTrue);
     });
 
+    test(
+        'Scenario: tracks of one album extracted at once all get the cover '
+        '(concurrent stores of the same image)', () async {
+      final bytes = Uint8List.fromList(List.generate(200000, (i) => i % 251));
+      final ids = await Future.wait(
+          List.generate(6, (_) => cache.storeLocalCover(bytes)));
+      expect(ids.toSet(), {'local_${md5.convert(bytes)}'});
+      final file = await cache.coverFile(ids.first!);
+      expect(await file!.readAsBytes(), bytes);
+      expect(file.parent.listSync().where((f) => f.path.endsWith('.part')),
+          isEmpty);
+    });
+
     test('Scenario: missing local cover is never downloaded', () async {
       await NavidromeService.instance.load();
       await NavidromeService.instance.save('https://m.example.com', 'u', 'p');

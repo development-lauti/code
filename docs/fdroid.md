@@ -44,9 +44,9 @@ Repo: https://github.com/development-lauti/code.git
 
 Builds:
   - versionName: 1.0.0
-    versionCode: 59
-    commit: v1.0.0
-    output: build/app/outputs/flutter-apk/app-fdroid-release.apk
+    versionCode: 1059
+    commit: 287989bec07eccb830270e6aef7585458fcaa3de
+    output: build/app/outputs/flutter-apk/app-armeabi-v7a-fdroid-release.apk
     srclibs:
       - flutter@3.47.6
     rm:
@@ -61,16 +61,66 @@ Builds:
       - scripts/fdroid_prepare.sh
     build:
       - export PATH=$$flutter$$/bin:$PATH
-      - flutter build apk --release --flavor fdroid
+      - flutter build apk --release --flavor fdroid --split-per-abi --target-platform=android-arm
+    ndk: 28.2.13676358
+
+  - versionName: 1.0.0
+    versionCode: 2059
+    commit: 287989bec07eccb830270e6aef7585458fcaa3de
+    output: build/app/outputs/flutter-apk/app-arm64-v8a-fdroid-release.apk
+    srclibs:
+      - flutter@3.47.6
+    rm:
+      - ios
+      - macos
+      - windows
+      - linux
+      - web
+    prebuild:
+      - export PATH=$$flutter$$/bin:$PATH
+      - flutter config --no-analytics
+      - scripts/fdroid_prepare.sh
+    build:
+      - export PATH=$$flutter$$/bin:$PATH
+      - flutter build apk --release --flavor fdroid --split-per-abi --target-platform=android-arm64
+    ndk: 28.2.13676358
+
+  - versionName: 1.0.0
+    versionCode: 4059
+    commit: 287989bec07eccb830270e6aef7585458fcaa3de
+    output: build/app/outputs/flutter-apk/app-x86_64-fdroid-release.apk
+    srclibs:
+      - flutter@3.47.6
+    rm:
+      - ios
+      - macos
+      - windows
+      - linux
+      - web
+    prebuild:
+      - export PATH=$$flutter$$/bin:$PATH
+      - flutter config --no-analytics
+      - scripts/fdroid_prepare.sh
+    build:
+      - export PATH=$$flutter$$/bin:$PATH
+      - flutter build apk --release --flavor fdroid --split-per-abi --target-platform=android-x64
     ndk: 28.2.13676358
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
+VercodeOperation:
+  - '%c + 1000'
+  - '%c + 2000'
+  - '%c + 4000'
+UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
 CurrentVersion: 1.0.0
-CurrentVersionCode: 59
+CurrentVersionCode: 4059
 ```
 
 - Checked with fdroidserver 2.4.6: `fdroid lint` passes and `fdroid rewritemeta` leaves the file unchanged.
+- One build per ABI with Flutter's `--split-per-abi --target-platform=…`: Android's ABI split then also drops other ABIs' plugin libs (CameraX, DataStore), which `--target-platform` alone doesn't (F-Droid's report flags that as "APK has different libs in different ABI"). Flutter numbers split APKs 1000 × abi + build number (armeabi-v7a 1, arm64-v8a 2, x86_64 4), so F-Droid versionCodes are 1059 / 2059 / 4059 via `VercodeOperation`; outputs are `app-<abi>-fdroid-release.apk`. Play keeps the plain pubspec code.
+- `commit` is the full hash of the public release commit (fdroiddata wants no tags there).
+- Signed by F-Droid (no reproducible builds yet): Flutter + NDK reproducibility is unverified. Switching to our own key later would force F-Droid users to reinstall.
 - `ndk` is Flutter's default NDK. `flutter_zxing` compiles zxing-cpp from bundled C++ sources with it; nothing prebuilt is downloaded.
 - If F-Droid's scanner flags the `.wasm` web asset inside the `flutter_zxing` pub package, add a `scanignore` entry for it (the reviewers will say which path).
 
