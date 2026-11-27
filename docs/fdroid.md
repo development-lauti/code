@@ -44,7 +44,7 @@ Repo: https://github.com/development-lauti/code.git
 
 Builds:
   - versionName: 1.0.0
-    versionCode: 57
+    versionCode: 59
     commit: v1.0.0
     output: build/app/outputs/flutter-apk/app-fdroid-release.apk
     srclibs:
@@ -67,18 +67,28 @@ Builds:
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 CurrentVersion: 1.0.0
-CurrentVersionCode: 57
+CurrentVersionCode: 59
 ```
 
 - Checked with fdroidserver 2.4.6: `fdroid lint` passes and `fdroid rewritemeta` leaves the file unchanged.
 - `ndk` is Flutter's default NDK. `flutter_zxing` compiles zxing-cpp from bundled C++ sources with it; nothing prebuilt is downloaded.
 - If F-Droid's scanner flags the `.wasm` web asset inside the `flutter_zxing` pub package, add a `scanignore` entry for it (the reviewers will say which path).
 
-## Submitting (you, once)
+## Submission
 
-1. Create a GitLab account and fork https://gitlab.com/fdroid/fdroiddata.
-2. In the fork, on a new branch named `com.limonaturan.lauti`, add the recipe above as `metadata/com.limonaturan.lauti.yml`.
-3. Push and open a merge request; fill in the "new app" template. The CI pipeline lints and test-builds it; fix whatever it reports.
-4. The reviewers usually answer within days to a few weeks. After the merge the app appears on F-Droid with the next index update (about 1–3 days).
+Submitted 2026-11-26 as a merge request from the fork https://gitlab.com/limonaturan/fdroiddata, branch `com.limonaturan.lauti` (one commit "New app: Lauti" adding `metadata/com.limonaturan.lauti.yml`), into `fdroid/fdroiddata` `master`. Until it is merged, changes to the recipe go onto that branch; after the merge, F-Droid's bot updates it on new tags.
 
-Optional, to catch problems before the merge request: `pip install fdroidserver`, then `fdroid lint com.limonaturan.lauti` and `fdroid build -v -l com.limonaturan.lauti` inside the fdroiddata checkout.
+Updating the recipe in the merge request (this machine's SSH key is registered with GitLab):
+
+```bash
+S=$(mktemp -d)
+git clone --depth 1 --filter=blob:none --sparse --branch com.limonaturan.lauti \
+  git@gitlab.com:limonaturan/fdroiddata.git $S/fd && cd $S/fd
+git sparse-checkout set --no-cone /metadata/com.limonaturan.lauti.yml
+# edit metadata/com.limonaturan.lauti.yml (keep it equal to the recipe above), then:
+git commit -am "Lauti: <what changed>" && git push
+```
+
+Check a changed recipe first: in a folder with `metadata/com.limonaturan.lauti.yml` and fdroiddata's `config/categories.yml`, run `fdroid lint com.limonaturan.lauti` and `fdroid rewritemeta com.limonaturan.lauti` (the latter must not change the file). `pip install fdroidserver` needs Python ≥ 3.10 (`python3.12 -m venv`).
+
+Merge-request facts for the reviewers: GPL-3.0-or-later; no ads, no tracking; no proprietary libraries (the fdroid flavor drops Play Billing via `scripts/fdroid_prepare.sh`; QR scanning is zxing-cpp); network only for user-chosen podcast feeds and the user's own music server, plus LAN coupling between the user's own phones.

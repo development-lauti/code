@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lauti/datamodel/lauti.dart';
 import 'package:lauti/datamodel/lauti_card.dart';
 import 'package:lauti/datamodel/lauti_playlist.dart';
@@ -348,8 +347,7 @@ class _HistoryItem extends StatelessWidget {
   }
 }
 
-/// Lifetime stats — total cards played, total playback time, and cost per
-/// hour played — shown at the top of the History tab, above "Top 5" / "Last
+/// Lifetime stats — total cards played and total playback time — shown at the top of the History tab, above "Top 5" / "Last
 /// Played". Sourced from StatsService, which (unlike History) never prunes.
 class _StatsSection extends StatelessWidget {
   final String Function(Duration) formatDuration;
@@ -360,15 +358,6 @@ class _StatsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final stats = StatsService.instance;
-    final hoursPlayed = stats.totalPlaybackDuration.inSeconds / 3600;
-    final currencyFormat = NumberFormat.currency(
-      locale: Localizations.localeOf(context).toString(),
-      symbol: '€',
-      decimalDigits: 2,
-    );
-    final costPerHour = hoursPlayed > 0
-        ? '${currencyFormat.format(stats.totalDonatedEuros / hoursPlayed)}/h'
-        : '–';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -388,12 +377,6 @@ class _StatsSection extends StatelessWidget {
                 child: _StatTile(
                   value: formatDuration(stats.totalPlaybackDuration),
                   caption: l10n.statsPlaybackTime,
-                ),
-              ),
-              Expanded(
-                child: _StatTile(
-                  value: costPerHour,
-                  caption: l10n.statsCosts,
                 ),
               ),
             ],

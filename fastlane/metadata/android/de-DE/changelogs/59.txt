@@ -1,0 +1,1 @@
+Das Unterstützungs-Fenster zeigt alle Beträge in einer Reihe. Im Kindermodus trennt eine dünne Linie die Kartenliste von der Wiedergabesteuerung. Die Statistik im Verlauf zeigt keine Kosten pro Wiedergabezeit mehr.

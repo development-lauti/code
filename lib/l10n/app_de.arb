@@ -21,7 +21,7 @@
   "descriptionChildModeSettings": "Höre dir deine Medien im Kindermodus an.",
   "kidsModeControlsCaption": "Bedienung",
   "kidsModeVolumeCaption": "Lautstärke",
-  "kidsModeControlsNone": "Nur NFC-Karten",
+  "kidsModeControlsNone": "NFC-Karten",
   "kidsModeControlsButtons": "Audiotasten",
   "kidsModeControlsList": "Kartenliste",
   "kidsModeControlsNoneDescription": "Keine Bedienelemente am Bildschirm",

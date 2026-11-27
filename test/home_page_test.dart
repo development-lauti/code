@@ -218,7 +218,7 @@ void main() {
 
       // Collapsed: a summary of what the child sees and the volume.
       expect(find.text('Controls'), findsOneWidget);
-      expect(find.text('NFC cards only'), findsOneWidget);
+      expect(find.text('NFC cards'), findsOneWidget);
       expect(find.text('Volume'), findsOneWidget);
       expect(find.text('100 %'), findsOneWidget);
       final volumeLabel = find.byKey(const ValueKey('kidsModeVolumeLabel'));

@@ -1,0 +1,1 @@
+Im Kindermodus zeigt die Kartenliste die Wiedergabesteuerung immer an, auf Schwarz. Die Option „Nur NFC-Karten" heißt jetzt „NFC-Karten".

@@ -24,7 +24,7 @@
   "descriptionChildModeSettings": "Enjoy the assigned media in kids mode.",
   "kidsModeControlsCaption": "Controls",
   "kidsModeVolumeCaption": "Volume",
-  "kidsModeControlsNone": "NFC cards only",
+  "kidsModeControlsNone": "NFC cards",
   "kidsModeControlsButtons": "Audio buttons",
   "kidsModeControlsList": "Card list",
   "kidsModeControlsNoneDescription": "No controls on the screen",

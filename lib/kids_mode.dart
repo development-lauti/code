@@ -35,8 +35,9 @@ class _KidsModeCardState extends State<KidsModeCard> {
   /// Card order of the card list, frozen when Kids Mode opens: playing a
   /// card re-sorts the set by last attach, which would make the row a child
   /// just tapped jump to the top.
-  late final List<String> _cardOrder =
-      [for (final c in widget.lauti.currentSet.cards) c.cardId];
+  late final List<String> _cardOrder = [
+    for (final c in widget.lauti.currentSet.cards) c.cardId
+  ];
 
   @override
   void initState() {
@@ -73,7 +74,8 @@ class _KidsModeCardState extends State<KidsModeCard> {
     // A different card was attached while a recording was in progress —
     // stop it rather than leaving it orphaned.
     final currentCardId = widget.lauti.currentSet.currentlyPlayingCard?.cardId;
-    if (_recordState != _RecordState.idle && currentCardId != _recordingCardId) {
+    if (_recordState != _RecordState.idle &&
+        currentCardId != _recordingCardId) {
       unawaited(_recorder.stop());
       _recordState = _RecordState.idle;
       _recordingCardId = null;
@@ -169,7 +171,8 @@ class _KidsModeCardState extends State<KidsModeCard> {
   bool get _isListLayout =>
       widget.lauti.currentSet.kidsModeControls == KidsModeControls.list;
 
-  Widget _transportButton(IconData icon, VoidCallback onPressed, {Color? color}) {
+  Widget _transportButton(IconData icon, VoidCallback onPressed,
+      {Color? color}) {
     return RotatedBox(
       quarterTurns: _isListLayout ? 0 : 1,
       child: SizedBox(
@@ -177,7 +180,8 @@ class _KidsModeCardState extends State<KidsModeCard> {
         height: widget.iconSize + 16,
         child: IconButton(
           onPressed: onPressed,
-          icon: Icon(icon, color: color ?? widget.iconColor, size: widget.iconSize),
+          icon: Icon(icon,
+              color: color ?? widget.iconColor, size: widget.iconSize),
         ),
       ),
     );
@@ -187,7 +191,9 @@ class _KidsModeCardState extends State<KidsModeCard> {
   /// card has no Record item) so the other transport buttons never shift
   /// position when a Record card is scanned or removed.
   Widget _recordButton(LautiMedia? recordMedia) {
-    final icon = _recordState == _RecordState.idle ? Icons.fiber_manual_record : Icons.stop;
+    final icon = _recordState == _RecordState.idle
+        ? Icons.fiber_manual_record
+        : Icons.stop;
     final onPressed = recordMedia == null
         ? () {}
         : (_recordState == _RecordState.idle
@@ -255,25 +261,42 @@ class _KidsModeCardState extends State<KidsModeCard> {
                   ),
                 ),
               ),
-              // A Record card gets its record button above the player bar.
-              // While recording, pause/resume and stop replace the bar, so
-              // playback can't start over the recording.
-              if (recordMedia != null)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+              const Divider(height: 1),
+              ColoredBox(
+                color: Colors.black,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (_recordState != _RecordState.idle)
-                      _transportButton(_playPauseIcon, _togglePlayPause),
-                    _recordButton(recordMedia),
+                    // A Record card gets its record button above the
+                    // player bar. While recording, pause/resume and stop
+                    // sit there and the bar is disabled, so playback
+                    // can't start over the recording.
+                    if (recordMedia != null)
+                      Row(
+                        key: const ValueKey('kidsModeRecordControls'),
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (_recordState != _RecordState.idle)
+                            _transportButton(_playPauseIcon, _togglePlayPause),
+                          _recordButton(recordMedia),
+                        ],
+                      ),
+                    AudioPlayerBar(
+                      key: const ValueKey('kidsModePlayerBar'),
+                      lauti: widget.lauti,
+                      backgroundColor: Colors.black,
+                      elevation: 0,
+                      alwaysVisible: true,
+                      enabled: _recordState == _RecordState.idle,
+                    ),
+                    const SizedBox(height: 16),
+                    if (!widget.lauti.passwordService.isPasswordUserDefined)
+                      _passwordHint(context),
+                    _passwordButtons(),
+                    const SizedBox(height: 16),
                   ],
                 ),
-              if (_recordState == _RecordState.idle)
-                AudioPlayerBar(lauti: widget.lauti),
-              const SizedBox(height: 16),
-              if (!widget.lauti.passwordService.isPasswordUserDefined)
-                _passwordHint(context),
-              _passwordButtons(),
-              const SizedBox(height: 16),
+              ),
             ],
           ),
         ),
@@ -286,9 +309,11 @@ class _KidsModeCardState extends State<KidsModeCard> {
     final recordMedia = _recordMedia;
     final controls = <Widget>[
       if (_isAudioEnabled()) ...[
-        _transportButton(Icons.fast_rewind, () => widget.lauti.audio.seekToPrevious()),
+        _transportButton(
+            Icons.fast_rewind, () => widget.lauti.audio.seekToPrevious()),
         _transportButton(_playPauseIcon, _togglePlayPause),
-        _transportButton(Icons.fast_forward, () => widget.lauti.audio.seekToNext()),
+        _transportButton(
+            Icons.fast_forward, () => widget.lauti.audio.seekToNext()),
         _recordButton(recordMedia),
       ],
     ];
@@ -296,9 +321,9 @@ class _KidsModeCardState extends State<KidsModeCard> {
     // KidsModeCard sits in a bare Stack (no Scaffold/Material ancestor), so
     // give it the app's normal text style explicitly instead of the framework
     // fallback font.
-    final baseTextStyle = (Theme.of(context).textTheme.bodyMedium ??
-            const TextStyle())
-        .copyWith(color: Colors.white, decoration: TextDecoration.none);
+    final baseTextStyle =
+        (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
+            .copyWith(color: Colors.white, decoration: TextDecoration.none);
 
     if (_isListLayout) {
       return Positioned.fill(

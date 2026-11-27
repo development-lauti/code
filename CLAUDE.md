@@ -11,7 +11,7 @@ flutter run                                    # Run on connected Android device
 flutter run -d linux                           # Run on Linux desktop (no Android needed)
 flutter build apk                              # Build release APK (play flavor, the default)
 scripts/fdroid_prepare.sh && flutter build apk --flavor fdroid  # F-Droid build; prepare script edits the tree, use a scratch clone
-scripts/export_public.sh <public-dir> v1.0.0                 # Export HEAD as one commit to the public GitHub repo (see docs/fdroid.md)
+scripts/export_public.sh ../lauti-public v1.0.1             # Export HEAD as one commit to the public GitHub repo (see below)
 flutter analyze                                # Lint
 flutter test                                   # Run all unit tests
 flutter test test/lauti_playlist_test.dart     # Run a single test file
@@ -29,6 +29,19 @@ On Linux, NFC is simulated via `NfcLinuxImpl.simulateCardAttached(cardId)`. Reco
 - **Persistence:** setters only save when `_isPersistedToDb` is set. New objects must be inserted, then `markPersistedToDb()`.
 - **Startup order** in `main()`: `LautiDb.initialize()` before `Lauti()`, then `Lauti.initialize()`. `PasswordService.initialize()` and `NavidromeService.instance.load()` also run in `main()`.
 - **In-app purchases** must stay behind `Platform.isAndroid || Platform.isIOS`, because the plugin isn't registered on desktop. Import `in_app_purchase` only in `lib/support/store_backend_play.dart`; the F-Droid build deletes that file and the plugin.
+
+## Build flavors and releases
+
+Details: "Build flavors" in `docs/ARCHITECTURE.md`, release and F-Droid steps in `docs/fdroid.md`.
+
+- **Two Android flavors, same `applicationId` `com.limonaturan.lauti`:** `play` (default via `default-flavor: play` in `pubspec.yaml`; Play Billing donations) and `fdroid` (no proprietary libs; Support opens `donateUrl` = `https://ko-fi.com/development_lauti` in `lib/support/donate_link.dart`, chosen at runtime by `appFlavor == 'fdroid'`).
+- **Never run `scripts/fdroid_prepare.sh` in this checkout.** It removes `in_app_purchase` from `pubspec.yaml`, deletes `store_backend_play.dart` and rewrites `store_backend_select.dart`. Use a scratch copy.
+- **No proprietary dependencies** (Google Play Services, ML Kit, Firebase, Play Billing outside `store_backend_play.dart`): F-Droid rejects them. The QR scanner is `flutter_zxing` in both flavors. Check a new plugin's Android deps before adding it.
+- **Output paths include the flavor:** `build/app/outputs/bundle/playRelease/app-play-release.aab`, `build/app/outputs/flutter-apk/app-play-release.apk`.
+- **Versioning:** bump **both** parts of `version:` per release (e.g. `1.0.1+58`). F-Droid finds releases by tag `v<versionName>`, so a version name must never repeat. Add `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt` for each release.
+- **Two repos:** `origin` is the private Gitea (full history). The public repo is `github.com/development-lauti/code` (GPL-3.0-or-later), local clone `../lauti-public`. Publish only via `scripts/export_public.sh ../lauti-public v<versionName>` (one squashed commit per release, author `Peter Schuch <limonaturan@gmail.com>`), then `git -C ../lauti-public push origin main --tags`. Never push the private history to GitHub: it has a work email in it. `development-lauti/lauti` is the website, not the code.
+- **Store listing for F-Droid** lives in `fastlane/metadata/android/` (texts, icon, screenshots, feature graphic). The fdroiddata recipe, the submission (fork `gitlab.com/limonaturan/fdroiddata`, branch `com.limonaturan.lauti`) and how to update it are in `docs/fdroid.md` → "Submission"; re-check the recipe with `fdroid lint` after changing it.
+- **Don't commit build output.** `android/app/.cxx/` and the vendored plugin's `build/` are gitignored; they leak local paths into the public repo.
 
 ## Testing
 

@@ -10,7 +10,25 @@ import 'package:lauti/datamodel/lauti.dart';
 class AudioPlayerBar extends StatefulWidget {
   final Lauti lauti;
 
-  const AudioPlayerBar({super.key, required this.lauti});
+  /// Defaults to the theme's `surfaceBright`.
+  final Color? backgroundColor;
+  final double elevation;
+
+  /// Show the bar (empty title, disabled buttons) even before anything has
+  /// been loaded, instead of collapsing it.
+  final bool alwaysVisible;
+
+  /// False disables every button, e.g. while Kids Mode is recording.
+  final bool enabled;
+
+  const AudioPlayerBar({
+    super.key,
+    required this.lauti,
+    this.backgroundColor,
+    this.elevation = 4,
+    this.alwaysVisible = false,
+    this.enabled = true,
+  });
 
   @override
   State<AudioPlayerBar> createState() => _AudioPlayerBarState();
@@ -65,7 +83,7 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
   @override
   Widget build(BuildContext context) {
     final media = widget.lauti.audio.currentMedia;
-    if (media == null) {
+    if (media == null && !widget.alwaysVisible) {
       // Nothing has ever been loaded — collapse to just the system nav-bar
       // inset (what the expanded bar's SafeArea reserves too). Collapsing to
       // zero would let the body run behind the system navigation while the
@@ -74,12 +92,16 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
       // navigation.
       return SizedBox(height: MediaQuery.viewPaddingOf(context).bottom);
     }
-    final title = media.name;
+    final title = media?.name ?? '';
     final showHours = (_duration ?? Duration.zero).inHours >= 1;
+    final audio = widget.lauti.audio;
+    final active = widget.enabled && media != null;
+    VoidCallback? when(VoidCallback action) => active ? action : null;
 
     return Material(
-      color: Theme.of(context).colorScheme.surfaceBright,
-      elevation: 4,
+      color: widget.backgroundColor ??
+          Theme.of(context).colorScheme.surfaceBright,
+      elevation: widget.elevation,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -110,25 +132,25 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.skip_previous),
-                    onPressed: widget.lauti.audio.seekToPrevious,
+                    onPressed: when(audio.seekToPrevious),
                   ),
                   IconButton(
                     icon: const Icon(Icons.fast_rewind),
-                    onPressed: () => widget.lauti.audio
-                        .seekRelative(const Duration(seconds: -15)),
+                    onPressed: when(() =>
+                        audio.seekRelative(const Duration(seconds: -15))),
                   ),
                   IconButton(
                     icon: Icon(_isPlaying ? Icons.pause : Icons.play_arrow),
-                    onPressed: widget.lauti.audio.playOrPause,
+                    onPressed: when(audio.playOrPause),
                   ),
                   IconButton(
                     icon: const Icon(Icons.fast_forward),
-                    onPressed: () => widget.lauti.audio
-                        .seekRelative(const Duration(seconds: 15)),
+                    onPressed: when(() =>
+                        audio.seekRelative(const Duration(seconds: 15))),
                   ),
                   IconButton(
                     icon: const Icon(Icons.skip_next),
-                    onPressed: widget.lauti.audio.seekToNext,
+                    onPressed: when(audio.seekToNext),
                   ),
                 ],
               ),

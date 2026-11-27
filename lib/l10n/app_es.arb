@@ -24,7 +24,7 @@
   "descriptionChildModeSettings": "Disfruta los medios asignados en el modo infantil.",
   "kidsModeControlsCaption": "Controles",
   "kidsModeVolumeCaption": "Volumen",
-  "kidsModeControlsNone": "Solo tarjetas NFC",
+  "kidsModeControlsNone": "Tarjetas NFC",
   "kidsModeControlsButtons": "Botones de audio",
   "kidsModeControlsList": "Lista de tarjetas",
   "kidsModeControlsNoneDescription": "Sin controles en la pantalla",

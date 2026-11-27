@@ -78,7 +78,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get kidsModeVolumeCaption => 'Lautstärke';
 
   @override
-  String get kidsModeControlsNone => 'Nur NFC-Karten';
+  String get kidsModeControlsNone => 'NFC-Karten';
 
   @override
   String get kidsModeControlsButtons => 'Audiotasten';

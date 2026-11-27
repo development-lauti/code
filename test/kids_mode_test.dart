@@ -377,9 +377,24 @@ void main() {
     });
   });
 
+  group('Feature: the card list always shows the player bar', () {
+    testWidgets('Scenario: before anything has played, the bar is shown but disabled',
+        (tester) async {
+      await givenKidsMode(tester,
+          controls: KidsModeControls.list, attach: false);
+      final bar = find.byKey(const ValueKey('kidsModePlayerBar'));
+
+      expect(bar, findsOneWidget);
+      final buttons = tester.widgetList<IconButton>(
+          find.descendant(of: bar, matching: find.byType(IconButton)));
+      expect(buttons, isNotEmpty);
+      expect(buttons.every((b) => b.onPressed == null), isTrue);
+    });
+  });
+
   group('Feature: recording from the card list', () {
     testWidgets(
-        'Scenario: tapping a Record card offers recording, and the player bar steps aside meanwhile',
+        'Scenario: tapping a Record card offers recording, and the player bar is disabled meanwhile',
         (tester) async {
       final (_, set) = await givenKidsMode(tester,
           controls: KidsModeControls.list,
@@ -389,6 +404,13 @@ void main() {
       h.recorder.recordedPath =
           '${docs.path}/audio/record_${media.mediaId}.m4a';
       final bar = find.byType(AudioPlayerBar);
+      Finder recordControl(IconData icon) => find.descendant(
+          of: find.byKey(const ValueKey('kidsModeRecordControls')),
+          matching: find.byIcon(icon));
+      bool barEnabled() => tester
+          .widgetList<IconButton>(
+              find.descendant(of: bar, matching: find.byType(IconButton)))
+          .every((b) => b.onPressed != null);
 
       await tap(tester, find.byKey(const ValueKey('kidsModeCard-card-1')));
       await tester.pumpAndSettle();
@@ -400,13 +422,14 @@ void main() {
       await real(tester, () => Future<void>.delayed(const Duration(milliseconds: 200)));
       await tester.pumpAndSettle();
       expect(h.recorder.recording, isTrue);
-      expect(bar, findsNothing, reason: 'no playback over the recording');
+      expect(bar, findsOneWidget, reason: 'the bar stays on screen');
+      expect(barEnabled(), isFalse, reason: 'no playback over the recording');
       expect(find.byIcon(Icons.stop), findsOneWidget);
 
-      await tap(tester, find.byIcon(Icons.pause));
+      await tap(tester, recordControl(Icons.pause));
       await tester.pumpAndSettle();
       expect(h.recorder.paused, isTrue);
-      await tap(tester, find.byIcon(Icons.play_arrow));
+      await tap(tester, recordControl(Icons.play_arrow));
       await tester.pumpAndSettle();
       expect(h.recorder.paused, isFalse);
 
@@ -414,7 +437,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(h.recorder.recording, isFalse);
       expect(media.url, h.recorder.recordedPath);
-      expect(bar, findsOneWidget);
+      expect(barEnabled(), isTrue);
     });
   });
 

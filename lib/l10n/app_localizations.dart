@@ -231,7 +231,7 @@ abstract class AppLocalizations {
   /// No description provided for @kidsModeControlsNone.
   ///
   /// In en, this message translates to:
-  /// **'NFC cards only'**
+  /// **'NFC cards'**
   String get kidsModeControlsNone;
 
   /// No description provided for @kidsModeControlsButtons.

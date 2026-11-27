@@ -171,10 +171,10 @@ required (all HTTP mocked, in-memory SQLite). Run on Linux host; keep test runs 
   viewport the floating Save button covers the cache `Switch`, so tap its label instead.
 
 ## Step 5c notes
-- New `player_screens_test.dart` (26 scenarios): History page (empty state, newest-first with relative times, unnamed
+- New `player_screens_test.dart` (25 scenarios): History page (empty state, newest-first with relative times, unnamed
   playlist, Top 5 this week counts, dedupe in Last Played, live add, "deleted" / "changed" flags, tap opens playlist /
-  deleted row does not navigate, load-more on scroll), lifetime stats (hidden until first play, cards / time / cost per
-  hour, dash vs `€0.00/h`, live update) and the audio bar (hidden when nothing loaded, title + time incl. hours format,
+  deleted row does not navigate, load-more on scroll), lifetime stats (hidden until first play, cards / time, cost per
+  hour hidden, live update) and the audio bar (hidden when nothing loaded, title + time incl. hours format,
   play/pause icon, skip/seek calls, title change on index, callbacks released on dispose).
 - Pattern: seed history rows through `LautiRepository.addHistory` + `history.loadFromDb()` to control `playedAt`. The
   audio bar needs a fake with **sync** broadcast controllers (`_BarAudio`, local to the test file); async ones never

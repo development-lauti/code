@@ -140,6 +140,7 @@ class _SupportSheet extends StatelessWidget {
         backgroundColor: enabled ? null : scheme.surfaceContainerHighest,
         foregroundColor: enabled ? null : scheme.onSurface.withAlpha(97),
         elevation: enabled ? null : 0,
+        extendedPadding: const EdgeInsets.symmetric(horizontal: 14),
         label: Text(label),
         onPressed: enabled ? () => Navigator.of(context).pop(amount) : null,
       );
@@ -162,13 +163,16 @@ class _SupportSheet extends StatelessWidget {
           const SizedBox(height: 24),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                for (var i = 0; i < options.length; i++) amountButton(i),
-              ],
+            // All amounts in one row; only shrinks if they don't fit.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  for (var i = 0; i < options.length; i++) amountButton(i),
+                ],
+              ),
             ),
           ),
         ],

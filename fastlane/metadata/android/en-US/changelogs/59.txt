@@ -1,0 +1,1 @@
+The Support sheet shows all amounts in one row. In Kids Mode a thin line separates the card list from the player controls. The History stats no longer show the cost per playback time.

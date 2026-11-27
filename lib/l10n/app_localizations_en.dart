@@ -78,7 +78,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kidsModeVolumeCaption => 'Volume';
 
   @override
-  String get kidsModeControlsNone => 'NFC cards only';
+  String get kidsModeControlsNone => 'NFC cards';
 
   @override
   String get kidsModeControlsButtons => 'Audio buttons';

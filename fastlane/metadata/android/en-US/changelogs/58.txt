@@ -1,0 +1,1 @@
+In Kids Mode the card list always shows the player controls, on black. The "NFC cards only" option is now called "NFC cards".

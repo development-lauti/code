@@ -1,6 +1,6 @@
 name: lauti
 description: "Lauti"
-version: 1.0.0+57
+version: 1.0.0+59
 
 environment:
   sdk: ^3.6.0

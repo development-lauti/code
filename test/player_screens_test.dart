@@ -319,7 +319,7 @@ void main() {
       expect(find.text('YOUR STATS'), findsNothing);
     });
 
-    testWidgets('Scenario: stats show cards, time and cost per hour',
+    testWidgets('Scenario: stats show cards and time, not the cost per hour',
         (tester) async {
       final lauti = await givenLauti(tester);
       await real(tester, () async {
@@ -337,13 +337,14 @@ void main() {
       expect(find.text('cards played'), findsOneWidget);
       expect(find.text('2:05:07 h'), findsOneWidget);
       expect(find.text('playback time'), findsOneWidget);
-      expect(find.text('€2.40/h'), findsOneWidget);
-      expect(find.text('costs'), findsOneWidget);
+      // Donations are still tracked, but the cost tile is hidden.
+      expect(find.textContaining('/h'), findsNothing);
+      expect(find.text('costs'), findsNothing);
       // Stats stay visible with an otherwise empty history.
       expect(find.text('No media has been played yet.'), findsOneWidget);
     });
 
-    testWidgets('Scenario: short play time is mm:ss and no donation shows 0 cost',
+    testWidgets('Scenario: short play time is mm:ss',
         (tester) async {
       final lauti = await givenLauti(tester);
       await real(tester, () async {
@@ -353,16 +354,6 @@ void main() {
       await pumpLauti(tester, LautiPlayerPage(lauti: lauti));
 
       expect(find.text('01:15 min'), findsOneWidget);
-      expect(find.text('€0.00/h'), findsOneWidget);
-    });
-
-    testWidgets('Scenario: cost is a dash while nothing has played for a while',
-        (tester) async {
-      final lauti = await givenLauti(tester);
-      await real(tester, () => StatsService.instance.incrementCardsPlayed());
-      await pumpLauti(tester, LautiPlayerPage(lauti: lauti));
-
-      expect(find.text('–'), findsOneWidget);
     });
 
     testWidgets('Scenario: stats update live while the page is open',
