@@ -1,0 +1,1 @@
+No changes to the app. The project page now explains how to install Lauti from GitHub or with Obtainium.

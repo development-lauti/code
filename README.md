@@ -4,6 +4,13 @@ Lauti is an NFC-based audio player for children. Tap a physical card, hear a sto
 
 Built for Android, with Linux desktop support for development.
 
+## Install
+
+- **Obtainium:** [add Lauti to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/development-lauti/code) to install it and get updates from the GitHub releases.
+- **Manually:** download the APK for your phone from the [latest release](https://github.com/development-lauti/code/releases/latest). Most phones need `arm64-v8a`; older ones `armeabi-v7a`.
+
+These APKs are signed with the developer's key. A later F-Droid version will be signed by F-Droid, so switching between them requires uninstalling first, which removes the app's data.
+
 ## How it works
 
 Each physical NFC tag is linked to an audio playlist. In Kids Mode, tapping a card immediately starts playing — no interaction required. Parents manage cards and playlists in the normal app.

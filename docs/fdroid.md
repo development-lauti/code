@@ -8,7 +8,8 @@ F-Droid builds from the **public** repo https://github.com/development-lauti/cod
 
 1. Bump `version:` in `pubspec.yaml`, **both parts** (e.g. `1.0.1+58`): F-Droid finds releases by tag (`v1.0.1`), so every release needs a new version name. Add `fastlane/metadata/android/{en-US,de-DE}/changelogs/58.txt`. Commit.
 2. `scripts/export_public.sh ../lauti-public v1.0.1` creates one public commit and tags it. Review it, then `git -C ../lauti-public push origin main --tags`.
-3. F-Droid's bot sees the new tag (`UpdateCheckMode: Tags`) and adds the build to the recipe on its own (`AutoUpdateMode: Version`). Allow a few days.
+3. `scripts/github_release.sh ../lauti-public v1.0.1` builds the three F-Droid-flavor APKs (per ABI, release key, versionCodes 1000/2000/4000 + build number) from that tag in a scratch clone, checks the signing certificate and publishes them as a GitHub release (needs `gh` logged in as limonaturan). Obtainium users update from these; the README links to it.
+4. Once the F-Droid MR is merged: F-Droid's bot sees the new tag (`UpdateCheckMode: Tags`) and adds the build to the recipe on its own (`AutoUpdateMode: Version`). Allow a few days.
 
 ## Build locally like F-Droid
 
@@ -126,7 +127,11 @@ CurrentVersionCode: 4059
 
 ## Submission
 
-Submitted 2026-11-26 as a merge request from the fork https://gitlab.com/limonaturan/fdroiddata, branch `com.limonaturan.lauti` (one commit "New app: Lauti" adding `metadata/com.limonaturan.lauti.yml`), into `fdroid/fdroiddata` `master`. Until it is merged, changes to the recipe go onto that branch; after the merge, F-Droid's bot updates it on new tags.
+Merge request https://gitlab.com/fdroid/fdroiddata/-/merge_requests/59401 from the fork https://gitlab.com/limonaturan/fdroiddata, branch `com.limonaturan.lauti`, into `fdroid/fdroiddata` `master`. Its pipeline passed (incl. `fdroid build` of all three ABIs), but a reviewer **closed it on 2026-11-27**: an app must be maintained publicly for more than 3 months, and the public repo only started on 2026-11-26 (the private history doesn't count).
+
+**Plan:** keep exporting every release to the public repo. From about **2027-03-01**, update the recipe on the fork branch to the latest public release (`commit` hash, the three `versionCode`s = 1000/2000/4000 + build number, `CurrentVersion`, `CurrentVersionCode`), check that the fork pipeline is green, then ask on the MR (or in F-Droid's Matrix chat) to reopen it. Don't open a new MR. After the merge, F-Droid's bot updates the recipe on new tags.
+
+Fork CI notes: GitLab requires identity verification before the fork can run CI (otherwise pipelines fail as "yaml invalid" with 0 jobs). The MR's Reports tab lists the APK scan; "Major" findings must be fixed, permissions are explained in the MR text.
 
 Updating the recipe in the merge request (this machine's SSH key is registered with GitLab):
 

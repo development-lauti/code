@@ -12,6 +12,7 @@ flutter run -d linux                           # Run on Linux desktop (no Androi
 flutter build apk                              # Build release APK (play flavor, the default)
 scripts/fdroid_prepare.sh && flutter build apk --flavor fdroid  # F-Droid build; prepare script edits the tree, use a scratch clone
 scripts/export_public.sh ../lauti-public v1.0.1             # Export HEAD as one commit to the public GitHub repo (see below)
+scripts/github_release.sh ../lauti-public v1.0.1           # After pushing the tag: per-ABI F-Droid APKs as a GitHub release (Obtainium)
 flutter analyze                                # Lint
 flutter test                                   # Run all unit tests
 flutter test test/lauti_playlist_test.dart     # Run a single test file
