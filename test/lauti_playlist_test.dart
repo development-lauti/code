@@ -7,6 +7,7 @@ import 'package:lauti/datamodel/lauti_media.dart';
 import 'package:lauti/datamodel/lauti_playlist.dart';
 import 'package:lauti/datamodel/lauti_set.dart';
 import 'package:lauti/storage/lauti_db.dart';
+import 'package:lauti/storage/lauti_repository.dart';
 import 'support/builders.dart';
 import 'support/fakes.dart';
 
@@ -96,6 +97,101 @@ void main() {
       final before = playlist.contentSignature();
       playlist.sort = PlaylistSort.shuffle;
       expect(playlist.contentSignature(), equals(before));
+    });
+
+    test('does not change with repeat, resume or the resume point', () {
+      final media = playlist.createMedia()..localUrl = '/music/a.mp3';
+      final before = playlist.contentSignature();
+      playlist.repeat = PlaylistRepeat.repeat;
+      playlist.resumeEnabled = true;
+      playlist.setResumePoint(media.mediaId, const Duration(seconds: 9));
+      expect(playlist.contentSignature(), equals(before));
+    });
+  });
+
+  group('Feature: continue where it stopped', () {
+    test('Scenario: turning it off forgets the resume point', () {
+      final media = playlist.createMedia()..localUrl = '/music/a.mp3';
+      playlist.resumeEnabled = true;
+      playlist.setResumePoint(media.mediaId, const Duration(seconds: 9));
+      expect(playlist.resumeMediaId, media.mediaId);
+      expect(playlist.resumePosition, const Duration(seconds: 9));
+
+      playlist.resumeEnabled = false;
+
+      expect(playlist.resumeMediaId, isNull);
+      expect(playlist.resumePosition, Duration.zero);
+    });
+
+    test('Scenario: clearing the resume point starts from the top', () {
+      final media = playlist.createMedia()..localUrl = '/music/a.mp3';
+      playlist.resumeEnabled = true;
+      playlist.setResumePoint(media.mediaId, const Duration(seconds: 3));
+
+      playlist.clearResumePoint();
+
+      expect(playlist.resumeMediaId, isNull);
+      expect(playlist.resumePosition, Duration.zero);
+    });
+
+    test('Scenario: playback starts at the resume item and position', () {
+      final a = aLocalMedia(playlist, url: '/a.mp3');
+      final b = aLocalMedia(playlist, url: '/b.mp3');
+      playlist.resumeEnabled = true;
+      playlist.setResumePoint(b.mediaId, const Duration(seconds: 42));
+
+      expect(LautiAudio.resumeStart(playlist, [a, b]),
+          (1, const Duration(seconds: 42)));
+      // Shuffled order: still the same item.
+      expect(LautiAudio.resumeStart(playlist, [b, a]),
+          (0, const Duration(seconds: 42)));
+    });
+
+    test('Scenario: without resume or a usable point it starts at the top', () {
+      final a = aLocalMedia(playlist, url: '/a.mp3');
+      final b = aLocalMedia(playlist, url: '/b.mp3');
+
+      // No point yet.
+      playlist.resumeEnabled = true;
+      expect(LautiAudio.resumeStart(playlist, [a, b]), isNull);
+
+      // The item was removed or can't be played.
+      playlist.setResumePoint(b.mediaId, const Duration(seconds: 5));
+      expect(LautiAudio.resumeStart(playlist, [a]), isNull);
+
+      // Resume turned off.
+      playlist.resumeEnabled = false;
+      expect(LautiAudio.resumeStart(playlist, [a, b]), isNull);
+    });
+
+    test('Scenario: a podcast resumes at its item but from the beginning', () {
+      final a = aLocalMedia(playlist, url: '/a.mp3');
+      final feed = anRssMedia(playlist);
+      expect(feed.type, LautiMediaType.rss);
+      playlist.resumeEnabled = true;
+      playlist.setResumePoint(feed.mediaId, const Duration(minutes: 3));
+
+      expect(LautiAudio.resumeStart(playlist, [a, feed]), (1, Duration.zero));
+    });
+
+    test('Scenario: a stored playlist loads its settings and resume point', () {
+      final loaded = LautiPlaylist.fromRecord(
+        card: playlist.card,
+        record: PlaylistRecord(
+          playlistId: 5,
+          cardId: playlist.card.cardId,
+          setId: playlist.card.set.setId,
+          repeat: PlaylistRepeat.repeat,
+          resumeEnabled: true,
+          resumeMediaId: 2,
+          resumePositionMs: 1500,
+        ),
+      );
+
+      expect(loaded.repeat, PlaylistRepeat.repeat);
+      expect(loaded.resumeEnabled, isTrue);
+      expect(loaded.resumeMediaId, 2);
+      expect(loaded.resumePosition, const Duration(milliseconds: 1500));
     });
   });
 

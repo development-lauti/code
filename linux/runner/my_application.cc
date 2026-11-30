@@ -5,6 +5,8 @@
 #include <gdk/gdkx.h>
 #endif
 
+#include <cstdio>
+
 #include "flutter/generated_plugin_registrant.h"
 
 struct _MyApplication {
@@ -47,7 +49,18 @@ static void my_application_activate(GApplication* application) {
     gtk_window_set_title(window, "lauti");
   }
 
-  gtk_window_set_default_size(window, 1280, 720);
+  // LAUTI_WINDOW_SIZE=<w>x<h> (logical px) gives a phone-shaped window, used
+  // by scripts/record_journey.sh for the video recordings.
+  int width = 1280, height = 720;
+  const gchar* size = g_getenv("LAUTI_WINDOW_SIZE");
+  if (size != nullptr) {
+    int w = 0, h = 0;
+    if (sscanf(size, "%dx%d", &w, &h) == 2 && w > 0 && h > 0) {
+      width = w;
+      height = h;
+    }
+  }
+  gtk_window_set_default_size(window, width, height);
   gtk_widget_show(GTK_WIDGET(window));
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();

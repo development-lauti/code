@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lauti/lauti_tile.dart' show SettingsIconAvatar;
+import 'package:lauti/lauti_tile.dart' show SettingsIconAvatar, kSettingsRowPadding;
 import 'package:lauti/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -74,7 +74,7 @@ class _KioskModeListTileState extends State<KioskModeListTile> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: kSettingsRowPadding,
       child: Row(
         children: [
           SettingsIconAvatar('setting:kiosk', Icons.phonelink_lock,

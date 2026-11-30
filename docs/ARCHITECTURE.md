@@ -25,7 +25,7 @@ The classes use a **callback-based observer pattern**, with no Provider/Riverpod
 
 ### Storage — `lib/storage/`
 
-- `LautiDb` opens `lauti_domain.db` (SQLite) with these tables: `lauti_sets`, `lauti_cards`, `lauti_playlists`, `lauti_media`, `lauti_history`, `lauti_feeds`, plus (v6) `lauti_couplings` and `lauti_file_hashes` for coupled sets (v7/v8 added coupling columns). Desktop uses `sqflite_common_ffi`, Android the standard `sqflite` driver.
+- `LautiDb` opens `lauti_domain.db` (SQLite) with these tables: `lauti_sets`, `lauti_cards`, `lauti_playlists`, `lauti_media`, `lauti_history`, `lauti_feeds`, plus (v6) `lauti_couplings` and `lauti_file_hashes` for coupled sets (v7/v8 added coupling columns). v9 added the resume columns to `lauti_playlists`; repeat reuses its old, previously unused `play_mode` column (`'repeat'`, anything else is play once). Desktop uses `sqflite_common_ffi`, Android the standard `sqflite` driver.
 - `LautiRepository` is a singleton with CRUD methods for all entities. It uses record DTOs (`SetRecord`, `CardRecord`, `PlaylistRecord`, `MediaRecord`, `HistoryRecord`).
 - Startup order: `LautiDb.initialize()` → `Lauti()` → `Lauti.initialize()` (loads sets and history).
 
@@ -60,7 +60,9 @@ What else the overlay shows is the set's `LautiSet.kidsModeControls` (`KidsModeC
 
 ### Audio — `lib/datamodel/lauti_audio.dart`
 
-`LautiAudio` wraps `just_audio`'s `AudioPlayer` (plus a second player for sound effects). `playPlaylist()` builds a `ConcatenatingAudioSource` and respects `PlaylistSort` (inOrder / shuffle) and `PlaylistPlayMode` (all / one). On Linux it needs `JustAudioMediaKit.ensureInitialized()`.
+`LautiAudio` wraps `just_audio`'s `AudioPlayer` (plus a second player for sound effects). `playPlaylist()` builds a `ConcatenatingAudioSource` and respects the playlist's playback settings: `PlaylistSort` (inOrder / shuffle) and `PlaylistRepeat` (once / repeat, as just_audio's `LoopMode.off` / `all`).
+
+**Resume** (`LautiPlaylist.resumeEnabled`): while such a playlist plays, `LautiAudio` keeps its resume point (media id and position) up to date: on pause, stop, track change, every 5 s while playing, and before another request replaces it. Saves start only once the request has really played, so loading a source can't overwrite the point it's resuming from. `playPlaylist()` without `startMedia` then starts at that item and position (RSS items at the item only, as the episode may change). Finishing the playlist clears the point; so does a Kids Mode double-tap restart (`fromStart: true`). The point is written with `LautiRepository.saveResumePoint()`, which doesn't fire `changes`, so it never publishes coupled sets. Exports and sync snapshots carry `repeat` and `resumeEnabled` but not the point; the snapshot signature adds them only when not at their defaults. On Linux it needs `JustAudioMediaKit.ensureInitialized()`.
 
 For RSS media, `LautiMedia.getNextRssUrl()` fetches the feed at play time (latest or random episode). `CustomRssFeed` (`lib/rss_parser.dart`) does the HTTP fetch and XML parsing.
 
@@ -171,7 +173,9 @@ The QR scanner is `flutter_zxing` in both flavors, so only Play Billing differs.
 ### UI
 
 - **Cards page** (`LautiSetWidget`, `lib/datamodel/lauti_set.dart`): the pinned `KidsModeSettingsPanel` above a `ListView` of swipeable `LautiCardWidget`s. Collapsed, it shows the title "Kindermodus" over two captioned values: *Bedienung* (the Kids Mode controls) and *Lautstärke* (the max volume, in a fixed width so the row doesn't shift). Tapping it opens a panel with radio buttons (icon, label and one-line explanation each) and the volume slider. The panel floats over the list in a `Stack` instead of pushing it down, and tapping the list behind it closes it. The same widget is used on the Cards tab and on a set page. An empty set hides the panel: there is nothing to play in Kids Mode yet.
-- **Extras page** (`lib/pages/lauti_extras_page.dart`): Support → `SupportWidget`; General → `PasswordListTile`; Advanced → `MusicServerListTile`.
+- **Pinned settings** (`PinnedSettingsPanel`, `lib/widgets/pinned_settings_panel.dart`): the collapsible header + floating panel shared by the Kids Mode settings and the playlist settings. `SettingsPanelValue` is one captioned value in its header.
+- **Playlist page** (`PlaylistWidget`, `lib/datamodel/lauti_playlist.dart`): `PlaylistSettingsPanel` is pinned above the items. Collapsed, it shows *Order*, *Repeat* and *Resume*, each a heading over an icon and a short value (repeat centered, left-aligned). Each label is as wide as its widest value (`SettingsPanelValue.labelOptions`), so the icons don't move. Open, it has radio buttons for order and repeat under the same headings and a switch for resume. It is hidden for an empty playlist and for a Record slot. There is no overflow menu.
+- **Extras page** (`lib/pages/lauti_extras_page.dart`): Support → `SupportWidget`; General → `PasswordListTile`; Advanced → `MusicServerListTile`. Rows use `kSettingsRowPadding` (8 px sides, like the card rows' `LautiListRow`).
 - **Shared widgets** (`lib/lauti_tile.dart`): `LautiTile`, `LautiSectionHeader` (small-caps separator used on Extras, Cards and History), `CardAvatar` (60×60 colour grid seeded by card id, via `generateColorPaletteFromString`).
 - **Controllers** (`lib/controller.dart`): static handler classes (`ScaffoldAudioController`, `SaveSetController`, …) let widgets talk across the tree without threading callbacks through constructors. Each has a single `static Function?` handler.
 

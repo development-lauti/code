@@ -26,7 +26,8 @@ void main() {
     });
   }
 
-  Future<Lauti> givenLauti(WidgetTester tester, {List<String> cards = const []}) async {
+  Future<Lauti> givenLauti(WidgetTester tester,
+      {List<String> cards = const []}) async {
     late Lauti lauti;
     await real(tester, () async {
       lauti = Lauti();
@@ -88,7 +89,9 @@ void main() {
       final lauti = await givenLauti(tester);
       await pumpLauti(tester, LautiCardPage(lauti: lauti));
 
-      expect(find.text("This device has no NFC reader, so cards can't be scanned."),
+      expect(
+          find.text(
+              "This device has no NFC reader, so cards can't be scanned."),
           findsOneWidget);
     });
 
@@ -246,14 +249,106 @@ void main() {
       expect(playlist.media, hasLength(2));
     });
 
-    testWidgets('Scenario: the overflow menu toggles shuffle', (tester) async {
-      final playlist = await givenEditor(tester);
-      await tester.tap(find.byIcon(Icons.more_vert));
+    testWidgets('Scenario: the playlist page has no overflow menu',
+        (tester) async {
+      await givenEditor(tester, seed: (p) => aLocalMedia(p));
+      expect(find.byIcon(Icons.more_vert), findsNothing);
+      expect(
+          find.byKey(const ValueKey('playlistSettingsHeader')), findsOneWidget);
+    });
+
+    testWidgets('Scenario: an empty playlist hides the playback panel',
+        (tester) async {
+      await givenEditor(tester);
+      expect(
+          find.byKey(const ValueKey('playlistSettingsHeader')), findsNothing);
+    });
+
+    testWidgets('Scenario: a Record slot hides the playback panel',
+        (tester) async {
+      await givenEditor(tester, seed: (p) => aRecordPlaceholder(p));
+      expect(
+          find.byKey(const ValueKey('playlistSettingsHeader')), findsNothing);
+    });
+
+    testWidgets('Scenario: the playback panel sets order, repeat and resume',
+        (tester) async {
+      final playlist = await givenEditor(tester, seed: (p) => aLocalMedia(p));
+      // Collapsed: a heading over icon and short text for each value.
+      Finder summaryIcon(String key, IconData icon) => find.descendant(
+          of: find.byKey(ValueKey(key)), matching: find.byIcon(icon));
+      Finder summaryText(String key, String text) => find.descendant(
+          of: find.byKey(ValueKey(key)), matching: find.text(text));
+      expect(summaryIcon('playlistSummarySort', Icons.format_list_numbered),
+          findsOneWidget);
+      expect(summaryText('playlistSummarySort', 'Order'), findsOneWidget);
+      expect(summaryText('playlistSummarySort', 'In order'), findsOneWidget);
+      expect(summaryIcon('playlistSummaryRepeat', Icons.trending_flat),
+          findsOneWidget);
+      expect(summaryText('playlistSummaryRepeat', 'Repeat'), findsOneWidget);
+      expect(summaryText('playlistSummaryRepeat', 'Off'), findsOneWidget);
+      expect(summaryText('playlistSummaryResume', 'Resume'), findsOneWidget);
+      expect(summaryText('playlistSummaryResume', 'Off'), findsOneWidget);
+      expect(summaryIcon('playlistSummaryResume', Icons.bookmark_border),
+          findsOneWidget);
+      // Repeat sits in the middle of the header.
+      final header =
+          tester.getRect(find.byKey(const ValueKey('playlistSettingsHeader')));
+      final repeat =
+          tester.getRect(find.byKey(const ValueKey('playlistSummaryRepeat')));
+      expect(repeat.center.dx, closeTo(header.center.dx, 12));
+      Rect iconRect(String key, IconData icon) =>
+          tester.getRect(summaryIcon(key, icon));
+      final repeatIconOff =
+          iconRect('playlistSummaryRepeat', Icons.trending_flat);
+      final resumeIconOff =
+          iconRect('playlistSummaryResume', Icons.bookmark_border);
+
+      await tester.tap(find.byKey(const ValueKey('playlistSettingsHeader')));
       await tester.pumpAndSettle();
-      await real(tester, () => tester.tap(find.byType(Checkbox)));
+      // The open panel's groups have the same headings as the header.
+      Finder inPanel(String text) => find.descendant(
+          of: find.byKey(const ValueKey('playlistSettingsPanel')),
+          matching: find.text(text));
+      expect(inPanel('Order'), findsOneWidget);
+      expect(inPanel('Repeat'), findsWidgets); // heading and the option
+      expect(inPanel('Resume'), findsOneWidget);
+      await real(tester,
+          () => tester.tap(find.byKey(const ValueKey('playlistSort-shuffle'))));
+      // The panel scrolls when it doesn't fit the screen.
+      final repeatTile = find.byKey(const ValueKey('playlistRepeat-repeat'));
+      await tester.ensureVisible(repeatTile);
+      await tester.pumpAndSettle();
+      await real(tester, () => tester.tap(repeatTile));
+      final resume = find.byKey(const ValueKey('playlistResumeSwitch'));
+      await tester.ensureVisible(resume);
+      await tester.pumpAndSettle();
+      await real(tester, () => tester.tap(resume));
       await tester.pumpAndSettle();
 
       expect(playlist.sort.name, 'shuffle');
+      expect(playlist.repeat.name, 'repeat');
+      expect(playlist.resumeEnabled, isTrue);
+
+      // Tapping the list behind the panel closes it; the header shows the
+      // new values.
+      final barrier =
+          tester.getRect(find.byKey(const ValueKey('playlistSettingsBarrier')));
+      await tester.tapAt(barrier.bottomCenter - const Offset(0, 10));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('playlistSettingsPanel')), findsNothing);
+      expect(summaryIcon('playlistSummarySort', Icons.shuffle), findsOneWidget);
+      expect(summaryText('playlistSummarySort', 'Shuffle'), findsOneWidget);
+      expect(
+          summaryIcon('playlistSummaryRepeat', Icons.repeat), findsOneWidget);
+      expect(summaryText('playlistSummaryRepeat', 'On'), findsOneWidget);
+      expect(summaryText('playlistSummaryResume', 'On'), findsOneWidget);
+      expect(summaryIcon('playlistSummaryResume', Icons.bookmark_added),
+          findsOneWidget);
+      // The icons stay in place when the values change.
+      expect(iconRect('playlistSummaryRepeat', Icons.repeat), repeatIconOff);
+      expect(iconRect('playlistSummaryResume', Icons.bookmark_added),
+          resumeIconOff);
     });
   });
 }

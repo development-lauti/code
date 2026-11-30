@@ -57,3 +57,9 @@ coverage/
 third_party/nfc_manager/android/build/
 third_party/nfc_manager/example/ios/Flutter/Generated.xcconfig
 third_party/nfc_manager/example/ios/Flutter/flutter_export_environment.sh
+
+# Journey videos (docs/VIDEOS.md): dependencies, recordings and renders
+video/node_modules/
+video/recordings/
+video/output/
+video/audio/

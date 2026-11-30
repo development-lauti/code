@@ -141,8 +141,7 @@ class _HomeState extends State<LautiHome> {
                             Icons.library_add_outlined,
                             AppLocalizations.of(context)!.textSaveAsSet,
                             _showSaveAsSetSheet),
-                      ],
-                      sharing: [
+                        // One group: no divider between saving and sharing.
                         LautiMenuEntry(
                             Icons.share_outlined,
                             AppLocalizations.of(context)!.textShareSet,
@@ -260,8 +259,7 @@ class _HomeState extends State<LautiHome> {
                               icon: Icons.qr_code_scanner,
                               label: AppLocalizations.of(context)!
                                   .textJoinCoupledSet,
-                              onTap: () => joinCoupledSet(
-                                  context, widget.lauti,
+                              onTap: () => joinCoupledSet(context, widget.lauti,
                                   target: JoinTarget.newSet),
                             ),
                           lautiSpeedDialChild(

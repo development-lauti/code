@@ -1,0 +1,76 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Acerca una tarjeta, escucha un cuento"
+  },
+  "captions": {
+    "empty": {
+      "kicker": "Paso 1 · Escanear una tarjeta",
+      "headline": "Acerca una tarjeta nueva al móvil",
+      "body": "Sirve cualquier tarjeta NFC."
+    },
+    "open_card_a": {
+      "kicker": "Paso 2 · Añadir audio",
+      "headline": "Dale a la tarjeta algo que reproducir",
+      "body": "Canciones y cuentos de tu móvil, pódcasts, tu servidor de música o tus propias grabaciones."
+    },
+    "name_a": {
+      "kicker": "Paso 2 · Añadir audio",
+      "headline": "Varias canciones, una tarjeta",
+      "body": "Ponle un nombre que reconozcas."
+    },
+    "scan_card_b": {
+      "kicker": "Una más",
+      "headline": "Otra tarjeta para un pódcast",
+      "body": "Escaneada en un segundo."
+    },
+    "search_feed": {
+      "kicker": "Pódcasts",
+      "headline": "Siempre el episodio más nuevo",
+      "body": "Busca, elige y listo. Lauti trae el último episodio cada vez que se usa la tarjeta."
+    },
+    "cards_ready": {
+      "kicker": "Listo",
+      "headline": "Dos tarjetas, listas para usar",
+      "body": "Configuradas con calma en la zona de padres."
+    },
+    "step_3": {
+      "kicker": "Paso 3",
+      "headline": "Inicia el modo infantil",
+      "body": "Luego dale el móvil a tu hijo."
+    },
+    "kids_black": {
+      "kicker": "Modo infantil",
+      "headline": "Solo una pantalla negra",
+      "body": "Sin apps, sin anuncios, sin menús. Solo tu código secreto de 4 botones lo desbloquea."
+    },
+    "tap_card_a": {
+      "kicker": "Paso 4",
+      "headline": "Acerca una tarjeta al móvil. Suena.",
+      "body": "Tu hijo elige qué escuchar, él solito."
+    },
+    "tap_card_b": {
+      "kicker": "Siguiente tarjeta",
+      "headline": "Otra tarjeta, otro cuento",
+      "body": "Cambiar es igual de fácil."
+    },
+    "unlock": {
+      "kicker": "Volver a la zona de padres",
+      "headline": "Tu código secreto lo desbloquea",
+      "body": "Pulsa los cuatro botones en tu orden. Tu hijo no lo conoce."
+    },
+    "parent_again": {
+      "kicker": "Hecho",
+      "headline": "De vuelta en la zona de padres",
+      "body": "Añade más tarjetas cuando quieras."
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Libre y de código abierto. Sin anuncios, sin rastreo."
+  },
+  "cards": {
+    "a": "Canciones favoritas",
+    "b": "Cuentos Increíbles"
+  }
+}

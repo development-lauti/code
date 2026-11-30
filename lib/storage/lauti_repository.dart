@@ -47,6 +47,12 @@ class PlaylistRecord {
   final bool isVirtual;
   final String name;
   final PlaylistSort sort;
+  final PlaylistRepeat repeat;
+  final bool resumeEnabled;
+
+  /// Where playback stopped last time (see [LautiRepository.saveResumePoint]).
+  final int? resumeMediaId;
+  final int resumePositionMs;
 
   const PlaylistRecord({
     required this.playlistId,
@@ -55,6 +61,10 @@ class PlaylistRecord {
     this.isVirtual = false,
     this.name = '',
     this.sort = PlaylistSort.inOrder,
+    this.repeat = PlaylistRepeat.once,
+    this.resumeEnabled = false,
+    this.resumeMediaId,
+    this.resumePositionMs = 0,
   });
 }
 
@@ -339,6 +349,19 @@ class LautiRepository {
     _changed();
   }
 
+  /// Stores where playback of a playlist stopped. Unlike [savePlaylist] this
+  /// doesn't count as a change (no [changes] event), so it doesn't publish
+  /// coupled sets every few seconds while something plays.
+  Future<void> saveResumePoint(
+      int playlistId, int? mediaId, int positionMs) async {
+    await (await _db).update(
+      'lauti_playlists',
+      {'resume_media_id': mediaId, 'resume_position_ms': positionMs},
+      where: 'playlist_id = ?',
+      whereArgs: [playlistId],
+    );
+  }
+
   Future<void> deletePlaylist(int playlistId) async {
     final db = await _db;
     await db.delete('lauti_media', where: 'playlist_id = ?', whereArgs: [playlistId]);
@@ -353,6 +376,10 @@ class LautiRepository {
         isVirtual: (m['is_virtual'] as int) == 1,
         name: m['name'] as String,
         sort: m['sort'] == 'shuffle' ? PlaylistSort.shuffle : PlaylistSort.inOrder,
+        repeat: PlaylistRepeat.fromName(m['play_mode']),
+        resumeEnabled: (m['resume_enabled'] as int? ?? 0) == 1,
+        resumeMediaId: m['resume_media_id'] as int?,
+        resumePositionMs: m['resume_position_ms'] as int? ?? 0,
       );
 
   Map<String, dynamic> _playlistToMap(PlaylistRecord r) => {
@@ -362,6 +389,10 @@ class LautiRepository {
         'is_virtual': r.isVirtual ? 1 : 0,
         'name': r.name,
         'sort': r.sort == PlaylistSort.shuffle ? 'shuffle' : 'inOrder',
+        'play_mode': r.repeat.name,
+        'resume_enabled': r.resumeEnabled ? 1 : 0,
+        'resume_media_id': r.resumeMediaId,
+        'resume_position_ms': r.resumePositionMs,
       };
 
   // -- Media -----------------------------------------------------------------

@@ -28,7 +28,9 @@ Future<void> _seedSet(String setId,
       cardId: 'card-1',
       setId: setId,
       name: 'Bedtime',
-      sort: PlaylistSort.shuffle));
+      sort: PlaylistSort.shuffle,
+      repeat: PlaylistRepeat.repeat,
+      resumeEnabled: true));
   await repo.saveCard(CardRecord(
       cardId: 'card-1',
       setId: setId,
@@ -149,6 +151,8 @@ void main() {
       final playlist = (await repo.loadPlaylist(card.playlistId!))!;
       expect(playlist.name, 'Bedtime');
       expect(playlist.sort, PlaylistSort.shuffle);
+      expect(playlist.repeat, PlaylistRepeat.repeat);
+      expect(playlist.resumeEnabled, isTrue);
 
       final media = await repo.loadMedia(card.playlistId!);
       expect(media.map((m) => m.type),

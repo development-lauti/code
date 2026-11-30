@@ -83,6 +83,8 @@ class LautiExporter {
         'playlist': {
           'name': card.playlist.name,
           'sort': card.playlist.sort.name,
+          'repeat': card.playlist.repeat.name,
+          'resumeEnabled': card.playlist.resumeEnabled,
           'media': mediaList,
         },
       });

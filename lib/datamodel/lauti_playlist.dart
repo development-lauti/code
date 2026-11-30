@@ -14,12 +14,12 @@ import 'package:lauti/message/msg.dart';
 import 'package:lauti/onboarding/onboarding_service.dart';
 import 'package:lauti/datamodel/lauti_rss_sheet.dart';
 import 'package:lauti/navidrome/navidrome_search_sheet.dart';
-import 'package:lauti/widgets/lauti_bottom_sheet.dart';
 import 'package:lauti/navidrome/navidrome_service.dart';
 import 'package:lauti/navidrome/subsonic_cache.dart';
 import 'package:lauti/permission_util.dart';
 import 'package:lauti/storage/lauti_repository.dart';
 import 'package:lauti/widgets/audio_player_bar.dart';
+import 'package:lauti/widgets/pinned_settings_panel.dart';
 
 class LautiPlaylist {
   final LautiCard card;
@@ -28,6 +28,10 @@ class LautiPlaylist {
   final List<LautiMedia> _media = [];
   final List<Function()> _onModifyCallbacks = [];
   PlaylistSort _sort = PlaylistSort.inOrder;
+  PlaylistRepeat _repeat = PlaylistRepeat.once;
+  bool _resumeEnabled = false;
+  int? _resumeMediaId;
+  Duration _resumePosition = Duration.zero;
   bool _isPersistedToDb = false;
 
   LautiPlaylist({
@@ -42,6 +46,10 @@ class LautiPlaylist {
     final playlist = LautiPlaylist(card: card, playlistId: record.playlistId);
     playlist._name = record.name;
     playlist._sort = record.sort;
+    playlist._repeat = record.repeat;
+    playlist._resumeEnabled = record.resumeEnabled;
+    playlist._resumeMediaId = record.resumeMediaId;
+    playlist._resumePosition = Duration(milliseconds: record.resumePositionMs);
     playlist._isPersistedToDb = true;
     return playlist;
   }
@@ -64,6 +72,52 @@ class LautiPlaylist {
     _sort = value;
     _modify();
     if (_isPersistedToDb) unawaited(_save());
+  }
+
+  PlaylistRepeat get repeat => _repeat;
+  set repeat(PlaylistRepeat value) {
+    _repeat = value;
+    _modify();
+    if (_isPersistedToDb) unawaited(_save());
+  }
+
+  /// Whether playing the playlist continues where it stopped last time
+  /// (see [resumeMediaId] / [resumePosition]) instead of from the top.
+  bool get resumeEnabled => _resumeEnabled;
+  set resumeEnabled(bool value) {
+    _resumeEnabled = value;
+    if (!value) {
+      _resumeMediaId = null;
+      _resumePosition = Duration.zero;
+    }
+    _modify();
+    if (_isPersistedToDb) unawaited(_save());
+  }
+
+  /// The item playback stopped in last time, or null to start from the top.
+  int? get resumeMediaId => _resumeMediaId;
+  Duration get resumePosition => _resumePosition;
+
+  /// Remembers where playback is (written by [LautiAudio] while it plays).
+  /// Saved without a change notification, since it changes every few seconds.
+  void setResumePoint(int mediaId, Duration position) {
+    if (_resumeMediaId == mediaId && _resumePosition == position) return;
+    _resumeMediaId = mediaId;
+    _resumePosition = position;
+    if (_isPersistedToDb) {
+      unawaited(LautiRepository.instance
+          .saveResumePoint(_playlistId, mediaId, position.inMilliseconds));
+    }
+  }
+
+  /// Forgets the resume point, so the next start begins at the first item.
+  void clearResumePoint() {
+    if (_resumeMediaId == null && _resumePosition == Duration.zero) return;
+    _resumeMediaId = null;
+    _resumePosition = Duration.zero;
+    if (_isPersistedToDb) {
+      unawaited(LautiRepository.instance.saveResumePoint(_playlistId, null, 0));
+    }
   }
 
   void onModify(Function()? callback) {
@@ -208,7 +262,8 @@ class LautiPlaylist {
   ///
   /// Deliberately excludes media names and durations (both loaded async, so
   /// they would churn the signature right after an item is added) and the
-  /// `sort` mode (toggling shuffle is not "changing the playlist").
+  /// playback settings (sort, repeat, resume: toggling shuffle is not
+  /// "changing the playlist").
   String contentSignature() {
     final ordered = [...media]
       ..sort((a, b) => a.position.compareTo(b.position));
@@ -227,6 +282,10 @@ class LautiPlaylist {
         isVirtual: card.isVirtual,
         name: _name,
         sort: _sort,
+        repeat: _repeat,
+        resumeEnabled: _resumeEnabled,
+        resumeMediaId: _resumeMediaId,
+        resumePositionMs: _resumePosition.inMilliseconds,
       );
 
   Future<void> _save() => LautiRepository.instance.savePlaylist(_toRecord());
@@ -285,9 +344,9 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
       appBar: LautiAppBar(
         title: TextField(
           controller: titleController,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             border: InputBorder.none,
-            hintText: 'Neue Playlist',
+            hintText: AppLocalizations.of(context)!.hintNewPlaylist,
           ),
           style: const TextStyle(
             fontWeight: FontWeight.bold,
@@ -299,58 +358,63 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
             });
           },
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.more_vert),
-            onPressed: () => showMenuSheet(
-              context,
-              entries: const [],
-              extra: buildPlaylistSettingsMenuItems(widget.playlist),
-            ),
-          ),
-        ],
       ),
       floatingActionButton: LautiSpeedDial(playlist: widget.playlist),
       bottomNavigationBar:
           AudioPlayerBar(lauti: widget.playlist.card.set.lauti),
       body: _withTourHint(
         visibleMedia,
-        ReorderableListView.builder(
-          onReorder: (oldIndex, newIndex) {
-            if (newIndex > oldIndex) {
-              newIndex--;
-            }
-            final item = visibleMedia[oldIndex];
-            setState(() {
-              widget.playlist.reorderMedia(item, newIndex);
-            });
-          },
-          itemCount: visibleMedia.length,
-          itemBuilder: (context, index) {
-            final media = visibleMedia[index];
-            return Padding(
-              key: ValueKey(media.mediaId),
-              padding: const EdgeInsets.only(top: 8),
-              child: SwipeActionListItem(
-                onDelete: () {
-                  setState(() => _pendingDeleteMediaIds.add(media.mediaId));
-                  _deleteMediaWithUndo(media);
-                },
-                onPlay: () {
-                  final card = widget.playlist.card;
-                  card.set.lauti.audio.playPlaylist(
-                    widget.playlist,
-                    volume: card.set.maxVolume,
-                    startMedia: media,
-                  );
-                },
-                child: LautiMediaWidget(media: media),
-              ),
-            );
-          },
+        _withSettings(
+          visibleMedia,
+          ReorderableListView.builder(
+            padding: const EdgeInsets.only(bottom: kFabListClearance),
+            onReorder: (oldIndex, newIndex) {
+              if (newIndex > oldIndex) {
+                newIndex--;
+              }
+              final item = visibleMedia[oldIndex];
+              setState(() {
+                widget.playlist.reorderMedia(item, newIndex);
+              });
+            },
+            itemCount: visibleMedia.length,
+            itemBuilder: (context, index) {
+              final media = visibleMedia[index];
+              return Padding(
+                key: ValueKey(media.mediaId),
+                padding: const EdgeInsets.only(top: 8),
+                child: SwipeActionListItem(
+                  onDelete: () {
+                    setState(() => _pendingDeleteMediaIds.add(media.mediaId));
+                    _deleteMediaWithUndo(media);
+                  },
+                  onPlay: () {
+                    final card = widget.playlist.card;
+                    card.set.lauti.audio.playPlaylist(
+                      widget.playlist,
+                      volume: card.set.maxVolume,
+                      startMedia: media,
+                    );
+                  },
+                  child: LautiMediaWidget(media: media),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
+  }
+
+  /// Pins the playback settings above the list. Hidden while there is
+  /// nothing to play, and for a Record slot: order, repeat and resume mean
+  /// nothing for a single voice message.
+  Widget _withSettings(List<LautiMedia> visibleMedia, Widget list) {
+    if (visibleMedia.isEmpty ||
+        visibleMedia.any((m) => m.type == LautiMediaType.record)) {
+      return list;
+    }
+    return PlaylistSettingsPanel(playlist: widget.playlist, child: list);
   }
 
   /// While the inline tour is active, shows the next step under the list.
@@ -389,18 +453,214 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
   }
 }
 
-/// Playback settings for the playlist page's overflow menu sheet.
-List<Widget> buildPlaylistSettingsMenuItems(LautiPlaylist playlist) {
-  return [
-    StatefulBuilder(
-      builder: (context, setMenuState) => CheckboxListTile(
-        title: Text(AppLocalizations.of(context)!.boxShufflePlayback),
-        value: playlist.sort == PlaylistSort.shuffle,
-        onChanged: (value) => setMenuState(() => playlist.sort =
-            (value ?? false) ? PlaylistSort.shuffle : PlaylistSort.inOrder),
+/// Playback settings of [playlist], pinned above its items ([child]), like
+/// the Kids Mode settings above a set's cards: the order, whether it repeats,
+/// and whether it continues where it stopped.
+class PlaylistSettingsPanel extends StatefulWidget {
+  final LautiPlaylist playlist;
+  final Widget child;
+
+  const PlaylistSettingsPanel(
+      {super.key, required this.playlist, required this.child});
+
+  @override
+  State<PlaylistSettingsPanel> createState() => _PlaylistSettingsPanelState();
+}
+
+class _PlaylistSettingsPanelState extends State<PlaylistSettingsPanel> {
+  @override
+  void initState() {
+    super.initState();
+    widget.playlist.onModify(_update);
+  }
+
+  @override
+  void dispose() {
+    widget.playlist.offModify(_update);
+    super.dispose();
+  }
+
+  void _update() {
+    if (mounted) setState(() {});
+  }
+
+  static String _sortLabel(AppLocalizations l10n, PlaylistSort s) =>
+      switch (s) {
+        PlaylistSort.inOrder => l10n.playlistOrderInOrder,
+        PlaylistSort.shuffle => l10n.playlistOrderShuffle,
+      };
+
+  static String _sortDescription(AppLocalizations l10n, PlaylistSort s) =>
+      switch (s) {
+        PlaylistSort.inOrder => l10n.playlistOrderInOrderDescription,
+        PlaylistSort.shuffle => l10n.playlistOrderShuffleDescription,
+      };
+
+  static IconData _sortIcon(PlaylistSort s) => switch (s) {
+        PlaylistSort.inOrder => Icons.format_list_numbered,
+        PlaylistSort.shuffle => Icons.shuffle,
+      };
+
+  static String _repeatLabel(AppLocalizations l10n, PlaylistRepeat r) =>
+      switch (r) {
+        PlaylistRepeat.once => l10n.playlistRepeatOnce,
+        PlaylistRepeat.repeat => l10n.playlistRepeatRepeat,
+      };
+
+  static String _repeatDescription(AppLocalizations l10n, PlaylistRepeat r) =>
+      switch (r) {
+        PlaylistRepeat.once => l10n.playlistRepeatOnceDescription,
+        PlaylistRepeat.repeat => l10n.playlistRepeatRepeatDescription,
+      };
+
+  static IconData _repeatIcon(PlaylistRepeat r) => switch (r) {
+        PlaylistRepeat.once => Icons.trending_flat,
+        PlaylistRepeat.repeat => Icons.repeat,
+      };
+
+  /// A check while playback continues where it stopped, an empty outline
+  /// when it always starts from the top.
+  static IconData _resumeIcon(bool enabled) =>
+      enabled ? Icons.bookmark_added : Icons.bookmark_border;
+
+  /// The order in the collapsed header, where space is short.
+  static String _sortShortLabel(AppLocalizations l10n, PlaylistSort s) =>
+      switch (s) {
+        PlaylistSort.inOrder => l10n.playlistOrderInOrderShort,
+        PlaylistSort.shuffle => l10n.playlistOrderShuffle,
+      };
+
+  /// Heading over a group of choices in the open panel, the same word as
+  /// the value's caption in the collapsed header.
+  static Widget _sectionHeading(BuildContext context, String text) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(text,
+            style: theme.textTheme.labelLarge
+                ?.copyWith(color: theme.colorScheme.primary)),
       ),
-    ),
-  ];
+    );
+  }
+
+  static String _onOff(AppLocalizations l10n, bool on) =>
+      on ? l10n.playlistValueOn : l10n.playlistValueOff;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final playlist = widget.playlist;
+    return PinnedSettingsPanel(
+      headerKey: const ValueKey('playlistSettingsHeader'),
+      panelKey: const ValueKey('playlistSettingsPanel'),
+      barrierKey: const ValueKey('playlistSettingsBarrier'),
+      title: l10n.playlistSettingsTitle,
+      // A heading over each value, like the Kids Mode header, with short
+      // words so all three fit on a phone. Repeat sits in the middle (two
+      // equal sides), left-aligned.
+      summary: Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: SettingsPanelValue(
+                key: const ValueKey('playlistSummarySort'),
+                caption: l10n.playlistOrderCaption,
+                icon: _sortIcon(playlist.sort),
+                label: _sortShortLabel(l10n, playlist.sort),
+                labelOptions: [
+                  for (final s in PlaylistSort.values) _sortShortLabel(l10n, s)
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          SettingsPanelValue(
+            key: const ValueKey('playlistSummaryRepeat'),
+            caption: l10n.playlistRepeatCaption,
+            icon: _repeatIcon(playlist.repeat),
+            label: _onOff(l10n, playlist.repeat == PlaylistRepeat.repeat),
+            labelOptions: [l10n.playlistValueOn, l10n.playlistValueOff],
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: SettingsPanelValue(
+                key: const ValueKey('playlistSummaryResume'),
+                caption: l10n.playlistResumeCaption,
+                alignment: CrossAxisAlignment.end,
+                icon: _resumeIcon(playlist.resumeEnabled),
+                label: _onOff(l10n, playlist.resumeEnabled),
+                labelOptions: [l10n.playlistValueOn, l10n.playlistValueOff],
+              ),
+            ),
+          ),
+        ],
+      ),
+      panel: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _sectionHeading(context, l10n.playlistOrderCaption),
+          RadioGroup<PlaylistSort>(
+            groupValue: playlist.sort,
+            onChanged: (value) {
+              if (value != null) playlist.sort = value;
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final s in PlaylistSort.values)
+                  RadioListTile<PlaylistSort>(
+                    key: ValueKey('playlistSort-${s.name}'),
+                    value: s,
+                    dense: true,
+                    secondary: Icon(_sortIcon(s)),
+                    title: Text(_sortLabel(l10n, s)),
+                    subtitle: Text(_sortDescription(l10n, s)),
+                  ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, indent: 16, endIndent: 16),
+          _sectionHeading(context, l10n.playlistRepeatCaption),
+          RadioGroup<PlaylistRepeat>(
+            groupValue: playlist.repeat,
+            onChanged: (value) {
+              if (value != null) playlist.repeat = value;
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final r in PlaylistRepeat.values)
+                  RadioListTile<PlaylistRepeat>(
+                    key: ValueKey('playlistRepeat-${r.name}'),
+                    value: r,
+                    dense: true,
+                    secondary: Icon(_repeatIcon(r)),
+                    title: Text(_repeatLabel(l10n, r)),
+                    subtitle: Text(_repeatDescription(l10n, r)),
+                  ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, indent: 16, endIndent: 16),
+          SwitchListTile(
+            key: const ValueKey('playlistResumeSwitch'),
+            dense: true,
+            secondary: Icon(_resumeIcon(playlist.resumeEnabled)),
+            title: Text(l10n.playlistResumeTitle),
+            subtitle: Text(l10n.playlistResumeDescription),
+            value: playlist.resumeEnabled,
+            onChanged: (value) => playlist.resumeEnabled = value,
+          ),
+        ],
+      ),
+      child: widget.child,
+    );
+  }
 }
 
 class LautiSpeedDial extends StatefulWidget {

@@ -1,0 +1,76 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Pose une carte, écoute une histoire"
+  },
+  "captions": {
+    "empty": {
+      "kicker": "Étape 1 · Scanner une carte",
+      "headline": "Approche une nouvelle carte du téléphone",
+      "body": "N'importe quelle carte NFC fonctionne."
+    },
+    "open_card_a": {
+      "kicker": "Étape 2 · Ajouter de l'audio",
+      "headline": "Donne à la carte quelque chose à jouer",
+      "body": "Chansons et histoires de ton téléphone, podcasts, ton serveur de musique ou tes enregistrements."
+    },
+    "name_a": {
+      "kicker": "Étape 2 · Ajouter de l'audio",
+      "headline": "Plusieurs chansons, une carte",
+      "body": "Donne-lui un nom facile à reconnaître."
+    },
+    "scan_card_b": {
+      "kicker": "Encore une",
+      "headline": "Une autre carte pour un podcast",
+      "body": "Scannée en une seconde."
+    },
+    "search_feed": {
+      "kicker": "Podcasts",
+      "headline": "Toujours le dernier épisode",
+      "body": "Cherche, choisis, c'est fait. Lauti récupère le dernier épisode à chaque lecture de la carte."
+    },
+    "cards_ready": {
+      "kicker": "Prêt",
+      "headline": "Deux cartes, prêtes à l'emploi",
+      "body": "Configurées tranquillement dans l'espace parents."
+    },
+    "step_3": {
+      "kicker": "Étape 3",
+      "headline": "Démarre le mode enfant",
+      "body": "Puis donne le téléphone à ton enfant."
+    },
+    "kids_black": {
+      "kicker": "Mode enfant",
+      "headline": "Juste un écran noir",
+      "body": "Pas d'applis, pas de pub, pas de menus. Seul ton code secret à 4 boutons le déverrouille."
+    },
+    "tap_card_a": {
+      "kicker": "Étape 4",
+      "headline": "Approche une carte. Elle joue.",
+      "body": "Ton enfant choisit tout seul ce qu'il écoute."
+    },
+    "tap_card_b": {
+      "kicker": "Carte suivante",
+      "headline": "Une autre carte, une autre histoire",
+      "body": "Changer est tout aussi simple."
+    },
+    "unlock": {
+      "kicker": "Retour à l'espace parents",
+      "headline": "Ton code secret le déverrouille",
+      "body": "Quatre boutons, dans ton ordre. Ton enfant ne le connaît pas."
+    },
+    "parent_again": {
+      "kicker": "Terminé",
+      "headline": "De retour dans l'espace parents",
+      "body": "Ajoute d'autres cartes quand tu veux."
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Libre et open source. Sans pub, sans pistage."
+  },
+  "cards": {
+    "a": "Chansons préférées",
+    "b": "Une histoire et… Oli"
+  }
+}

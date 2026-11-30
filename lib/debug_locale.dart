@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lauti/lauti_tile.dart' show SettingsIconAvatar;
+import 'package:lauti/lauti_tile.dart' show SettingsIconAvatar, kSettingsRowPadding;
 
 /// Debug-only app language override (null = system default). Not persisted.
 class DebugLocale {
@@ -53,7 +53,7 @@ class DebugLanguageListTile extends StatelessWidget {
       child: InkWell(
         onTap: () => _pick(context),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: kSettingsRowPadding,
           child: Row(
             children: [
               SettingsIconAvatar('setting:language', Icons.language),

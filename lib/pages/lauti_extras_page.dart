@@ -6,7 +6,7 @@ import 'package:lauti/extras_password.dart' show PasswordListTile;
 import 'package:lauti/kiosk_util.dart' show KioskModeListTile;
 import 'package:lauti/l10n/app_localizations.dart';
 import 'package:lauti/lauti_tile.dart'
-    show LautiSectionHeader, SettingsIconAvatar;
+    show LautiSectionHeader, SettingsIconAvatar, kSettingsRowPadding;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:lauti/navidrome/navidrome_settings_card.dart'
     show MusicServerListTile;
@@ -72,7 +72,7 @@ class AboutLautiListTile extends StatelessWidget {
       child: InkWell(
         onTap: () => _open(context),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: kSettingsRowPadding,
           child: Row(
             children: [
               SettingsIconAvatar('setting:about', Icons.info_outline),

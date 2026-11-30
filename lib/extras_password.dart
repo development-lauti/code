@@ -38,7 +38,7 @@ class _PasswordListTileState extends State<PasswordListTile> {
       child: InkWell(
         onTap: _navigate,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: kSettingsRowPadding,
           child: Row(
             children: [
               SettingsIconAvatar('setting:password', Icons.lock),

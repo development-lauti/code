@@ -232,5 +232,48 @@ void main() {
 
       expect(p.sort, PlaylistSort.shuffle);
     });
+
+    test('Scenario: playlist keeps repeat, resume and its resume point',
+        () async {
+      final repo = LautiRepository.instance;
+      await repo.savePlaylist(PlaylistRecord(
+          playlistId: 1,
+          cardId: 'c',
+          setId: 's',
+          repeat: PlaylistRepeat.repeat,
+          resumeEnabled: true));
+      await repo.saveResumePoint(1, 7, 42000);
+
+      final p = (await repo.loadPlaylist(1))!;
+
+      expect(p.repeat, PlaylistRepeat.repeat);
+      expect(p.resumeEnabled, isTrue);
+      expect(p.resumeMediaId, 7);
+      expect(p.resumePositionMs, 42000);
+    });
+
+    test('Scenario: a resume point is not a change that syncs', () async {
+      final repo = LautiRepository.instance;
+      await repo.savePlaylist(
+          PlaylistRecord(playlistId: 1, cardId: 'c', setId: 's'));
+      var changes = 0;
+      final sub = repo.changes.listen((_) => changes++);
+      await repo.saveResumePoint(1, 3, 1000);
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+
+      expect(changes, 0);
+    });
+
+    test('Scenario: a legacy play_mode of "all" reads as play once', () async {
+      await LautiRepository.instance.savePlaylist(
+          PlaylistRecord(playlistId: 1, cardId: 'c', setId: 's'));
+      final db = await LautiDb.instance.database;
+      await db.update('lauti_playlists', {'play_mode': 'all'});
+
+      final p = (await LautiRepository.instance.loadPlaylist(1))!;
+
+      expect(p.repeat, PlaylistRepeat.once);
+    });
   });
 }

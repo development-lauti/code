@@ -78,6 +78,62 @@ class AppLocalizationsEs extends AppLocalizations {
   String get kidsModeVolumeCaption => 'Volumen';
 
   @override
+  String get playlistSettingsTitle => 'Reproducción';
+
+  @override
+  String get playlistOrderCaption => 'Orden';
+
+  @override
+  String get playlistOrderInOrderShort => 'Normal';
+
+  @override
+  String get playlistRepeatCaption => 'Repetir';
+
+  @override
+  String get playlistOrderInOrder => 'En orden';
+
+  @override
+  String get playlistOrderInOrderDescription =>
+      'Reproduce los elementos de arriba abajo.';
+
+  @override
+  String get playlistOrderShuffle => 'Aleatorio';
+
+  @override
+  String get playlistOrderShuffleDescription =>
+      'Reproduce los elementos en orden aleatorio.';
+
+  @override
+  String get playlistRepeatOnce => 'Reproducir una vez';
+
+  @override
+  String get playlistRepeatOnceDescription =>
+      'Se detiene tras el último elemento.';
+
+  @override
+  String get playlistRepeatRepeat => 'Repetir';
+
+  @override
+  String get playlistRepeatRepeatDescription =>
+      'Vuelve a empezar tras el último elemento.';
+
+  @override
+  String get playlistResumeCaption => 'Reanudar';
+
+  @override
+  String get playlistResumeTitle => 'Reanudar';
+
+  @override
+  String get playlistResumeDescription =>
+      'Empieza en el último elemento y posición en lugar de desde el principio.';
+
+  @override
+  String get playlistValueOn => 'Sí';
+
+  @override
+  String get playlistValueOff => 'No';
+
+  @override
   String get kidsModeControlsNone => 'Tarjetas NFC';
 
   @override
@@ -185,6 +241,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get textTitle => 'Título';
 
   @override
+  String get hintNewPlaylist => 'Nueva lista';
+
+  @override
   String get buttonConfirm => 'Confirmar';
 
   @override
@@ -222,9 +281,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get setLastPlayedNever => 'nunca';
-
-  @override
-  String get boxShufflePlayback => 'Reproducción aleatoria';
 
   @override
   String get historyEmpty => 'Aún no se ha reproducido nada.';

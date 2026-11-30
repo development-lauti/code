@@ -1,0 +1,76 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Tap a card, hear a story"
+  },
+  "captions": {
+    "empty": {
+      "kicker": "Step 1 · Scan a card",
+      "headline": "Hold a new card to the phone",
+      "body": "Any NFC card works."
+    },
+    "open_card_a": {
+      "kicker": "Step 2 · Add audio",
+      "headline": "Give the card something to play",
+      "body": "Songs and stories from your phone, podcasts, your music server or your own recordings."
+    },
+    "name_a": {
+      "kicker": "Step 2 · Add audio",
+      "headline": "Multiple songs, one card",
+      "body": "Give it a name you'll recognise."
+    },
+    "scan_card_b": {
+      "kicker": "One more",
+      "headline": "Another card for a podcast",
+      "body": "Scanned in a second."
+    },
+    "search_feed": {
+      "kicker": "Podcasts",
+      "headline": "Always the newest episode",
+      "body": "Search, pick, done. Lauti fetches the latest episode every time the card is played."
+    },
+    "cards_ready": {
+      "kicker": "Ready",
+      "headline": "Two cards, ready to go",
+      "body": "Set up at your own pace in the parent area."
+    },
+    "step_3": {
+      "kicker": "Step 3",
+      "headline": "Start Kids Mode",
+      "body": "Then hand the phone to your child."
+    },
+    "kids_black": {
+      "kicker": "Kids Mode",
+      "headline": "Just a black screen",
+      "body": "No apps, no ads, no menus. Only your secret 4-button code unlocks it."
+    },
+    "tap_card_a": {
+      "kicker": "Step 4",
+      "headline": "Hold a card to the phone. It plays.",
+      "body": "Your child chooses what to listen to, all by themselves."
+    },
+    "tap_card_b": {
+      "kicker": "Next card",
+      "headline": "Another card, another story",
+      "body": "Switching is just as easy."
+    },
+    "unlock": {
+      "kicker": "Back to the parent area",
+      "headline": "Your secret code unlocks it",
+      "body": "Tap the four buttons in your order. Your child doesn't know it."
+    },
+    "parent_again": {
+      "kicker": "Done",
+      "headline": "Back in the parent area",
+      "body": "Add more cards whenever you like."
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Free and open source. No ads, no tracking."
+  },
+  "cards": {
+    "a": "Favourite Songs",
+    "b": "Circle Round"
+  }
+}

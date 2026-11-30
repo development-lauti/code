@@ -1,0 +1,1 @@
+Playlisten haben Wiedergabe-Einstellungen über ihren Einträgen: der Reihe nach oder zufällig, einmal abspielen oder wiederholen, und an der zuletzt gespielten Stelle fortsetzen. Die letzte Karte und der letzte Playlist-Eintrag verschwinden nicht mehr hinter dem Knopf unten, und die Einstellungen sind bündig mit der Kartenseite.

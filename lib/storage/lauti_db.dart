@@ -27,7 +27,7 @@ class LautiDb {
         version: _dbVersion, onCreate: _onCreate, onUpgrade: _onUpgrade);
   }
 
-  static const int _dbVersion = 8;
+  static const int _dbVersion = 9;
 
   Future<void> _onCreate(Database db, int version) async {
     await db.execute('''
@@ -57,7 +57,10 @@ class LautiDb {
         is_virtual INTEGER NOT NULL DEFAULT 0,
         name TEXT NOT NULL DEFAULT '',
         sort TEXT NOT NULL DEFAULT 'inOrder',
-        play_mode TEXT NOT NULL DEFAULT 'all'
+        play_mode TEXT NOT NULL DEFAULT 'all',
+        resume_enabled INTEGER NOT NULL DEFAULT 0,
+        resume_media_id INTEGER,
+        resume_position_ms INTEGER NOT NULL DEFAULT 0
       )
     ''');
     await db.execute('''
@@ -125,6 +128,20 @@ class LautiDb {
       await db.execute(
           "ALTER TABLE lauti_couplings ADD COLUMN members TEXT NOT NULL DEFAULT ''");
     }
+    if (oldVersion < 9) {
+      await addPlaylistResumeColumns(db);
+    }
+  }
+
+  /// v9: "continue where it stopped" per playlist, and where it stopped.
+  /// (Repeat reuses the old, unused `play_mode` column.)
+  static Future<void> addPlaylistResumeColumns(Database db) async {
+    await db.execute(
+        'ALTER TABLE lauti_playlists ADD COLUMN resume_enabled INTEGER NOT NULL DEFAULT 0');
+    await db.execute(
+        'ALTER TABLE lauti_playlists ADD COLUMN resume_media_id INTEGER');
+    await db.execute(
+        'ALTER TABLE lauti_playlists ADD COLUMN resume_position_ms INTEGER NOT NULL DEFAULT 0');
   }
 
   /// v6: sets coupled with other devices (see `lib/sync/`), and a cache of

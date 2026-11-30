@@ -238,7 +238,7 @@ void main() {
 
   group('Feature: upgrading from every shipped schema with the real migration',
       () {
-    for (final oldVersion in [1, 2, 3, 4, 5, 6, 7]) {
+    for (final oldVersion in [1, 2, 3, 4, 5, 6, 7, 8]) {
       test(
           'Scenario: a v$oldVersion database keeps its data and reaches '
           'v${LautiDb.currentVersion}',
@@ -259,6 +259,12 @@ void main() {
           expect(media.single['url'], '/old.mp3');
           expect(media.single['album_id'], '');
           expect(media.single['cover_art_id'], '');
+          // v9: playlists play once from the top until changed.
+          final playlist = (await db.query('lauti_playlists')).single;
+          expect(playlist['play_mode'], 'all');
+          expect(playlist['resume_enabled'], 0);
+          expect(playlist['resume_media_id'], isNull);
+          expect(playlist['resume_position_ms'], 0);
           final history = await db.query('lauti_history');
           expect(history.single['playlist_name'], 'Old story');
           expect(history.single['content_signature'], '');
@@ -346,7 +352,7 @@ Future<Map<String, List<String>>> _freshSchema(Directory dir) async {
   return schema;
 }
 
-/// Builds the database exactly as shipped at [version] (1-4) and fills it with
+/// Builds the database exactly as shipped at [version] (1-8) and fills it with
 /// one set, card, playlist, media row and history entry.
 Future<void> _createOldDb(String path, int version) async {
   sqfliteFfiInit();
@@ -428,6 +434,10 @@ Future<void> _createOldDb(String path, int version) async {
                 "base_files_signature TEXT NOT NULL DEFAULT ''");
             await db.execute('ALTER TABLE lauti_couplings ADD COLUMN '
                 'own_content_pending INTEGER NOT NULL DEFAULT 0');
+          }
+          if (version >= 8) {
+            await db.execute("ALTER TABLE lauti_couplings ADD COLUMN "
+                "members TEXT NOT NULL DEFAULT ''");
           }
           await db.execute('''
             CREATE TABLE lauti_file_hashes (

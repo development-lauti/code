@@ -228,6 +228,108 @@ abstract class AppLocalizations {
   /// **'Volume'**
   String get kidsModeVolumeCaption;
 
+  /// No description provided for @playlistSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback'**
+  String get playlistSettingsTitle;
+
+  /// No description provided for @playlistOrderCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get playlistOrderCaption;
+
+  /// No description provided for @playlistOrderInOrderShort.
+  ///
+  /// In en, this message translates to:
+  /// **'In order'**
+  String get playlistOrderInOrderShort;
+
+  /// No description provided for @playlistRepeatCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get playlistRepeatCaption;
+
+  /// No description provided for @playlistOrderInOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'In order'**
+  String get playlistOrderInOrder;
+
+  /// No description provided for @playlistOrderInOrderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays the items from top to bottom.'**
+  String get playlistOrderInOrderDescription;
+
+  /// No description provided for @playlistOrderShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get playlistOrderShuffle;
+
+  /// No description provided for @playlistOrderShuffleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays the items in a random order.'**
+  String get playlistOrderShuffleDescription;
+
+  /// No description provided for @playlistRepeatOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Play once'**
+  String get playlistRepeatOnce;
+
+  /// No description provided for @playlistRepeatOnceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops after the last item.'**
+  String get playlistRepeatOnceDescription;
+
+  /// No description provided for @playlistRepeatRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get playlistRepeatRepeat;
+
+  /// No description provided for @playlistRepeatRepeatDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts over after the last item.'**
+  String get playlistRepeatRepeatDescription;
+
+  /// No description provided for @playlistResumeCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get playlistResumeCaption;
+
+  /// No description provided for @playlistResumeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get playlistResumeTitle;
+
+  /// No description provided for @playlistResumeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at the last item and position instead of at the beginning.'**
+  String get playlistResumeDescription;
+
+  /// No description provided for @playlistValueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get playlistValueOn;
+
+  /// No description provided for @playlistValueOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get playlistValueOff;
+
   /// No description provided for @kidsModeControlsNone.
   ///
   /// In en, this message translates to:
@@ -432,6 +534,12 @@ abstract class AppLocalizations {
   /// **'Title'**
   String get textTitle;
 
+  /// No description provided for @hintNewPlaylist.
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist'**
+  String get hintNewPlaylist;
+
   /// No description provided for @buttonConfirm.
   ///
   /// In en, this message translates to:
@@ -491,12 +599,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'never'**
   String get setLastPlayedNever;
-
-  /// No description provided for @boxShufflePlayback.
-  ///
-  /// In en, this message translates to:
-  /// **'Shuffle playback'**
-  String get boxShufflePlayback;
 
   /// No description provided for @historyEmpty.
   ///

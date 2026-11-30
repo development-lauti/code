@@ -249,3 +249,13 @@ required (all HTTP mocked, in-memory SQLite). Run on Linux host; keep test runs 
   - A swipe does nothing.
   - The transport buttons work.
 - `home_page_test`: the pinned `KidsModeSettingsPanel` (hidden on an empty set). The collapsed summary shows the choice and the volume. When opened, the panel floats over the cards (they don't move), switches between all three choices and changes `maxVolume`. Tapping beside it closes it. The ⋮ menu has no slider anymore. `export_import_test` round-trips the list choice.
+
+## Playlist playback settings notes
+- Order (`PlaylistSort`), repeat (`PlaylistRepeat`) and resume (`LautiPlaylist.resumeEnabled`) live in the pinned `PlaylistSettingsPanel`. The playlist page has no ⋮ menu anymore.
+- `parent_screens_test`, playlist editor: no ⋮; the panel is hidden for an empty playlist and for a Record slot; it sets all three, and the closed header shows the new values.
+- `lauti_playlist_test`: the content signature ignores all three and the resume point; turning resume off or clearing the point starts from the top; `fromRecord` loads them.
+- `lauti_repository_test`: repeat, resume and the resume point round-trip; `saveResumePoint` fires no `changes` (no sync publish); the legacy `play_mode = 'all'` reads as play once.
+- `lauti_db_migration_test`: v8 is also upgraded; playlists come out as play once, resume off.
+- `lauti_set_test`: a Kids Mode double-tap restart plays `fromStart`; a normal attach doesn't.
+- `export_import_test` and `sync/playlist_settings_snapshot_test`: both round-trip repeat and resume; defaults keep the old snapshot signature.
+- Not unit-tested: the resume bookkeeping inside `LautiAudio` (needs a real `AudioPlayer`); check it by hand on a device.

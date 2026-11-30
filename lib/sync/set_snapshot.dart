@@ -125,6 +125,8 @@ class SnapshotCard {
   final int attachCounter;
   final String playlistName;
   final PlaylistSort sort;
+  final PlaylistRepeat repeat;
+  final bool resumeEnabled;
   final List<SnapshotMedia> media;
 
   const SnapshotCard({
@@ -134,19 +136,25 @@ class SnapshotCard {
     this.attachCounter = 0,
     this.playlistName = '',
     this.sort = PlaylistSort.inOrder,
+    this.repeat = PlaylistRepeat.once,
+    this.resumeEnabled = false,
     this.media = const [],
   });
 
   String get key => '$cardId|$isVirtual';
 
-  /// Changes when the card's playlist name, sort mode or items change, but
-  /// not when the card is merely tapped.
+  /// Changes when the card's playlist name, playback settings or items
+  /// change, but not when the card is merely tapped. Repeat and resume only
+  /// add a line when not at their defaults, so sets coupled before they
+  /// existed keep their signatures.
   String get signature {
     final ordered = [...media]
       ..sort((a, b) => a.position.compareTo(b.position));
     return [
       'name=$playlistName',
       'sort=${sort.name}',
+      if (repeat != PlaylistRepeat.once) 'repeat=${repeat.name}',
+      if (resumeEnabled) 'resume=1',
       for (final m in ordered) '${m.type.name}|${m.contentKey}|${m.rssOption.name}',
     ].join('\n');
   }
@@ -159,6 +167,8 @@ class SnapshotCard {
         'playlist': {
           'name': playlistName,
           'sort': sort.name,
+          'repeat': repeat.name,
+          'resumeEnabled': resumeEnabled,
           'media': [for (final m in media) m.toJson()],
         },
       };
@@ -177,6 +187,8 @@ class SnapshotCard {
       sort: playlist['sort'] == 'shuffle'
           ? PlaylistSort.shuffle
           : PlaylistSort.inOrder,
+      repeat: PlaylistRepeat.fromName(playlist['repeat']),
+      resumeEnabled: playlist['resumeEnabled'] as bool? ?? false,
       media: [
         for (var i = 0; i < media.length; i++)
           SnapshotMedia.fromJson(media[i] as Map<String, dynamic>, i)
@@ -294,6 +306,8 @@ class SetSnapshot {
         attachCounter: card.cardAttachCounter,
         playlistName: card.playlist.name,
         sort: card.playlist.sort,
+        repeat: card.playlist.repeat,
+        resumeEnabled: card.playlist.resumeEnabled,
         media: media,
       ));
     }

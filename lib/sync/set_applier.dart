@@ -187,6 +187,8 @@ class SetApplier {
         isVirtual: card.isVirtual,
         name: card.playlistName,
         sort: card.sort,
+        repeat: card.repeat,
+        resumeEnabled: card.resumeEnabled,
       ));
       await repo.saveCard(CardRecord(
         cardId: card.cardId,

@@ -54,10 +54,12 @@ void main() {
     aLocalMedia(lauti.currentSet.cards.first.playlist);
     lauti.setMode(LautiMode.kid);
 
-    // First attach in kid mode: starts playback.
+    // First attach in kid mode: starts playback (where it stopped, if the
+    // playlist continues).
     fakeNfc.attachCard('card-1');
     expect(fakeAudio.playPlaylistCalls, equals(1));
     expect(fakeAudio.playPlingCalls, equals(0));
+    expect(fakeAudio.lastFromStart, isFalse);
 
     // Re-attached immediately, right after the song started (no pling has
     // happened yet) -> just a pling, does NOT restart.
@@ -70,6 +72,8 @@ void main() {
     fakeNfc.attachCard('card-1');
     expect(fakeAudio.playPlaylistCalls, equals(2));
     expect(fakeAudio.playPlingCalls, equals(1));
+    // A restart starts from the top, even for a playlist that continues.
+    expect(fakeAudio.lastFromStart, isTrue);
 
     // Wait well past the restart window, then re-attach while still
     // playing -> plings again (first tap after a restart always plings).

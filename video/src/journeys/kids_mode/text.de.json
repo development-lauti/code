@@ -1,0 +1,76 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Karte drauf, Geschichte hören"
+  },
+  "captions": {
+    "empty": {
+      "kicker": "Schritt 1 · Karte scannen",
+      "headline": "Halte eine neue Karte ans Handy",
+      "body": "Jede NFC-Karte funktioniert."
+    },
+    "open_card_a": {
+      "kicker": "Schritt 2 · Audio hinzufügen",
+      "headline": "Gib der Karte etwas zum Abspielen",
+      "body": "Lieder und Geschichten vom Handy, Podcasts, dein Musikserver oder eigene Aufnahmen."
+    },
+    "name_a": {
+      "kicker": "Schritt 2 · Audio hinzufügen",
+      "headline": "Mehrere Lieder, eine Karte",
+      "body": "Gib ihr einen Namen, den du wiedererkennst."
+    },
+    "scan_card_b": {
+      "kicker": "Noch eine",
+      "headline": "Eine weitere Karte für einen Podcast",
+      "body": "In einer Sekunde gescannt."
+    },
+    "search_feed": {
+      "kicker": "Podcasts",
+      "headline": "Immer die neueste Folge",
+      "body": "Suchen, auswählen, fertig. Lauti holt bei jedem Abspielen die neueste Folge."
+    },
+    "cards_ready": {
+      "kicker": "Fertig",
+      "headline": "Zwei Karten, startklar",
+      "body": "In Ruhe eingerichtet, im Elternbereich."
+    },
+    "step_3": {
+      "kicker": "Schritt 3",
+      "headline": "Kindermodus starten",
+      "body": "Dann gibst du deinem Kind das Handy."
+    },
+    "kids_black": {
+      "kicker": "Kindermodus",
+      "headline": "Nur ein schwarzer Bildschirm",
+      "body": "Keine Apps, keine Werbung, keine Menüs. Nur dein geheimer Code aus vier Tasten entsperrt ihn."
+    },
+    "tap_card_a": {
+      "kicker": "Schritt 4",
+      "headline": "Karte ans Handy halten. Sie spielt.",
+      "body": "Dein Kind wählt ganz allein, was es hören will."
+    },
+    "tap_card_b": {
+      "kicker": "Nächste Karte",
+      "headline": "Neue Karte, neue Geschichte",
+      "body": "Wechseln ist genauso leicht."
+    },
+    "unlock": {
+      "kicker": "Zurück in den Elternbereich",
+      "headline": "Dein geheimer Code entsperrt",
+      "body": "Tippe die vier Tasten in deiner Reihenfolge. Dein Kind kennt sie nicht."
+    },
+    "parent_again": {
+      "kicker": "Fertig",
+      "headline": "Zurück im Elternbereich",
+      "body": "Füge weitere Karten hinzu, wann immer du willst."
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Frei und quelloffen. Keine Werbung, kein Tracking."
+  },
+  "cards": {
+    "a": "Lieblingslieder",
+    "b": "Die Maus zum Hören"
+  }
+}

@@ -23,8 +23,16 @@ void main() {
 
   test('a 60 KB chunk seals and opens in well under a frame', () {
     final chunk = Uint8List(60 * 1024);
-    final sw = Stopwatch()..start();
+    // Warm up first so JIT compilation isn't measured, and take the fastest
+    // of a few runs so a busy machine doesn't fail the test: it's meant to
+    // catch a slow implementation, not a slow host.
     expect(a.open(a.seal(chunk)), chunk);
-    expect(sw.elapsedMilliseconds, lessThan(100));
+    var best = 1 << 30;
+    for (var i = 0; i < 5; i++) {
+      final sw = Stopwatch()..start();
+      expect(a.open(a.seal(chunk)), chunk);
+      if (sw.elapsedMilliseconds < best) best = sw.elapsedMilliseconds;
+    }
+    expect(best, lessThan(100));
   });
 }

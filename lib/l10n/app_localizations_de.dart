@@ -78,6 +78,62 @@ class AppLocalizationsDe extends AppLocalizations {
   String get kidsModeVolumeCaption => 'Lautstärke';
 
   @override
+  String get playlistSettingsTitle => 'Wiedergabe';
+
+  @override
+  String get playlistOrderCaption => 'Reihenfolge';
+
+  @override
+  String get playlistOrderInOrderShort => 'Normal';
+
+  @override
+  String get playlistRepeatCaption => 'Wiederholen';
+
+  @override
+  String get playlistOrderInOrder => 'Der Reihe nach';
+
+  @override
+  String get playlistOrderInOrderDescription =>
+      'Spielt die Einträge von oben nach unten.';
+
+  @override
+  String get playlistOrderShuffle => 'Zufällig';
+
+  @override
+  String get playlistOrderShuffleDescription =>
+      'Spielt die Einträge in zufälliger Reihenfolge.';
+
+  @override
+  String get playlistRepeatOnce => 'Einmal abspielen';
+
+  @override
+  String get playlistRepeatOnceDescription =>
+      'Hört nach dem letzten Eintrag auf.';
+
+  @override
+  String get playlistRepeatRepeat => 'Wiederholen';
+
+  @override
+  String get playlistRepeatRepeatDescription =>
+      'Beginnt nach dem letzten Eintrag von vorn.';
+
+  @override
+  String get playlistResumeCaption => 'Fortsetzen';
+
+  @override
+  String get playlistResumeTitle => 'Fortsetzen';
+
+  @override
+  String get playlistResumeDescription =>
+      'Startet beim letzten Eintrag an der letzten Stelle statt von vorn.';
+
+  @override
+  String get playlistValueOn => 'An';
+
+  @override
+  String get playlistValueOff => 'Aus';
+
+  @override
   String get kidsModeControlsNone => 'NFC-Karten';
 
   @override
@@ -186,6 +242,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get textTitle => 'Titel';
 
   @override
+  String get hintNewPlaylist => 'Neue Playlist';
+
+  @override
   String get buttonConfirm => 'Bestätigen';
 
   @override
@@ -223,9 +282,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setLastPlayedNever => 'nie';
-
-  @override
-  String get boxShufflePlayback => 'Zufällige Wiedergabe';
 
   @override
   String get historyEmpty => 'Noch nichts abgespielt.';

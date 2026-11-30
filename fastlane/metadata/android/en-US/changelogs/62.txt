@@ -1,0 +1,1 @@
+Playlists have playback settings above their items: in order or shuffled, play once or repeat, and resume where it stopped last time. The last card and playlist item are no longer hidden behind the button at the bottom, and the Settings page lines up with the Cards page.

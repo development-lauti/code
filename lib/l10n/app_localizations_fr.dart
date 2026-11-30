@@ -78,6 +78,62 @@ class AppLocalizationsFr extends AppLocalizations {
   String get kidsModeVolumeCaption => 'Volume';
 
   @override
+  String get playlistSettingsTitle => 'Lecture';
+
+  @override
+  String get playlistOrderCaption => 'Ordre';
+
+  @override
+  String get playlistOrderInOrderShort => 'Normal';
+
+  @override
+  String get playlistRepeatCaption => 'Répéter';
+
+  @override
+  String get playlistOrderInOrder => 'Dans l\'ordre';
+
+  @override
+  String get playlistOrderInOrderDescription =>
+      'Lit les éléments de haut en bas.';
+
+  @override
+  String get playlistOrderShuffle => 'Aléatoire';
+
+  @override
+  String get playlistOrderShuffleDescription =>
+      'Lit les éléments dans un ordre aléatoire.';
+
+  @override
+  String get playlistRepeatOnce => 'Lire une fois';
+
+  @override
+  String get playlistRepeatOnceDescription =>
+      'S\'arrête après le dernier élément.';
+
+  @override
+  String get playlistRepeatRepeat => 'Répéter';
+
+  @override
+  String get playlistRepeatRepeatDescription =>
+      'Recommence après le dernier élément.';
+
+  @override
+  String get playlistResumeCaption => 'Reprendre';
+
+  @override
+  String get playlistResumeTitle => 'Reprendre';
+
+  @override
+  String get playlistResumeDescription =>
+      'Démarre au dernier élément et à la dernière position au lieu du début.';
+
+  @override
+  String get playlistValueOn => 'Oui';
+
+  @override
+  String get playlistValueOff => 'Non';
+
+  @override
   String get kidsModeControlsNone => 'Cartes NFC';
 
   @override
@@ -185,6 +241,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textTitle => 'Titre';
 
   @override
+  String get hintNewPlaylist => 'Nouvelle playlist';
+
+  @override
   String get buttonConfirm => 'Confirmer';
 
   @override
@@ -222,9 +281,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setLastPlayedNever => 'jamais';
-
-  @override
-  String get boxShufflePlayback => 'Lecture aléatoire';
 
   @override
   String get historyEmpty => 'Rien n\'a encore été joué.';

@@ -46,7 +46,9 @@ class FakeLautiAudio implements LautiAudio {
   LautiMedia? get currentMedia => null;
   @override
   Future<void> playPlaylist(LautiPlaylist p,
-      {double volume = 1.0, LautiMedia? startMedia}) async {}
+      {double volume = 1.0,
+      LautiMedia? startMedia,
+      bool fromStart = false}) async {}
   @override
   Future<void> playPling() async {}
   @override
@@ -79,12 +81,16 @@ class ControllableFakeLautiAudio extends FakeLautiAudio {
   int playPlingCalls = 0;
   double? lastVolume;
   LautiPlaylist? lastPlaylist;
+  bool? lastFromStart;
 
   @override
   Future<void> playPlaylist(LautiPlaylist p,
-      {double volume = 1.0, LautiMedia? startMedia}) async {
+      {double volume = 1.0,
+      LautiMedia? startMedia,
+      bool fromStart = false}) async {
     playPlaylistCalls++;
     lastPlaylist = p;
+    lastFromStart = fromStart;
     lastVolume = volume;
     playing = true;
   }

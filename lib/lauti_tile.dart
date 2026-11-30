@@ -77,6 +77,10 @@ class LautiSectionHeader extends StatelessWidget {
   }
 }
 
+/// Bottom padding for a list under a FAB: the FAB's height (56), its margin
+/// (16) and a small gap, so the last row can scroll fully clear of it.
+const double kFabListClearance = 56 + 16 + 16;
+
 class LautiEmptyState extends StatelessWidget {
   final String imageAsset;
   final String? message;
@@ -219,6 +223,11 @@ List<Color> generateColorPaletteFromString(String input, int count) {
 
   return colors;
 }
+
+/// Padding of a settings row on the Extras page. The 8 px side inset matches
+/// [LautiListRow], so settings rows line up with the card rows.
+const EdgeInsets kSettingsRowPadding =
+    EdgeInsets.symmetric(horizontal: 8, vertical: 10);
 
 /// Corner radius of avatars; matches the Material 3 FAB.
 const double kAvatarRadius = 16;

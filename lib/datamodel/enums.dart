@@ -8,6 +8,17 @@ enum LautiMode { parent, kid }
 
 enum PlaylistSort { inOrder, shuffle }
 
+/// Whether a playlist stops after its last item or starts over.
+/// Stored in `lauti_playlists.play_mode`; the legacy default `'all'` reads
+/// as [once].
+enum PlaylistRepeat {
+  once,
+  repeat;
+
+  static PlaylistRepeat fromName(Object? name) =>
+      name == PlaylistRepeat.repeat.name ? PlaylistRepeat.repeat : PlaylistRepeat.once;
+}
+
 /// What Kids Mode shows besides the four password buttons.
 /// - [none]: nothing; only NFC cards start playback.
 /// - [buttons]: transport (and record) buttons.

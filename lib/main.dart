@@ -24,10 +24,20 @@ import 'package:lauti/theme_settings.dart';
 import 'l10n/app_localizations.dart';
 
 void main() async {
+  final lauti = await bootstrap();
+  runApp(LautiApp(lauti: lauti));
+}
+
+/// Initializes all services in the required order and returns the root
+/// [Lauti]. Shared by [main] and the video journeys in
+/// `integration_test/video/`, which pass [nfc] to simulate card taps.
+Future<Lauti> bootstrap({Nfc? nfc}) async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   JustAudioMediaKit.ensureInitialized();
-  if (Platform.isLinux) {
+  if (nfc != null) {
+    NfcFactory.setInstance(nfc);
+  } else if (Platform.isLinux) {
     NfcFactory.setInstance(NfcLinuxImpl());
   }
 
@@ -54,8 +64,7 @@ void main() async {
   await StatsService.instance.initialize();
   await OnboardingService.instance.initialize();
   await _startCoupling(lauti);
-
-  runApp(LautiApp(lauti: lauti));
+  return lauti;
 }
 
 /// Sets up syncing of coupled sets. Never keeps the app from starting.

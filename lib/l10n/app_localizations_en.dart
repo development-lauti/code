@@ -78,6 +78,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kidsModeVolumeCaption => 'Volume';
 
   @override
+  String get playlistSettingsTitle => 'Playback';
+
+  @override
+  String get playlistOrderCaption => 'Order';
+
+  @override
+  String get playlistOrderInOrderShort => 'In order';
+
+  @override
+  String get playlistRepeatCaption => 'Repeat';
+
+  @override
+  String get playlistOrderInOrder => 'In order';
+
+  @override
+  String get playlistOrderInOrderDescription =>
+      'Plays the items from top to bottom.';
+
+  @override
+  String get playlistOrderShuffle => 'Shuffle';
+
+  @override
+  String get playlistOrderShuffleDescription =>
+      'Plays the items in a random order.';
+
+  @override
+  String get playlistRepeatOnce => 'Play once';
+
+  @override
+  String get playlistRepeatOnceDescription => 'Stops after the last item.';
+
+  @override
+  String get playlistRepeatRepeat => 'Repeat';
+
+  @override
+  String get playlistRepeatRepeatDescription =>
+      'Starts over after the last item.';
+
+  @override
+  String get playlistResumeCaption => 'Resume';
+
+  @override
+  String get playlistResumeTitle => 'Resume';
+
+  @override
+  String get playlistResumeDescription =>
+      'Starts at the last item and position instead of at the beginning.';
+
+  @override
+  String get playlistValueOn => 'On';
+
+  @override
+  String get playlistValueOff => 'Off';
+
+  @override
   String get kidsModeControlsNone => 'NFC cards';
 
   @override
@@ -185,6 +240,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get textTitle => 'Title';
 
   @override
+  String get hintNewPlaylist => 'New playlist';
+
+  @override
   String get buttonConfirm => 'Confirm';
 
   @override
@@ -222,9 +280,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setLastPlayedNever => 'never';
-
-  @override
-  String get boxShufflePlayback => 'Shuffle playback';
 
   @override
   String get historyEmpty => 'No media has been played yet.';

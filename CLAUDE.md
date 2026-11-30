@@ -18,6 +18,8 @@ flutter test                                   # Run all unit tests
 flutter test test/lauti_playlist_test.dart     # Run a single test file
 scripts/coverage.sh                            # Tests with coverage, enforces 80 % lines
 flutter gen-l10n                               # Regenerate l10n after editing lib/l10n/*.arb
+scripts/record_journey.sh kids_mode            # Record a YouTube journey clip (Linux/Xvfb; --android for emulator)
+(cd video && npm run render -- kids_mode)      # Render it with Motion Canvas → video/output/ (docs/VIDEOS.md)
 ```
 
 On Linux, NFC is simulated via `NfcLinuxImpl.simulateCardAttached(cardId)`. Recording on Linux needs `parecord`, `pactl` and `ffmpeg` installed.

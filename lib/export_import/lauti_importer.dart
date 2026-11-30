@@ -82,6 +82,8 @@ class LautiImporter {
         sort: playlistData['sort'] == 'shuffle'
             ? PlaylistSort.shuffle
             : PlaylistSort.inOrder,
+        repeat: PlaylistRepeat.fromName(playlistData['repeat']),
+        resumeEnabled: playlistData['resumeEnabled'] as bool? ?? false,
       ));
 
       await repo.saveCard(CardRecord(

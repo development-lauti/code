@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show PlatformException, rootBundle;
 import 'package:just_audio/just_audio.dart';
 import 'package:lauti/datamodel/enums.dart';
@@ -25,6 +26,16 @@ class LautiAudio {
   // Name of the playlist loaded via playPlaylist(), shown as the subtitle of
   // the lock-screen/notification media controls. Empty for single items.
   String _currentPlaylistName = '';
+  // The playlist loaded via playPlaylist(), whose resume point is kept up
+  // to date while it plays (only if it has "continue where it stopped" on).
+  // Null for single items.
+  LautiPlaylist? _currentPlaylist;
+  // Automatic resume-point saves start once the current request has really
+  // played, so loading a source (index 0, position 0 for a moment) can't
+  // overwrite the point it is about to resume from.
+  bool _resumeTrackingArmed = false;
+  DateTime? _lastResumeSave;
+  static const _resumeSaveInterval = Duration(seconds: 5);
   final List<void Function(bool isPlaying)> _callbacksOnPlayPause = [];
 
   // Wall-clock tracking of actual playback time (pauses don't count), fed
@@ -67,12 +78,14 @@ class LautiAudio {
     _player.playerStateStream.listen((state) {
       if (state.playing) {
         if (state.processingState == ProcessingState.completed) {
+          _currentPlaylist?.clearResumePoint();
           _endStatsSegment();
           _notifyPlayPause(false);
           return;
         }
         if (state.processingState == ProcessingState.ready) {
           _playingSince ??= DateTime.now();
+          _resumeTrackingArmed = true;
           _failurePling.rearm();
         }
         _startStatsSegment();
@@ -80,9 +93,21 @@ class LautiAudio {
       } else {
         if (state.processingState == ProcessingState.completed) {
           _isAudioAvailable = false;
+          _currentPlaylist?.clearResumePoint();
+        } else if (state.processingState == ProcessingState.ready) {
+          _saveResumePoint(); // paused
         }
         _endStatsSegment();
         _notifyPlayPause(false);
+      }
+    });
+    _player.currentIndexStream.listen((_) => _saveResumePoint());
+    _player.positionStream.listen((_) {
+      final last = _lastResumeSave;
+      if (_player.playing &&
+          (last == null ||
+              DateTime.now().difference(last) >= _resumeSaveInterval)) {
+        _saveResumePoint();
       }
     });
     _player.playbackEventStream.listen((_) {}, onError: (Object e, StackTrace st) {
@@ -165,8 +190,44 @@ class LautiAudio {
     if (_failurePling.tryConsume()) unawaited(playPling());
   }
 
+  /// Remembers where the current playlist is, so it can continue there next
+  /// time (see [LautiPlaylist.resumeEnabled]). RSS items keep only the item:
+  /// the next play may fetch a different episode.
+  void _saveResumePoint() {
+    final playlist = _currentPlaylist;
+    if (playlist == null || !playlist.resumeEnabled || !_resumeTrackingArmed) {
+      return;
+    }
+    if (_player.processingState == ProcessingState.completed ||
+        _player.processingState == ProcessingState.idle) {
+      return;
+    }
+    final media = currentMedia;
+    if (media == null) return;
+    _lastResumeSave = DateTime.now();
+    playlist.setResumePoint(media.mediaId,
+        media.type == LautiMediaType.rss ? Duration.zero : _player.position);
+  }
+
+  /// Index in [playable] and position to start [playlist] at when it
+  /// continues where it stopped, or null to start from the top.
+  @visibleForTesting
+  static (int, Duration)? resumeStart(
+      LautiPlaylist playlist, List<LautiMedia> playable) {
+    final mediaId = playlist.resumeMediaId;
+    if (!playlist.resumeEnabled || mediaId == null) return null;
+    final index = playable.indexWhere((m) => m.mediaId == mediaId);
+    if (index == -1) return null;
+    final position = playable[index].type == LautiMediaType.rss
+        ? Duration.zero
+        : playlist.resumePosition;
+    return (index, position);
+  }
+
   /// Resets the per-request failure bookkeeping before a new play request.
   void _beginRequest(List<LautiMedia> media, List<Uri> uris) {
+    _resumeTrackingArmed = false;
+    _lastResumeSave = null;
     _currentMediaList = media;
     _currentUris = uris;
     // Only a request that played past the early-failure window clears the
@@ -319,15 +380,24 @@ class LautiAudio {
 
   /// Play a playlist, optionally starting at [startMedia] instead of the
   /// first item. [startMedia] is resolved after shuffling so it still points
-  /// at the tapped item even when [PlaylistSort.shuffle] is active.
+  /// at the tapped item even when [PlaylistSort.shuffle] is active. Without
+  /// [startMedia], a playlist with [LautiPlaylist.resumeEnabled] continues
+  /// at its resume point, unless [fromStart] (a deliberate restart) is set.
+  /// [LautiPlaylist.repeat] sets the loop mode.
   Future<void> playPlaylist(LautiPlaylist playlist,
-      {double volume = 1.0, LautiMedia? startMedia}) async {
+      {double volume = 1.0,
+      LautiMedia? startMedia,
+      bool fromStart = false}) async {
     if (playlist.media.isEmpty) {
       log('Playlist is empty. Nothing to play.');
       return;
     }
 
-    _retryLastPlay = () => playPlaylist(playlist, volume: volume, startMedia: startMedia);
+    _retryLastPlay = () => playPlaylist(playlist,
+        volume: volume, startMedia: startMedia, fromStart: fromStart);
+    // Whatever played before keeps its place for next time.
+    _saveResumePoint();
+    if (fromStart) playlist.clearResumePoint();
     try {
       List<LautiMedia> mediaList = List.from(playlist.media);
 
@@ -349,22 +419,28 @@ class LautiAudio {
         uris.add(uri);
       }
       _beginRequest(playable, uris);
+      _currentPlaylist = playlist;
       if (playable.length < mediaList.length) _plingForFailure();
 
       if (uris.isEmpty) {
         log('No valid audio sources to play.');
         return;
       }
+      final resume = startMedia == null ? resumeStart(playlist, playable) : null;
       final initialIndex = startMedia == null
-          ? 0
+          ? resume?.$1 ?? 0
           : playable
               .indexWhere((m) => m.mediaId == startMedia.mediaId)
               .clamp(0, uris.length - 1);
       _isAudioAvailable = true;
+      await _player.setLoopMode(playlist.repeat == PlaylistRepeat.repeat
+          ? LoopMode.all
+          : LoopMode.off);
       await _player.setAudioSource(
         ConcatenatingAudioSource(
             children: [for (final uri in uris) AudioSource.uri(uri)]),
         initialIndex: initialIndex,
+        initialPosition: resume?.$2,
       );
       await _player.setVolume(volume); // Set the volume
       await _player.play();
@@ -398,9 +474,12 @@ class LautiAudio {
   Future<void> playMedia(LautiMedia media) async {
     _currentPlaylistName = '';
     _retryLastPlay = () => playMedia(media);
+    _saveResumePoint();
     try {
       final uri = await _resolveUri(media);
       _beginRequest([media], [if (uri != null) uri]);
+      _currentPlaylist = null;
+      await _player.setLoopMode(LoopMode.off);
       if (uri == null) {
         _plingForFailure();
         return;
@@ -420,7 +499,9 @@ class LautiAudio {
   /// the existing play button plays next, instead of the stale placeholder
   /// (or dummy tone) source that was loaded when the card was attached.
   Future<void> loadMedia(LautiMedia media) async {
+    _saveResumePoint();
     _beginRequest([media], [if (media.url.isNotEmpty) Uri.file(media.url)]);
+    _currentPlaylist = null;
     _currentPlaylistName = '';
     try {
       if (media.type == LautiMediaType.local) {
@@ -441,6 +522,7 @@ class LautiAudio {
 
   /// Stop playback
   Future<void> stop() async {
+    _saveResumePoint();
     try {
       await _player.stop();
       // _notifyPlayPause(false);

@@ -13,6 +13,7 @@ import 'package:lauti/onboarding/onboarding_service.dart';
 import 'package:lauti/stats/stats_service.dart';
 import 'package:lauti/storage/lauti_repository.dart';
 import 'package:lauti/sync/ui/coupling_ui.dart';
+import 'package:lauti/widgets/pinned_settings_panel.dart';
 
 class LautiSet {
   final String setId;
@@ -171,6 +172,9 @@ class LautiSet {
     } else {
       _lastPlingAt = null;
     }
+    // A double-tap restarts the playlist from the top, even one that
+    // continues where it stopped.
+    final restart = isSameCardAlreadyPlaying;
 
     LautiCard card = cards[indexOfCard];
     card.lastAttached = now;
@@ -180,7 +184,8 @@ class LautiSet {
     cards.sort((a, b) => -a.lastAttached.compareTo(b.lastAttached));
     _currentlyPlayingCardId = cardId;
     lauti.history.addPlaylist(card.playlist);
-    lauti.audio.playPlaylist(card.playlist, volume: _maxVolume);
+    lauti.audio
+        .playPlaylist(card.playlist, volume: _maxVolume, fromStart: restart);
     _raiseOnModified();
   }
 
@@ -301,6 +306,7 @@ class _LautiSetWidgetState extends State<LautiSetWidget> {
           setId: widget.lautiSet.setId,
           child: ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: kFabListClearance),
             itemCount: cards.length + 1,
             itemBuilder: (context, index) {
               if (index == 0) return const NfcStatusBanner();
@@ -414,8 +420,6 @@ class KidsModeSettingsPanel extends StatefulWidget {
 }
 
 class _KidsModeSettingsPanelState extends State<KidsModeSettingsPanel> {
-  bool _open = false;
-
   @override
   void initState() {
     super.initState();
@@ -431,8 +435,6 @@ class _KidsModeSettingsPanelState extends State<KidsModeSettingsPanel> {
   void _update() {
     if (mounted) setState(() {});
   }
-
-  void _toggle() => setState(() => _open = !_open);
 
   static String _label(AppLocalizations l10n, KidsModeControls c) =>
       switch (c) {
@@ -462,16 +464,6 @@ class _KidsModeSettingsPanelState extends State<KidsModeSettingsPanel> {
   }
 
   String get _volumePercent => '${(widget.lautiSet.maxVolume * 100).round()} %';
-
-  /// "Kids Mode", the title of the row: both the controls and the volume
-  /// are Kids Mode settings.
-  Widget _title(BuildContext context, AppLocalizations l10n) => Text(
-        l10n.titleKidsMode,
-        style: Theme.of(context)
-            .textTheme
-            .bodyLarge
-            ?.copyWith(fontWeight: FontWeight.bold),
-      );
 
   /// Volume icon and percentage in a fixed width (sized for "100 %"), so the
   /// row doesn't shift as the level or the icon changes.
@@ -512,168 +504,82 @@ class _KidsModeSettingsPanelState extends State<KidsModeSettingsPanel> {
     );
   }
 
-  Widget _header(BuildContext context, AppLocalizations l10n) {
-    final set = widget.lautiSet;
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-    final caption = theme.textTheme.bodySmall?.copyWith(color: muted);
-    return InkWell(
-      key: const ValueKey('kidsModeSettingsHeader'),
-      onTap: _toggle,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(child: _title(context, l10n)),
-                AnimatedRotation(
-                  turns: _open ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 150),
-                  child: const Icon(Icons.expand_more),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(l10n.kidsModeControlsCaption, style: caption),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Icon(_icon(set.kidsModeControls),
-                              size: 20, color: muted),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              _label(l10n, set.kidsModeControls),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodyLarge,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.kidsModeVolumeCaption, style: caption),
-                    const SizedBox(height: 2),
-                    _volumeLabel(context, muted),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _panel(BuildContext context, AppLocalizations l10n) {
-    final set = widget.lautiSet;
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      key: const ValueKey('kidsModeSettingsPanel'),
-      elevation: 3,
-      color: scheme.surfaceContainer,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(12))),
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RadioGroup<KidsModeControls>(
-              groupValue: set.kidsModeControls,
-              onChanged: (value) {
-                if (value != null) set.kidsModeControls = value;
-              },
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final c in KidsModeControls.values)
-                    RadioListTile<KidsModeControls>(
-                      key: ValueKey('kidsModeControls-${c.name}'),
-                      value: c,
-                      dense: true,
-                      secondary: Icon(_icon(c)),
-                      title: Text(_label(l10n, c)),
-                      subtitle: Text(_description(l10n, c)),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Tooltip(
-                    message: l10n.labelMaxVolume,
-                    child: const Icon(Icons.volume_mute),
-                  ),
-                  Expanded(
-                    child: Slider(
-                      value:
-                          ((set.maxVolume * 10).round() / 10).clamp(0.1, 1.0),
-                      min: 0.1,
-                      max: 1.0,
-                      divisions: 9,
-                      label: _volumePercent,
-                      onChanged: set.setMaxVolume,
-                    ),
-                  ),
-                  const Icon(Icons.volume_up),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Column(
-      children: [
-        _header(context, l10n),
-        const Divider(height: 1),
-        Expanded(
-          child: Stack(
-            children: [
-              Positioned.fill(child: widget.child),
-              if (_open) ...[
-                // Tapping the list behind the panel closes it.
-                Positioned.fill(
-                  child: GestureDetector(
-                    key: const ValueKey('kidsModeSettingsBarrier'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _toggle,
-                    child:
-                        ColoredBox(color: Colors.black.withValues(alpha: 0.2)),
+    final set = widget.lautiSet;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return PinnedSettingsPanel(
+      headerKey: const ValueKey('kidsModeSettingsHeader'),
+      panelKey: const ValueKey('kidsModeSettingsPanel'),
+      barrierKey: const ValueKey('kidsModeSettingsBarrier'),
+      // Both the controls and the volume are Kids Mode settings.
+      title: l10n.titleKidsMode,
+      summary: Row(
+        children: [
+          Expanded(
+            child: SettingsPanelValue(
+              caption: l10n.kidsModeControlsCaption,
+              icon: _icon(set.kidsModeControls),
+              label: _label(l10n, set.kidsModeControls),
+            ),
+          ),
+          const SizedBox(width: 8),
+          SettingsPanelValue(
+            caption: l10n.kidsModeVolumeCaption,
+            alignment: CrossAxisAlignment.end,
+            value: _volumeLabel(context, muted),
+          ),
+        ],
+      ),
+      panel: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RadioGroup<KidsModeControls>(
+            groupValue: set.kidsModeControls,
+            onChanged: (value) {
+              if (value != null) set.kidsModeControls = value;
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final c in KidsModeControls.values)
+                  RadioListTile<KidsModeControls>(
+                    key: ValueKey('kidsModeControls-${c.name}'),
+                    value: c,
+                    dense: true,
+                    secondary: Icon(_icon(c)),
+                    title: Text(_label(l10n, c)),
+                    subtitle: Text(_description(l10n, c)),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Tooltip(
+                  message: l10n.labelMaxVolume,
+                  child: const Icon(Icons.volume_mute),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: ((set.maxVolume * 10).round() / 10).clamp(0.1, 1.0),
+                    min: 0.1,
+                    max: 1.0,
+                    divisions: 9,
+                    label: _volumePercent,
+                    onChanged: set.setMaxVolume,
                   ),
                 ),
-                Positioned(
-                    top: 0, left: 0, right: 0, child: _panel(context, l10n)),
+                const Icon(Icons.volume_up),
               ],
-            ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
+      child: widget.child,
     );
   }
 }
