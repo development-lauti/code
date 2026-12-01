@@ -124,8 +124,11 @@ void main() {
       expect(find.byType(LautiSetOverviewItemWidget), findsNWidgets(2));
       expect(find.text('Bedtime'), findsOneWidget);
       expect(find.text('Car'), findsOneWidget);
-      expect(find.text(' 2'), findsOneWidget);
-      expect(find.text(' 0'), findsOneWidget);
+      expect(find.text('2 cards'), findsOneWidget);
+      expect(find.text('0 cards'), findsOneWidget);
+      // No last-played time on the row.
+      expect(find.text('never'), findsNothing);
+      expect(find.byIcon(Icons.access_time), findsNothing);
     });
   });
 

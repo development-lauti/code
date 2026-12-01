@@ -232,6 +232,32 @@ const EdgeInsets kSettingsRowPadding =
 /// Corner radius of avatars; matches the Material 3 FAB.
 const double kAvatarRadius = 16;
 
+/// Faded chevron in a square as tall as an avatar: the "opens a page" cue at
+/// the right of card rows and Extras settings rows. About passes
+/// `Icons.open_in_new` instead, so its icon lines up with the chevrons.
+class RowChevron extends StatelessWidget {
+  final IconData icon;
+  final double? size;
+  const RowChevron({super.key, this.icon = Icons.chevron_right, this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 64,
+      height: 64,
+      child: Icon(
+        icon,
+        size: size,
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+      ),
+    );
+  }
+}
+
+/// Gap before a settings row's [RowChevron]: the same as a card row without
+/// a divider, so the chevrons line up.
+const double kRowChevronGap = 20;
+
 class CardAvatar extends StatelessWidget {
   final String id;
 

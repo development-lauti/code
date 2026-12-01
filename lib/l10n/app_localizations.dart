@@ -588,12 +588,6 @@ abstract class AppLocalizations {
   /// **'{input} d ago'**
   String diffDay(Object input);
 
-  /// No description provided for @setLastPlayedNever.
-  ///
-  /// In en, this message translates to:
-  /// **'never'**
-  String get setLastPlayedNever;
-
   /// No description provided for @historyEmpty.
   ///
   /// In en, this message translates to:
@@ -651,7 +645,7 @@ abstract class AppLocalizations {
   /// No description provided for @textSaveAsSet.
   ///
   /// In en, this message translates to:
-  /// **'Save as Set'**
+  /// **'Save this set as…'**
   String get textSaveAsSet;
 
   /// No description provided for @errorSetNameExists.
@@ -1307,6 +1301,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 track} other{{count} tracks}}'**
   String cardTrackCount(int count);
+
+  /// No description provided for @setCardCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
+  String setCardCount(int count);
+
+  /// No description provided for @titleShowCardId.
+  ///
+  /// In en, this message translates to:
+  /// **'Show card ID'**
+  String get titleShowCardId;
+
+  /// No description provided for @textShowCardIdDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a short ID under each card in the card list.'**
+  String get textShowCardIdDescription;
 }
 
 class _AppLocalizationsDelegate

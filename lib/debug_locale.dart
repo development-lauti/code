@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lauti/lauti_tile.dart' show SettingsIconAvatar, kSettingsRowPadding;
+import 'package:lauti/lauti_tile.dart'
+    show RowChevron, SettingsIconAvatar, kRowChevronGap, kSettingsRowPadding;
 
 /// Debug-only app language override (null = system default). Not persisted.
 class DebugLocale {
@@ -84,7 +85,8 @@ class DebugLanguageListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, size: 20),
+              const SizedBox(width: kRowChevronGap),
+              const RowChevron(),
             ],
           ),
         ),

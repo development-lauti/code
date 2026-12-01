@@ -276,9 +276,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get setLastPlayedNever => 'never';
-
-  @override
   String get historyEmpty => 'No media has been played yet.';
 
   @override
@@ -307,7 +304,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This will replace all cards currently on the Cards page with the cards from this set. This cannot be undone.';
 
   @override
-  String get textSaveAsSet => 'Save as Set';
+  String get textSaveAsSet => 'Save this set as…';
 
   @override
   String get errorSetNameExists => 'A set with this name already exists.';
@@ -706,4 +703,22 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String setCardCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards',
+      one: '1 card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get titleShowCardId => 'Show card ID';
+
+  @override
+  String get textShowCardIdDescription =>
+      'Shows a short ID under each card in the card list.';
 }

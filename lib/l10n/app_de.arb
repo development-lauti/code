@@ -81,7 +81,6 @@
   "diffMinute": "vor {input} min",
   "diffHour": "vor {input} h",
   "diffDay": "vor {input} d",
-  "setLastPlayedNever": "nie",
   "historyEmpty": "Noch nichts abgespielt.",
   "historyDescription": "Kürzlich abgespielte Playlists:",
   "unnamedPlaylist": "Unbenannte Playlist",
@@ -94,7 +93,7 @@
   "textMoveToCards": "Zu Karten verschieben",
   "textMoveToCardsConfirmTitle": "Set zu Karten verschieben?",
   "textMoveToCardsConfirmBody": "Dadurch werden alle Karten, die sich derzeit auf der Karten-Seite befinden, durch die Karten dieses Sets ersetzt. Dies kann nicht rückgängig gemacht werden.",
-  "textSaveAsSet": "Als Set speichern",
+  "textSaveAsSet": "Dieses Set speichern unter…",
   "errorSetNameExists": "Ein Set mit diesem Namen existiert bereits.",
   "errorUnsupportedAudioFile": "Diese Datei ist kein unterstütztes Audioformat.",
   "errorRssReadFailed": "Dieser Podcast konnte nicht gelesen werden. Bitte prüfe den Link.",
@@ -203,5 +202,8 @@
   "msgSyncDeleted": "{count, plural, =1{1 Karte gelöscht} other{{count} Karten gelöscht}}",
   "msgSyncUpdated": "Set aktualisiert",
   "msgSyncFiles": "{count, plural, =1{1 Audiodatei empfangen} other{{count} Audiodateien empfangen}}",
-  "cardTrackCount": "{count, plural, =1{1 Titel} other{{count} Titel}}"
+  "cardTrackCount": "{count, plural, =1{1 Titel} other{{count} Titel}}",
+  "setCardCount": "{count, plural, =1{1 Karte} other{{count} Karten}}",
+  "titleShowCardId": "Karten-ID anzeigen",
+  "textShowCardIdDescription": "Zeigt in der Kartenliste unter jeder Karte eine kurze ID."
 }

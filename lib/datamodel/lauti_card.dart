@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:core';
 
 import 'package:flutter/material.dart';
+import 'package:lauti/card_id_settings.dart';
 import 'package:lauti/datamodel/enums.dart';
 import 'package:lauti/datamodel/lauti_media.dart';
 import 'package:lauti/datamodel/lauti_playlist.dart';
@@ -189,7 +190,24 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
               maxLines: 1,
             ),
             const SizedBox(height: 8),
-            Text(details, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ValueListenableBuilder<bool>(
+              valueListenable: CardIdSettings.visible,
+              builder: (context, showId, _) => showId
+                  ? Row(
+                      children: [
+                        const Icon(Icons.cookie_outlined, size: 12),
+                        Flexible(
+                          child: Text(
+                            ' ${shortCardId(card.cardId)} · $details',
+                            key: ValueKey('card-id-${card.cardId}'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    )
+                  : Text(details, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
           ],
         ),
       ),
@@ -200,20 +218,14 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
           if (hasMedia)
             const VerticalDivider(
                 width: 1, thickness: 1, indent: 2, endIndent: 2),
+          // Matches the row's 8 px right padding, so the button sits
+          // centered between the line and the edge.
+          const SizedBox(width: 8),
           InkWell(
             key: ValueKey('card-open-${card.cardId}'),
+            borderRadius: BorderRadius.circular(8),
             onTap: () => _navigateToPlaylist(context),
-            child: SizedBox(
-              width: 64,
-              height: 64,
-              child: Icon(
-                Icons.chevron_right,
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: 0.4),
-              ),
-            ),
+            child: const RowChevron(),
           ),
         ],
       ),

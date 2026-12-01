@@ -1,0 +1,1 @@
+New setting "Show card ID" in Extras, right above "About Lauti": when switched on, each card in the card list shows a short seven-character ID before its length, so you can tell physical cards apart.

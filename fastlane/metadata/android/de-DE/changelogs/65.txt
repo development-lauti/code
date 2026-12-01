@@ -1,0 +1,1 @@
+Neue Einstellung „Karten-ID anzeigen“ in den Extras direkt über „Über Lauti“: Eingeschaltet zeigt jede Karte in der Kartenliste vor ihrer Länge eine kurze, siebenstellige ID, damit du die echten Karten auseinanderhalten kannst.

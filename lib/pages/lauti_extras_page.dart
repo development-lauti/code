@@ -1,12 +1,18 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:lauti/card_id_settings.dart' show CardIdListTile;
 import 'package:lauti/debug_locale.dart';
 import 'package:lauti/datamodel/lauti.dart';
 import 'package:lauti/extras_password.dart' show PasswordListTile;
 import 'package:lauti/kiosk_util.dart' show KioskModeListTile;
 import 'package:lauti/l10n/app_localizations.dart';
 import 'package:lauti/lauti_tile.dart'
-    show LautiSectionHeader, SettingsIconAvatar, kSettingsRowPadding;
+    show
+        LautiSectionHeader,
+        RowChevron,
+        SettingsIconAvatar,
+        kRowChevronGap,
+        kSettingsRowPadding;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:lauti/navidrome/navidrome_settings_card.dart'
     show MusicServerListTile;
@@ -35,9 +41,9 @@ class _LautiExtrasPageState extends State<LautiExtrasPage> {
         const KioskModeListTile(),
         const DarkModeListTile(),
         MusicServerListTile(lauti: widget.lauti),
+        const CardIdListTile(),
         const AboutLautiListTile(),
-        if (kDebugMode && !DebugLocale.hideTile)
-          const DebugLanguageListTile(),
+        if (kDebugMode && !DebugLocale.hideTile) const DebugLanguageListTile(),
       ],
     );
   }
@@ -96,7 +102,8 @@ class AboutLautiListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.open_in_new, size: 20),
+              const SizedBox(width: kRowChevronGap),
+              const RowChevron(icon: Icons.open_in_new, size: 20),
             ],
           ),
         ),

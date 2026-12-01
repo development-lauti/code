@@ -4,7 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:lauti/card_settings.dart';
 import 'package:lauti/datamodel/lauti.dart';
-import 'package:lauti/datamodel/lauti_card.dart';
 import 'package:lauti/datamodel/lauti_set.dart';
 import 'package:lauti/export_import/lauti_exporter.dart';
 import 'package:lauti/export_import/lauti_importer.dart';
@@ -14,7 +13,6 @@ import 'package:lauti/message/msg.dart';
 import 'package:lauti/navidrome/subsonic_cache.dart';
 import 'package:lauti/navidrome/subsonic_cover_cache.dart';
 import 'package:lauti/pages/lauti_page.dart';
-import 'package:lauti/relative_time_util.dart';
 import 'package:lauti/storage/lauti_repository.dart';
 import 'package:lauti/sync/ui/coupling_ui.dart';
 import 'package:lauti/widgets/audio_player_bar.dart';
@@ -392,7 +390,6 @@ class LautiSetOverviewItemWidget extends StatefulWidget {
 class _LautiSetOverviewItemWidgetState
     extends State<LautiSetOverviewItemWidget> {
   late LautiSet _set;
-  Timer? _refreshTimer;
 
   @override
   void initState() {
@@ -403,9 +400,6 @@ class _LautiSetOverviewItemWidgetState
         );
     _set.onModified(_updateUi);
     _set.load().then((_) => _updateUi());
-    _refreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (mounted) setState(() {});
-    });
   }
 
   void _updateUi() {
@@ -454,20 +448,10 @@ class _LautiSetOverviewItemWidgetState
               ],
             ),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                CardProperty(
-                  _set.cards.length.toString(),
-                  Icons.numbers,
-                ),
-                CardPropertySeparator(),
-                CardProperty(
-                  _set.lastPlayedAt == null
-                      ? AppLocalizations.of(context)!.setLastPlayedNever
-                      : formatRelativeTime(context, _set.lastPlayedAt!),
-                  Icons.access_time,
-                ),
-              ],
+            Text(
+              AppLocalizations.of(context)!.setCardCount(_set.cards.length),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -477,7 +461,6 @@ class _LautiSetOverviewItemWidgetState
 
   @override
   void dispose() {
-    _refreshTimer?.cancel();
     _set.deregisterOnModified(_updateUi);
     super.dispose();
   }

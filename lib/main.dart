@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:lauti/datamodel/lauti.dart';
 import 'package:lauti/datamodel/lauti_audio.dart';
+import 'package:lauti/card_id_settings.dart';
 import 'package:lauti/debug_locale.dart';
 import 'package:lauti/extras_password.dart';
 import 'package:lauti/kiosk_util.dart';
@@ -57,6 +58,7 @@ Future<Lauti> bootstrap({Nfc? nfc}) async {
   await PasswordService.initialize();
   await KioskModeSettings.initialize();
   await ThemeSettings.initialize();
+  await CardIdSettings.initialize();
   await NavidromeService.instance.load();
   // Retry songs whose download failed earlier (e.g. while offline).
   unawaited(SubsonicCache.instance.cacheAll());

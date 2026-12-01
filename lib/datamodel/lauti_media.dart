@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:lauti/datamodel/enums.dart';
 import 'package:lauti/datamodel/lauti_audio.dart';
-import 'package:lauti/datamodel/lauti_card.dart';
 import 'package:lauti/datamodel/lauti_playlist.dart';
 import 'package:lauti/l10n/app_localizations.dart';
 import 'package:lauti/lauti_tile.dart';
@@ -450,30 +449,15 @@ class _LautiMediaWidgetState extends State<LautiMediaWidget> {
             SizedBox(height: 8),
             Row(
               children: [
-                CardProperty(
-                  widget.media.type == LautiMediaType.local
-                      ? widget.media.url.split('.').last
-                      : widget.media.type == LautiMediaType.subsonic
-                          ? 'navidrome'
-                          : widget.media.type == LautiMediaType.record
-                              ? AppLocalizations.of(context)!.textRecordSlotName
-                              : 'rss',
-                  widget.media.type == LautiMediaType.record
-                      ? Icons.mic
-                      : Icons.audiotrack,
-                ),
-                if (widget.media.type != LautiMediaType.rss)
-                  CardPropertySeparator(),
-                if (widget.media.type != LautiMediaType.rss)
-                  CardProperty(
-                    widget.media.type == LautiMediaType.record &&
-                            widget.media.url.isEmpty
-                        ? AppLocalizations.of(context)!.textNotYetRecorded
-                        : formatDuration(widget.media.durationInSeconds),
-                    Icons.access_time,
+                Flexible(
+                  child: Text(
+                    _details(AppLocalizations.of(context)!),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
+                ),
                 if (_isDownloaded != null) ...[
-                  CardPropertySeparator(),
+                  const Text(' · '),
                   Icon(
                     _isDownloaded! ? Icons.download_done : Icons.cloud_outlined,
                     size: 12,
@@ -485,6 +469,30 @@ class _LautiMediaWidgetState extends State<LautiMediaWidget> {
         ),
       ),
     );
+  }
+
+  /// Second line: type, then length (a podcast's length isn't known until
+  /// the episode is picked at play time).
+  String _details(AppLocalizations l10n) {
+    final media = widget.media;
+    switch (media.type) {
+      case LautiMediaType.rss:
+        return l10n.textRssFeedShort;
+      case LautiMediaType.record:
+        return [
+          l10n.textRecordSlotName,
+          media.url.isEmpty
+              ? l10n.textNotYetRecorded
+              : formatDuration(media.durationInSeconds),
+        ].join(' · ');
+      case LautiMediaType.subsonic:
+        return 'Subsonic · ${formatDuration(media.durationInSeconds)}';
+      case LautiMediaType.local:
+      case LautiMediaType.webview:
+      case LautiMediaType.none:
+        return '${media.url.split('.').last} · '
+            '${formatDuration(media.durationInSeconds)}';
+    }
   }
 
   @override

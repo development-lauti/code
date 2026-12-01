@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lauti/card_id_settings.dart';
 import 'package:lauti/features.dart';
 import 'package:lauti/datamodel/lauti.dart';
 import 'package:lauti/datamodel/lauti_card.dart';
@@ -98,6 +99,44 @@ void main() {
       expect(find.text('00:02 · 2 tracks'), findsOneWidget);
       expect(find.byType(VerticalDivider), findsOneWidget);
       expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    });
+
+    testWidgets('Scenario: the card ID is hidden by default', (tester) async {
+      await givenCardWithMedia(tester);
+
+      expect(find.byIcon(Icons.cookie_outlined), findsNothing);
+      expect(find.byKey(const ValueKey('card-id-card-1')), findsNothing);
+      expect(find.textContaining(shortCardId('card-1')), findsNothing);
+    });
+
+    testWidgets(
+        'Scenario: with "Show card ID" on, the row shows the ID before its details',
+        (tester) async {
+      addTearDown(() => CardIdSettings.visible.value = false);
+      await givenCardWithMedia(tester);
+
+      await real(tester, () => CardIdSettings.setVisible(true));
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.cookie_outlined), findsOneWidget);
+      expect(find.text(' ${shortCardId('card-1')} · 00:02 · 2 tracks'),
+          findsOneWidget);
+
+      await real(tester, () => CardIdSettings.setVisible(false));
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.cookie_outlined), findsNothing);
+      expect(find.text('00:02 · 2 tracks'), findsOneWidget);
+    });
+
+    testWidgets('Scenario: an empty card shows the ID too', (tester) async {
+      addTearDown(() => CardIdSettings.visible.value = false);
+      CardIdSettings.visible.value = true;
+      final lauti = await givenLauti(tester, cards: ['card-1']);
+      await pumpLauti(tester, LautiCardPage(lauti: lauti));
+
+      expect(find.byKey(const ValueKey('card-id-card-1')), findsOneWidget);
+      expect(find.text(' ${shortCardId('card-1')} · 00:00'), findsOneWidget);
     });
 
     testWidgets(
@@ -301,6 +340,35 @@ void main() {
 
       expect(playlist.media, hasLength(1));
       expect(find.byType(LautiMediaWidget), findsOneWidget);
+    });
+
+    testWidgets('Scenario: item rows show type and length as plain text',
+        (tester) async {
+      await givenEditor(tester, seed: (p) {
+        aLocalMedia(p, url: '/music/a.mp3', name: 'Local');
+        aSubsonicMedia(p);
+        anRssMedia(p, coverArtId: '');
+      });
+      await real(tester, () {});
+      await tester.pumpAndSettle();
+
+      // FakeLautiAudio reports 1 s per local file.
+      expect(find.text('mp3 · 00:01'), findsOneWidget);
+      expect(find.text('Subsonic · 00:00'), findsOneWidget);
+      expect(find.text('Podcast'), findsOneWidget);
+      // The Subsonic download indicator follows its own separator.
+      expect(find.text(' · '), findsOneWidget);
+      expect(find.byIcon(Icons.cloud_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.audiotrack), findsNothing);
+      expect(find.byIcon(Icons.access_time), findsNothing);
+    });
+
+    testWidgets('Scenario: an empty Record slot says it is not yet recorded',
+        (tester) async {
+      await givenEditor(tester, seed: (p) => aRecordPlaceholder(p));
+
+      expect(find.text('rec · Not recorded yet'), findsOneWidget);
+      expect(find.byIcon(Icons.mic), findsNothing);
     });
 
     testWidgets('Scenario: Record needs microphone permission', (tester) async {

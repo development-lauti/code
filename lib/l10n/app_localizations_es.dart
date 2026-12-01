@@ -277,9 +277,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get setLastPlayedNever => 'nunca';
-
-  @override
   String get historyEmpty => 'Aún no se ha reproducido nada.';
 
   @override
@@ -308,7 +305,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esto reemplazará todas las tarjetas que actualmente están en la página de Tarjetas por las tarjetas de este set. Esta acción no se puede deshacer.';
 
   @override
-  String get textSaveAsSet => 'Guardar como set';
+  String get textSaveAsSet => 'Guardar este set como…';
 
   @override
   String get errorSetNameExists => 'Ya existe un set con este nombre.';
@@ -715,4 +712,22 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String setCardCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tarjetas',
+      one: '1 tarjeta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get titleShowCardId => 'Mostrar ID de tarjeta';
+
+  @override
+  String get textShowCardIdDescription =>
+      'Muestra un ID corto bajo cada tarjeta en la lista.';
 }

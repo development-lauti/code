@@ -84,7 +84,6 @@
   "diffMinute": "{input} min ago",
   "diffHour": "{input} h ago",
   "diffDay": "{input} d ago",
-  "setLastPlayedNever": "never",
   "historyEmpty": "No media has been played yet.",
   "historyDescription": "Recently played playlists:",
   "unnamedPlaylist": "Unnamed Playlist",
@@ -97,7 +96,7 @@
   "textMoveToCards": "Move to Cards",
   "textMoveToCardsConfirmTitle": "Move set to Cards?",
   "textMoveToCardsConfirmBody": "This will replace all cards currently on the Cards page with the cards from this set. This cannot be undone.",
-  "textSaveAsSet": "Save as Set",
+  "textSaveAsSet": "Save this set as…",
   "errorSetNameExists": "A set with this name already exists.",
   "errorUnsupportedAudioFile": "That file isn't a supported audio format.",
   "errorRssReadFailed": "That podcast couldn't be read. Please check the link.",
@@ -267,5 +266,15 @@
         "type": "int"
       }
     }
-  }
+  },
+  "setCardCount": "{count, plural, =1{1 card} other{{count} cards}}",
+  "@setCardCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "titleShowCardId": "Show card ID",
+  "textShowCardIdDescription": "Shows a short ID under each card in the card list."
 }

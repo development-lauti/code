@@ -278,9 +278,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get setLastPlayedNever => 'nie';
-
-  @override
   String get historyEmpty => 'Noch nichts abgespielt.';
 
   @override
@@ -309,7 +306,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dadurch werden alle Karten, die sich derzeit auf der Karten-Seite befinden, durch die Karten dieses Sets ersetzt. Dies kann nicht rückgängig gemacht werden.';
 
   @override
-  String get textSaveAsSet => 'Als Set speichern';
+  String get textSaveAsSet => 'Dieses Set speichern unter…';
 
   @override
   String get errorSetNameExists =>
@@ -715,4 +712,22 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String setCardCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Karten',
+      one: '1 Karte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get titleShowCardId => 'Karten-ID anzeigen';
+
+  @override
+  String get textShowCardIdDescription =>
+      'Zeigt in der Kartenliste unter jeder Karte eine kurze ID.';
 }

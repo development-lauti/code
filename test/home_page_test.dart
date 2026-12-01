@@ -206,7 +206,7 @@ void main() {
     Future<void> openSaveDialog(WidgetTester tester) async {
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save as Set'));
+      await tester.tap(find.text('Save this set as…'));
       await tester.pumpAndSettle();
     }
 
@@ -271,7 +271,7 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();
-      expect(find.text('Save as Set'), findsOneWidget);
+      expect(find.text('Save this set as…'), findsOneWidget);
       expect(find.byType(Slider), findsNothing);
     });
 
@@ -292,7 +292,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       await real(tester, () async {
-        await tester.tap(find.text('Save as Set'));
+        await tester.tap(find.text('Save this set as…'));
       });
       await tester.pumpAndSettle();
       await real(tester, () {});
