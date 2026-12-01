@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lauti/features.dart';
 import 'package:lauti/datamodel/lauti.dart';
 import 'package:lauti/datamodel/lauti_card.dart';
 import 'package:lauti/datamodel/lauti_media.dart';
@@ -16,6 +17,9 @@ import 'support/pump_app.dart';
 
 void main() {
   final h = useLautiHarness(password: true);
+  // Recorder is switched off in the app; these tests cover it switched on.
+  setUp(() => Features.recorder = true);
+  tearDown(() => Features.recorder = false);
 
   /// Domain code talks to SQLite on real isolates, which never completes under
   /// the fake clock of `testWidgets` — run anything that saves via `runAsync`.
@@ -31,12 +35,14 @@ void main() {
     late Lauti lauti;
     await real(tester, () async {
       lauti = Lauti();
+      // Load before scanning, as the app does at startup: load() replaces the
+      // card list with the DB's, which would drop a scan not yet saved.
+      await lauti.currentSet.load();
       for (final id in cards) {
         h.nfc.attachCard(id);
         // Playlist ids are millisecond timestamps; space scans apart.
         await Future<void>.delayed(const Duration(milliseconds: 5));
       }
-      await lauti.currentSet.load();
     });
     return lauti;
   }
@@ -69,19 +75,132 @@ void main() {
       expect(find.text('Tap to assign media.'), findsOneWidget);
     });
 
-    testWidgets('Scenario: a card with media shows its playlist name and count',
-        (tester) async {
+    /// One card named Bedtime with two tracks, at set volume 0.4.
+    Future<Lauti> givenCardWithMedia(WidgetTester tester) async {
       final lauti = await givenLauti(tester, cards: ['card-1']);
       await real(tester, () {
         final p = lauti.currentSet.cards.first.playlist;
         aLocalMedia(p, url: '/music/a.mp3');
         aLocalMedia(p, url: '/music/b.mp3');
         p.name = 'Bedtime';
+        lauti.currentSet.setMaxVolume(0.4);
+      });
+      await pumpLauti(tester, LautiCardPage(lauti: lauti));
+      return lauti;
+    }
+
+    testWidgets('Scenario: a card with media shows its name and track count',
+        (tester) async {
+      await givenCardWithMedia(tester);
+
+      expect(find.text('Bedtime'), findsOneWidget);
+      // FakeLautiAudio reports 1 s per file.
+      expect(find.text('00:02 · 2 tracks'), findsOneWidget);
+      expect(find.byType(VerticalDivider), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    });
+
+    testWidgets(
+        'Scenario: tapping a card with media plays it at the set volume',
+        (tester) async {
+      final audio = ControllableFakeLautiAudio();
+      h.audio = audio;
+      await givenCardWithMedia(tester);
+
+      await tester.tap(find.text('Bedtime'));
+      await tester.pumpAndSettle();
+
+      expect(audio.playPlaylistCalls, 1);
+      expect(audio.lastVolume, 0.4);
+      expect(find.byType(PlaylistWidget), findsNothing);
+    });
+
+    testWidgets('Scenario: the chevron area opens the playlist without playing',
+        (tester) async {
+      final audio = ControllableFakeLautiAudio();
+      h.audio = audio;
+      await givenCardWithMedia(tester);
+
+      await tester.tap(find.byKey(const ValueKey('card-open-card-1')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlaylistWidget), findsOneWidget);
+      expect(audio.playPlaylistCalls, 0);
+    });
+
+    testWidgets('Scenario: swiping a card right does not play it',
+        (tester) async {
+      final audio = ControllableFakeLautiAudio();
+      h.audio = audio;
+      await givenCardWithMedia(tester);
+
+      await tester.drag(find.byType(LautiCardWidget), const Offset(200, 0));
+      await tester.pumpAndSettle();
+
+      expect(audio.playPlaylistCalls, 0);
+    });
+
+    testWidgets('Scenario: a card with a single track shows only its length',
+        (tester) async {
+      final lauti = await givenLauti(tester, cards: ['card-1']);
+      await real(tester, () {
+        final p = lauti.currentSet.cards.first.playlist;
+        aLocalMedia(p, url: '/music/a.mp3');
+        p.name = 'Bedtime';
       });
       await pumpLauti(tester, LautiCardPage(lauti: lauti));
 
       expect(find.text('Bedtime'), findsOneWidget);
-      expect(find.text(' 2'), findsOneWidget);
+      expect(find.text('00:01'), findsOneWidget);
+      expect(find.textContaining('track'), findsNothing);
+    });
+
+    testWidgets('Scenario: an empty card shows a zero length', (tester) async {
+      final lauti = await givenLauti(tester, cards: ['card-1']);
+      await pumpLauti(tester, LautiCardPage(lauti: lauti));
+
+      expect(find.text('00:00'), findsOneWidget);
+    });
+
+    testWidgets('Scenario: a card with a single podcast shows "Podcast"',
+        (tester) async {
+      final lauti = await givenLauti(tester, cards: ['card-1']);
+      await real(tester, () {
+        final p = lauti.currentSet.cards.first.playlist;
+        p.createMedia().setRssForTest('');
+        p.name = 'News';
+      });
+      await pumpLauti(tester, LautiCardPage(lauti: lauti));
+
+      expect(find.text('Podcast'), findsOneWidget);
+      expect(find.text('00:00'), findsNothing);
+    });
+
+    testWidgets(
+        'Scenario: a playlist with a podcast shows only the track count',
+        (tester) async {
+      final lauti = await givenLauti(tester, cards: ['card-1']);
+      await real(tester, () {
+        final p = lauti.currentSet.cards.first.playlist;
+        p.createMedia().setRssForTest('');
+        aLocalMedia(p, url: '/music/a.mp3');
+        p.name = 'Mixed';
+      });
+      await pumpLauti(tester, LautiCardPage(lauti: lauti));
+
+      expect(find.text('2 tracks'), findsOneWidget);
+    });
+
+    testWidgets('Scenario: tapping an empty card opens its playlist',
+        (tester) async {
+      final lauti = await givenLauti(tester, cards: ['card-1']);
+      await pumpLauti(tester, LautiCardPage(lauti: lauti));
+      expect(find.byType(VerticalDivider), findsNothing);
+
+      await tester.tap(find.text('Tap to assign media.'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlaylistWidget), findsOneWidget);
     });
 
     testWidgets('Scenario: no NFC reader → a notice is shown', (tester) async {
@@ -132,21 +251,6 @@ void main() {
       expect(lauti.currentSet.cards, isEmpty);
       expect(find.byType(LautiCardWidget), findsNothing);
     });
-
-    testWidgets('Scenario: swiping right plays the card at the set volume',
-        (tester) async {
-      final audio = ControllableFakeLautiAudio();
-      h.audio = audio;
-      final lauti = await givenLauti(tester, cards: ['card-1']);
-      await real(tester, () => lauti.currentSet.setMaxVolume(0.4));
-      await pumpLauti(tester, LautiCardPage(lauti: lauti));
-
-      await tester.drag(find.byType(LautiCardWidget), const Offset(200, 0));
-      await tester.pumpAndSettle();
-
-      expect(audio.playPlaylistCalls, 1);
-      expect(audio.lastVolume, 0.4);
-    });
   });
 
   group('Feature: playlist editor', () {
@@ -174,6 +278,17 @@ void main() {
       expect(find.byIcon(Icons.rss_feed), findsOneWidget);
       // Music server is only offered once a connection has worked.
       expect(find.byIcon(Icons.queue_music), findsNothing);
+    });
+
+    testWidgets('Scenario: with the Recorder switched off, it is not offered',
+        (tester) async {
+      Features.recorder = false;
+      await givenEditor(tester);
+      await openSpeedDial(tester);
+
+      expect(find.text('Local audio file'), findsOneWidget);
+      expect(find.text('Recorder'), findsNothing);
+      expect(find.byIcon(Icons.mic), findsNothing);
     });
 
     testWidgets('Scenario: adding a Record slot to an empty playlist',

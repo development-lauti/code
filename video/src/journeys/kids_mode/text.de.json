@@ -1,76 +1,76 @@
 {
   "intro": {
     "title": "Lauti",
-    "subtitle": "Karte drauf, Geschichte hören"
+    "subtitle": "Erste Schritte"
   },
   "captions": {
     "empty": {
       "kicker": "Schritt 1 · Karte scannen",
-      "headline": "Halte eine neue Karte ans Handy",
-      "body": "Jede NFC-Karte funktioniert."
+      "headline": "Halte eine NFC-Karte ans Handy",
+      "body": "Eine neue Karte erscheint."
     },
     "open_card_a": {
       "kicker": "Schritt 2 · Audio hinzufügen",
-      "headline": "Gib der Karte etwas zum Abspielen",
-      "body": "Lieder und Geschichten vom Handy, Podcasts, dein Musikserver oder eigene Aufnahmen."
+      "headline": "Öffne die Karte, tippe auf Hinzufügen",
+      "body": "Wähle Audiodateien, einen Podcast oder Lieder vom Musikserver."
     },
-    "name_a": {
+    "add_a2": {
       "kicker": "Schritt 2 · Audio hinzufügen",
-      "headline": "Mehrere Lieder, eine Karte",
-      "body": "Gib ihr einen Namen, den du wiedererkennst."
+      "headline": "Weitere Einträge hinzufügen",
+      "body": "Eine Karte spielt ihre Einträge nacheinander ab."
     },
     "scan_card_b": {
-      "kicker": "Noch eine",
-      "headline": "Eine weitere Karte für einen Podcast",
-      "body": "In einer Sekunde gescannt."
+      "kicker": "Zweite Karte",
+      "headline": "Scanne eine weitere Karte",
+      "body": "Diese bekommt einen Podcast."
     },
     "search_feed": {
-      "kicker": "Podcasts",
-      "headline": "Immer die neueste Folge",
-      "body": "Suchen, auswählen, fertig. Lauti holt bei jedem Abspielen die neueste Folge."
+      "kicker": "Podcast",
+      "headline": "Suche einen Podcast und wähle ihn aus",
+      "body": "Bei jedem Abspielen lädt Lauti die neueste Folge."
     },
     "cards_ready": {
-      "kicker": "Fertig",
-      "headline": "Zwei Karten, startklar",
-      "body": "In Ruhe eingerichtet, im Elternbereich."
+      "kicker": "Eingerichtet",
+      "headline": "Beide Karten haben Audio",
+      "body": "Du kannst sie jederzeit ändern."
     },
     "step_3": {
       "kicker": "Schritt 3",
-      "headline": "Kindermodus starten",
-      "body": "Dann gibst du deinem Kind das Handy."
+      "headline": "Tippe auf Kindermodus starten",
+      "body": "Gib dann deinem Kind das Handy."
     },
     "kids_black": {
       "kicker": "Kindermodus",
-      "headline": "Nur ein schwarzer Bildschirm",
-      "body": "Keine Apps, keine Werbung, keine Menüs. Nur dein geheimer Code aus vier Tasten entsperrt ihn."
+      "headline": "Der Bildschirm wird schwarz",
+      "body": "Jetzt funktionieren nur Karten. Die vier Knöpfe unten sind die Elternsperre."
     },
     "tap_card_a": {
       "kicker": "Schritt 4",
-      "headline": "Karte ans Handy halten. Sie spielt.",
-      "body": "Dein Kind wählt ganz allein, was es hören will."
+      "headline": "Halte eine Karte ans Handy",
+      "body": "Ihr Audio wird abgespielt."
     },
     "tap_card_b": {
-      "kicker": "Nächste Karte",
-      "headline": "Neue Karte, neue Geschichte",
-      "body": "Wechseln ist genauso leicht."
+      "kicker": "Schritt 4",
+      "headline": "Eine andere Karte spielt etwas anderes",
+      "body": "Wechseln geht jederzeit."
     },
     "unlock": {
-      "kicker": "Zurück in den Elternbereich",
-      "headline": "Dein geheimer Code entsperrt",
-      "body": "Tippe die vier Tasten in deiner Reihenfolge. Dein Kind kennt sie nicht."
+      "kicker": "Kindermodus verlassen",
+      "headline": "Tippe die vier Knöpfe in deiner Reihenfolge",
+      "body": "Das ist dein Eltern-Code. Einstellbar unter Menü → Einstellungen."
     },
     "parent_again": {
       "kicker": "Fertig",
       "headline": "Zurück im Elternbereich",
-      "body": "Füge weitere Karten hinzu, wann immer du willst."
+      "body": "Hier fügst du Karten hinzu und änderst sie."
     }
   },
   "outro": {
     "title": "Lauti",
-    "subtitle": "Frei und quelloffen. Keine Werbung, kein Tracking."
+    "subtitle": "Anleitungen: development-lauti.github.io/lauti"
   },
   "cards": {
-    "a": "Lieblingslieder",
+    "a": "Sonniger Morgen",
     "b": "Die Maus zum Hören"
   }
 }

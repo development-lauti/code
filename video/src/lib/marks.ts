@@ -46,9 +46,14 @@ export class Timeline {
     return this.mark(name).t;
   }
 
-  public start(fromMark: string) {
+  /**
+   * Call when the clip starts playing at [fromMark]. A second phone's
+   * timeline, recorded on the same clock, starts at the first phone's mark
+   * time: pass it as [clipTime].
+   */
+  public start(fromMark: string, clipTime = this.t(fromMark)) {
     this.sceneStart = useTime();
-    this.clipStart = this.t(fromMark);
+    this.clipStart = clipTime;
   }
 
   /** Waits until the clip reaches [name], minus [lead] seconds. */

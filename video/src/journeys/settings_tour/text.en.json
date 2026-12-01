@@ -1,0 +1,66 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Settings: a quick tour"
+  },
+  "captions": {
+    "intro": {
+      "kicker": "Settings",
+      "headline": "Open Menu → Settings",
+      "body": "Each setting in turn."
+    },
+    "overview": {
+      "kicker": "Support",
+      "headline": "Optional donation",
+      "body": "Lauti is free."
+    },
+    "open_password": {
+      "kicker": "Kids Mode Password",
+      "headline": "The code that ends Kids Mode",
+      "body": "Tap Edit, then the four buttons in a new order."
+    },
+    "code_saved": {
+      "kicker": "Kids Mode Password",
+      "headline": "Saved",
+      "body": "The numbers show the order."
+    },
+    "kiosk": {
+      "kicker": "Kiosk Mode",
+      "headline": "Kids stay in Lauti",
+      "body": "No switching to other apps."
+    },
+    "dark_on": {
+      "kicker": "Dark mode",
+      "headline": "Dark appearance",
+      "body": "Switch it on or off."
+    },
+    "open_music_server": {
+      "kicker": "Music server",
+      "headline": "Connect your music server",
+      "body": "Explained in its own video."
+    },
+    "sets_intro": {
+      "kicker": "Cards page",
+      "headline": "More settings above the cards",
+      "body": "For Kids Mode and each card."
+    },
+    "open_kids_panel": {
+      "kicker": "Kids Mode",
+      "headline": "Controls and maximum volume",
+      "body": "NFC cards only, audio buttons, or a card list."
+    },
+    "open_playback": {
+      "kicker": "Card · Playback",
+      "headline": "How a card plays",
+      "body": "Order, repeat, and whether it resumes where it stopped."
+    },
+    "done": {
+      "kicker": "Done",
+      "headline": "That's all the settings"
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Guides: development-lauti.github.io/lauti"
+  }
+}

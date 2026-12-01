@@ -36,7 +36,8 @@ class _LautiExtrasPageState extends State<LautiExtrasPage> {
         const DarkModeListTile(),
         MusicServerListTile(lauti: widget.lauti),
         const AboutLautiListTile(),
-        if (kDebugMode) const DebugLanguageListTile(),
+        if (kDebugMode && !DebugLocale.hideTile)
+          const DebugLanguageListTile(),
       ],
     );
   }

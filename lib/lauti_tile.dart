@@ -488,6 +488,9 @@ class LautiListRow extends StatelessWidget {
   /// Row background; defaults to the theme's surface.
   final Color? color;
 
+  /// Shown after [content], e.g. a separately tappable chevron area.
+  final Widget? trailing;
+
   const LautiListRow({
     super.key,
     required this.avatarId,
@@ -496,6 +499,7 @@ class LautiListRow extends StatelessWidget {
     required this.content,
     this.onTap,
     this.color,
+    this.trailing,
   });
 
   @override
@@ -514,6 +518,7 @@ class LautiListRow extends StatelessWidget {
               CoverArtAvatar(avatarId, coverArtId: coverArtId, tinted: tinted),
               const SizedBox(width: 15, height: 0),
               content,
+              if (trailing != null) trailing!,
             ],
           ),
         ),

@@ -21,24 +21,47 @@ journey=${1:?usage: scripts/record_journey.sh <journey> [--android]}
 target=${2:-linux}
 root=$(cd "$(dirname "$0")/.." && pwd)
 test_file="integration_test/video/${journey}_journey_test.dart"
+# A two-phone journey has a second test for phone B (Linux only).
+b_test="integration_test/video/${journey}_b_journey_test.dart"
 out="$root/video/recordings/$journey/${LAUTI_VIDEO_LANG:-en}"
 
 cd "$root"
 [[ -f $test_file ]] || { echo "No such journey: $test_file" >&2; exit 1; }
 mkdir -p "$out"
+
+# The website's demo sets (Bedtime, Car trips, Big kids) for journeys that
+# start with cards set up: built once from lauti-pages' generator, with
+# 60 s silent tracks and without the Recorder card. Only en and de exist;
+# other languages use en.
+demo="$root/video/demo"
+pages=${LAUTI_PAGES:-$root/../lauti-pages}
+if [[ ! -f $demo/en/bedtime.lauti && -f $pages/tools/make_demo_sets.py ]]; then
+  echo "Building demo sets into $demo ..."
+  mkdir -p "$demo"
+  # No Recorder cards: the recorder feature is going away.
+  sed -e 's/seconds=8)/seconds=60)/' -e 's/"durationInSeconds": 8.0/"durationInSeconds": 60.0/' \
+    -e '/^ *(None, ".*", \[\], "record"),$/d' \
+    "$pages/tools/make_demo_sets.py" >"$demo/make_demo_sets.py"
+  python3 "$demo/make_demo_sets.py" "$demo" >/dev/null
+fi
+demo_lang=${LAUTI_VIDEO_LANG:-en}
+[[ -d $demo/$demo_lang ]] || demo_lang=en
+export LAUTI_VIDEO_DEMO="$demo/$demo_lang"
+
 tmp=$(mktemp -d)
 cleanup_steps=("rm -rf '$tmp'")
 cleanup() { for ((i = ${#cleanup_steps[@]} - 1; i >= 0; i--)); do eval "${cleanup_steps[i]}" || true; done; }
 trap cleanup EXIT
 
 # Runs the journey test; calls start_recording on @@REC, saves @@MARKS.
+# $sfx tells the phones of a two-phone journey apart ("" = A, "_b" = B).
 run_journey() {
   set +e
   "$@" --reporter expanded --dart-define=VIDEO_LANG="${LAUTI_VIDEO_LANG:-en}" 2>&1 | while IFS= read -r line; do
     echo "$line"
     if [[ $line == *"@@REC"* ]]; then start_recording; fi
     if [[ $line == *"@@MARKS "* ]]; then
-      echo "${line#*@@MARKS }" | tr -d '\r ' | base64 -d >"$tmp/marks.jsonl"
+      echo "${line#*@@MARKS }" | tr -d '\r ' | base64 -d >"$tmp/marks${sfx:-}.jsonl"
     fi
   done
   local status=${PIPESTATUS[0]}
@@ -47,38 +70,68 @@ run_journey() {
 }
 
 # ---------------------------------------------------------------- Linux ----
+# Phone-like logical size at 2x, so the clip is 824x1830.
+logical=412x915 scale=2
+w=$((${logical%x*} * scale)) h=$((${logical#*x} * scale))
+
 record_linux() {
   command -v Xvfb >/dev/null || { echo "Xvfb missing: sudo apt install xvfb" >&2; exit 1; }
-  # Phone-like logical size at 2x, so the clip is 824x1830.
-  local logical=412x915 scale=2
-  local w=$((${logical%x*} * scale)) h=$((${logical#*x} * scale))
-  local display=:${LAUTI_XVFB_DISPLAY:-77}
+  local b_pid=
+  if [[ -f $b_test ]]; then
+    # Two phones: B runs from a copy of the tree (two `flutter test` builds
+    # can't share one), on its own screen and with its own data. The phones
+    # wait for each other through $LAUTI_VIDEO_SYNC and couple over the LAN.
+    export LAUTI_VIDEO_SYNC="$tmp/sync"
+    mkdir -p "$LAUTI_VIDEO_SYNC"
+    echo "Copying the tree for phone B ..."
+    rsync -a --exclude=/build --exclude=/video --exclude=/.git --exclude=/android \
+      --exclude=/ios --exclude=/.dart_tool/flutter_build "$root/" "$tmp/tree_b/"
+    phone_linux _b "${LAUTI_XVFB_DISPLAY_B:-78}" "$tmp/tree_b" "$b_test" >"$tmp/phone_b.log" 2>&1 &
+    b_pid=$!
+    cleanup_steps+=("kill $b_pid")
+  fi
+  local status=0
+  phone_linux "" "${LAUTI_XVFB_DISPLAY:-77}" "$root" "$test_file" || status=$?
+  if [[ -n $b_pid ]]; then
+    wait "$b_pid" || { status=$?; echo "Phone B failed, log: $out/phone_b.log" >&2; }
+    cp "$tmp/phone_b.log" "$out/phone_b.log"
+  fi
+  return "$status"
+}
 
-  Xvfb "$display" -screen 0 "$((w + 16))x$((h + 16))x24" -nolisten tcp >"$tmp/xvfb.log" 2>&1 &
+# phone_linux <sfx> <display number> <tree> <test file>
+phone_linux() {
+  local sfx=$1 display=:$2 tree=$3 test=$4
+  local data="$tmp/data$sfx"
+  Xvfb "$display" -screen 0 "$((w + 16))x$((h + 16))x24" -nolisten tcp >"$tmp/xvfb$sfx.log" 2>&1 &
   local xvfb_pid=$!
   cleanup_steps+=("kill $xvfb_pid")
   sleep 1
 
   start_recording() {
-    date +%s%3N >"$tmp/rec_start"
+    date +%s%3N >"$tmp/rec_start$sfx"
     ffmpeg -loglevel error -y -f x11grab -draw_mouse 0 -framerate 30 \
       -video_size "${w}x${h}" -i "$display.0+0,0" \
-      -c:v libx264 -preset ultrafast -qp 0 "$tmp/raw.mkv" &
-    echo $! >"$tmp/rec_pid"
+      -c:v libx264 -preset ultrafast -qp 0 "$tmp/raw$sfx.mkv" </dev/null &
+    echo $! >"$tmp/rec_pid$sfx"
   }
 
-  mkdir -p "$tmp/data"
+  mkdir -p "$data/config" "$data/docs"
+  # Documents (imported and coupled audio, recordings) stay in the scratch
+  # folder too; without this, xdg-user-dir falls back to $HOME.
+  echo "XDG_DOCUMENTS_DIR=\"$data/docs\"" >"$data/config/user-dirs.dirs"
   local status=0
-  DISPLAY=$display GDK_SCALE=$scale GDK_BACKEND=x11 \
-    XDG_DATA_HOME="$tmp/data" XDG_CONFIG_HOME="$tmp/data/config" \
-    XDG_CACHE_HOME="$tmp/data/cache" \
+  (cd "$tree" && DISPLAY=$display GDK_SCALE=$scale GDK_BACKEND=x11 \
+    XDG_DATA_HOME="$data" XDG_CONFIG_HOME="$data/config" \
+    XDG_CACHE_HOME="$data/cache" \
     LAUTI_VIDEO=1 LAUTI_WINDOW_SIZE=$logical \
-    run_journey dbus-run-session -- flutter test "$test_file" -d linux || status=$?
+    run_journey dbus-run-session -- flutter test "$test" -d linux) || status=$?
 
-  if [[ -f $tmp/rec_pid ]]; then
-    kill -INT "$(cat "$tmp/rec_pid")" 2>/dev/null || true
+  if [[ -f $tmp/rec_pid$sfx ]]; then
+    kill -INT "$(cat "$tmp/rec_pid$sfx")" 2>/dev/null || true
     sleep 1
   fi
+  kill "$xvfb_pid" 2>/dev/null || true
   return "$status"
 }
 
@@ -153,9 +206,13 @@ fi
 [[ -s $tmp/marks.jsonl ]] || { echo "No @@MARKS line in the test output" >&2; exit 1; }
 [[ -s $tmp/raw.mkv ]] || { echo "Nothing was recorded" >&2; exit 1; }
 
-node -e '
+# marks<sfx>.json: mark times in seconds from the start of A's clip; B's
+# clip is shifted to start at the same moment, so one timeline fits both.
+write_marks() {
+  local sfx=$1
+  node -e '
 const fs = require("fs");
-const [file, start, dest] = process.argv.slice(1);
+const [file, start, dest, clip] = process.argv.slice(1);
 const marks = {};
 for (const line of fs.readFileSync(file, "utf8").split("\n").filter(Boolean)) {
   const m = JSON.parse(line);
@@ -163,13 +220,31 @@ for (const line of fs.readFileSync(file, "utf8").split("\n").filter(Boolean)) {
   if (m.x !== undefined) { entry.x = m.x; entry.y = m.y; }
   marks[m.name] = entry;
 }
-fs.writeFileSync(dest, JSON.stringify({ clip: "clip.mp4", recordedAt: new Date().toISOString(), marks }, null, 2) + "\n");
-' "$tmp/marks.jsonl" "$(cat "$tmp/rec_start")" "$out/marks.json"
+fs.writeFileSync(dest, JSON.stringify({ clip, recordedAt: new Date().toISOString(), marks }, null, 2) + "\n");
+' "$tmp/marks$sfx.jsonl" "$(cat "$tmp/rec_start")" "$out/marks$sfx.json" "clip$sfx.mp4"
+}
+write_marks ""
 
 # Constant frame rate, plain H.264: what Motion Canvas plays best. Cut 1 s
 # after the `end` mark: after that the test runner shows "Test finished.".
 cut=$(node -e 'const m = require(process.argv[1]).marks; console.log(m.end ? m.end.t + 1 : 1e9)' "$out/marks.json")
 ffmpeg -loglevel error -y -i "$tmp/raw.mkv" -t "$cut" -vf fps=30 -c:v libx264 -crf 14 \
   -pix_fmt yuv420p -an "$out/clip.mp4"
-
 echo "Wrote $out/clip.mp4 and $out/marks.json"
+
+if [[ -f $b_test ]]; then
+  [[ -s $tmp/marks_b.jsonl && -s $tmp/raw_b.mkv ]] || { echo "Phone B recorded nothing" >&2; exit 1; }
+  write_marks _b
+  # B started recording `late` seconds after A: hold its first frame that
+  # long (or skip in, if it started earlier).
+  late=$(node -e 'console.log((Number(process.argv[1]) - Number(process.argv[2])) / 1000)' \
+    "$(cat "$tmp/rec_start_b")" "$(cat "$tmp/rec_start")")
+  if node -e 'process.exit(Number(process.argv[1]) >= 0 ? 0 : 1)' "$late"; then
+    shift_in=(); pad="tpad=start_duration=${late}:start_mode=clone,"
+  else
+    shift_in=(-ss "${late#-}"); pad=
+  fi
+  ffmpeg -loglevel error -y "${shift_in[@]}" -i "$tmp/raw_b.mkv" -t "$cut" -vf "${pad}fps=30" \
+    -c:v libx264 -crf 14 -pix_fmt yuv420p -an "$out/clip_b.mp4"
+  echo "Wrote $out/clip_b.mp4 and $out/marks_b.json (B started ${late} s after A)"
+fi

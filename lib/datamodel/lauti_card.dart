@@ -2,11 +2,12 @@ import 'dart:async';
 import 'dart:core';
 
 import 'package:flutter/material.dart';
+import 'package:lauti/datamodel/enums.dart';
+import 'package:lauti/datamodel/lauti_media.dart';
 import 'package:lauti/datamodel/lauti_playlist.dart';
 import 'package:lauti/datamodel/lauti_set.dart';
 import 'package:lauti/l10n/app_localizations.dart';
 import 'package:lauti/lauti_tile.dart';
-import 'package:lauti/relative_time_util.dart';
 import 'package:lauti/storage/lauti_repository.dart';
 
 class LautiCard {
@@ -35,7 +36,8 @@ class LautiCard {
     required LautiSet set,
     required CardRecord record,
   }) {
-    final card = LautiCard(set: set, cardId: record.cardId, isVirtual: record.isVirtual);
+    final card =
+        LautiCard(set: set, cardId: record.cardId, isVirtual: record.isVirtual);
     card._lastAttached = record.lastAttached;
     card._cardAttachCounter = record.cardAttachCounter;
     card._isPersistedToDb = true;
@@ -138,105 +140,83 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
     setState(() {});
   }
 
-  String _shortId(String cardId) {
-    // FNV-1a 32-bit hash — deterministic across all inputs
-    int hash = 0x811c9dc5;
-    for (int i = 0; i < cardId.length; i++) {
-      hash ^= cardId.codeUnitAt(i);
-      hash = (hash * 0x01000193) & 0xFFFFFFFF;
-    }
-    const alphabet = '0123456789abcdefghijklmnopqrstuvwxyz';
-    final chars = List<String>.filled(7, '0');
-    for (int i = 0; i < 7; i++) {
-      chars[i] = alphabet[hash % 36];
-      hash ~/= 36;
-    }
-    return chars.join();
+  void _play() {
+    final card = widget._card;
+    card.set.lauti.audio
+        .playPlaylist(card.playlist, volume: card.set.maxVolume);
   }
 
+  /// Tapping the row plays the card; the chevron area on the right opens its
+  /// playlist. An empty card has nothing to play, so the whole row opens it
+  /// and the separating line is left out.
   @override
   Widget build(BuildContext context) {
-    String infoVirtual = widget._card.isVirtual == true
-        ? AppLocalizations.of(context)!.infoVirtual
-        : '';
+    final card = widget._card;
+    final media = card.playlist.media;
+    final trackCount = media.length;
+    final hasMedia = trackCount > 0;
+    final l10n = AppLocalizations.of(context)!;
+    // Podcast length isn't known (the episode is picked at play time), so a
+    // playlist with any podcast shows no total.
+    final hasPodcast = media.any((m) => m.type == LautiMediaType.rss);
+    final String details;
+    if (trackCount == 1 && hasPodcast) {
+      details = l10n.textRssFeedShort;
+    } else {
+      final total =
+          media.fold<double>(0, (sum, m) => sum + m.durationInSeconds);
+      details = [
+        if (!hasPodcast) formatDuration(total),
+        if (trackCount > 1) l10n.cardTrackCount(trackCount),
+      ].join(' · ');
+    }
+    final name = card.playlist.name;
     return LautiListRow(
-      avatarId: widget._card.cardId,
-      coverArtId: widget._card.playlist.singleAlbumCoverArtId,
-      onTap: () => _navigateToPlaylist(context),
-      content: widget._card.playlist.name.isEmpty
-          ? Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    AppLocalizations.of(context)!.textAssignMedia,
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.grey,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    maxLines: 1,
-                  ),
-                  SizedBox(height: 8),
-                  Row(
-                    children: [
-                      CardProperty(
-                        _shortId(widget._card.cardId),
-                        Icons.cookie,
-                      ),
-                      Expanded(child: Text('')),
-                      Text(
-                          style: TextStyle(
-                              overflow: TextOverflow.ellipsis,
-                              color: Colors.grey[400]),
-                          infoVirtual)
-                    ],
-                  )
-                ],
-              ),
-            )
-          : Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    widget._card.playlist.name,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    maxLines: 1,
-                  ),
-                  SizedBox(height: 8),
-                  Row(
-                    children: [
-                      CardProperty(
-                        _shortId(widget._card.cardId),
-                        Icons.cookie,
-                      ),
-                      CardPropertySeparator(),
-                      CardProperty(
-                        widget._card.playlist.media.length.toString(),
-                        Icons.numbers,
-                      ),
-                      CardPropertySeparator(),
-                      CardProperty(
-                        widget._card.cardAttachCounter.toString(),
-                        Icons.play_circle_outline,
-                      ),
-                      CardPropertySeparator(),
-                      CardProperty(
-                        formatRelativeTime(context, widget._card.lastAttached),
-                        Icons.access_time,
-                      ),
-                    ],
-                  ),
-                ],
+      avatarId: card.cardId,
+      coverArtId: card.playlist.singleAlbumCoverArtId,
+      onTap: hasMedia ? _play : () => _navigateToPlaylist(context),
+      content: Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              name.isEmpty ? l10n.textAssignMedia : name,
+              style: name.isEmpty
+                  ? const TextStyle(fontSize: 16, color: Colors.grey)
+                  : const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
+            const SizedBox(height: 8),
+            Text(details, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ],
+        ),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(width: 12),
+          if (hasMedia)
+            const VerticalDivider(
+                width: 1, thickness: 1, indent: 2, endIndent: 2),
+          InkWell(
+            key: ValueKey('card-open-${card.cardId}'),
+            onTap: () => _navigateToPlaylist(context),
+            child: SizedBox(
+              width: 64,
+              height: 64,
+              child: Icon(
+                Icons.chevron_right,
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.4),
               ),
             ),
+          ),
+        ],
+      ),
     );
   }
 }

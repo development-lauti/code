@@ -20,7 +20,6 @@
   "buttonTextEdit": "Editar",
   "buttonTextCancel": "Cancelar",
   "buttonTextSave": "Guardar",
-  "infoVirtual": "virtual",
   "descriptionChildModeSettings": "Disfruta los medios asignados en el modo infantil.",
   "kidsModeControlsCaption": "Controles",
   "kidsModeVolumeCaption": "Volumen",
@@ -206,5 +205,6 @@
   "msgSyncAdded": "{count, plural, =1{1 tarjeta añadida} other{{count} tarjetas añadidas}}",
   "msgSyncDeleted": "{count, plural, =1{1 tarjeta eliminada} other{{count} tarjetas eliminadas}}",
   "msgSyncUpdated": "Set actualizado",
-  "msgSyncFiles": "{count, plural, =1{1 archivo de audio recibido} other{{count} archivos de audio recibidos}}"
+  "msgSyncFiles": "{count, plural, =1{1 archivo de audio recibido} other{{count} archivos de audio recibidos}}",
+  "cardTrackCount": "{count, plural, =1{1 pista} other{{count} pistas}}"
 }

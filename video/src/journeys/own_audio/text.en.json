@@ -1,0 +1,55 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Your audio: files, podcasts and more"
+  },
+  "captions": {
+    "intro": {
+      "kicker": "New card",
+      "headline": "Scan a card and open it",
+      "body": "It starts empty."
+    },
+    "sources": {
+      "kicker": "Add",
+      "headline": "Tap Add and choose a source",
+      "body": "A file on the phone, a podcast or a music server."
+    },
+    "pick_local": {
+      "kicker": "Local audio file",
+      "headline": "Pick a file from the phone",
+      "body": "Covers show too."
+    },
+    "add_podcast": {
+      "kicker": "Podcast",
+      "headline": "Search for a podcast",
+      "body": "Or paste its feed address."
+    },
+    "random": {
+      "kicker": "Podcast",
+      "headline": "Latest or random episode",
+      "body": "The feed is loaded each time the card plays, so new episodes come automatically."
+    },
+    "reorder": {
+      "kicker": "Order",
+      "headline": "Drag items to change the order",
+      "body": "They play top to bottom."
+    },
+    "open_playback": {
+      "kicker": "Playback",
+      "headline": "Playback settings",
+      "body": "Choose Shuffle to play the items in random order."
+    },
+    "done": {
+      "kicker": "Done",
+      "headline": "The card is ready",
+      "body": "Scan it to play."
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Guides: development-lauti.github.io/lauti"
+  },
+  "cards": {
+    "a": "Good Morning Song"
+  }
+}

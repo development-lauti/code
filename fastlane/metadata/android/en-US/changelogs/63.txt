@@ -1,0 +1,1 @@
+The voice recorder is gone: cards can no longer record a voice message, and Lauti no longer asks for microphone access. Cards that already hold a recording keep playing it. Adding a podcast no longer fails now and then with "feed could not be read" on the first try.

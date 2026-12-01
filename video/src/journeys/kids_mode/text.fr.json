@@ -1,76 +1,76 @@
 {
   "intro": {
     "title": "Lauti",
-    "subtitle": "Pose une carte, écoute une histoire"
+    "subtitle": "Premiers pas"
   },
   "captions": {
     "empty": {
       "kicker": "Étape 1 · Scanner une carte",
-      "headline": "Approche une nouvelle carte du téléphone",
-      "body": "N'importe quelle carte NFC fonctionne."
+      "headline": "Approche une carte NFC du téléphone",
+      "body": "Une nouvelle carte apparaît."
     },
     "open_card_a": {
       "kicker": "Étape 2 · Ajouter de l'audio",
-      "headline": "Donne à la carte quelque chose à jouer",
-      "body": "Chansons et histoires de ton téléphone, podcasts, ton serveur de musique ou tes enregistrements."
+      "headline": "Ouvre la carte, appuie sur Ajouter",
+      "body": "Choisis fichiers audio, podcast ou chansons du serveur."
     },
-    "name_a": {
+    "add_a2": {
       "kicker": "Étape 2 · Ajouter de l'audio",
-      "headline": "Plusieurs chansons, une carte",
-      "body": "Donne-lui un nom facile à reconnaître."
+      "headline": "Ajoute d'autres éléments",
+      "body": "Une carte joue ses éléments l'un après l'autre."
     },
     "scan_card_b": {
-      "kicker": "Encore une",
-      "headline": "Une autre carte pour un podcast",
-      "body": "Scannée en une seconde."
+      "kicker": "Deuxième carte",
+      "headline": "Scanne une autre carte",
+      "body": "Celle-ci reçoit un podcast."
     },
     "search_feed": {
-      "kicker": "Podcasts",
-      "headline": "Toujours le dernier épisode",
-      "body": "Cherche, choisis, c'est fait. Lauti récupère le dernier épisode à chaque lecture de la carte."
+      "kicker": "Podcast",
+      "headline": "Cherche un podcast et choisis-le",
+      "body": "À chaque lecture de la carte, Lauti charge le dernier épisode."
     },
     "cards_ready": {
       "kicker": "Prêt",
-      "headline": "Deux cartes, prêtes à l'emploi",
-      "body": "Configurées tranquillement dans l'espace parents."
+      "headline": "Les deux cartes ont de l'audio",
+      "body": "Tu peux les modifier à tout moment."
     },
     "step_3": {
       "kicker": "Étape 3",
-      "headline": "Démarre le mode enfant",
+      "headline": "Appuie sur Démarrer le mode enfant",
       "body": "Puis donne le téléphone à ton enfant."
     },
     "kids_black": {
       "kicker": "Mode enfant",
-      "headline": "Juste un écran noir",
-      "body": "Pas d'applis, pas de pub, pas de menus. Seul ton code secret à 4 boutons le déverrouille."
+      "headline": "L'écran devient noir",
+      "body": "Seules les cartes fonctionnent. Les quatre boutons en bas sont le verrou parental."
     },
     "tap_card_a": {
       "kicker": "Étape 4",
-      "headline": "Approche une carte. Elle joue.",
-      "body": "Ton enfant choisit tout seul ce qu'il écoute."
+      "headline": "Approche une carte du téléphone",
+      "body": "Son audio commence."
     },
     "tap_card_b": {
-      "kicker": "Carte suivante",
-      "headline": "Une autre carte, une autre histoire",
-      "body": "Changer est tout aussi simple."
+      "kicker": "Étape 4",
+      "headline": "Une autre carte joue autre chose",
+      "body": "On peut changer à tout moment."
     },
     "unlock": {
-      "kicker": "Retour à l'espace parents",
-      "headline": "Ton code secret le déverrouille",
-      "body": "Quatre boutons, dans ton ordre. Ton enfant ne le connaît pas."
+      "kicker": "Quitter le mode enfant",
+      "headline": "Appuie sur les quatre boutons dans ton ordre",
+      "body": "C'est ton code parental. À régler dans Menu → Paramètres."
     },
     "parent_again": {
       "kicker": "Terminé",
       "headline": "De retour dans l'espace parents",
-      "body": "Ajoute d'autres cartes quand tu veux."
+      "body": "Ici, tu ajoutes et modifies des cartes."
     }
   },
   "outro": {
     "title": "Lauti",
-    "subtitle": "Libre et open source. Sans pub, sans pistage."
+    "subtitle": "Guides : development-lauti.github.io/lauti"
   },
   "cards": {
-    "a": "Chansons préférées",
+    "a": "Matin ensoleillé",
     "b": "Une histoire et… Oli"
   }
 }

@@ -1,0 +1,49 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Songs from your music server"
+  },
+  "captions": {
+    "intro": {
+      "kicker": "Music server",
+      "headline": "Open Menu → Settings",
+      "body": "Then Music server."
+    },
+    "open_music_server": {
+      "kicker": "Music server",
+      "headline": "Enter address, user name and password",
+      "body": "Works with Subsonic servers like Navidrome. This video uses Navidrome's public demo."
+    },
+    "test": {
+      "kicker": "Test connection",
+      "headline": "Check the connection",
+      "body": "The password goes only to your server."
+    },
+    "keep_songs": {
+      "kicker": "Keep songs on device",
+      "headline": "Download songs once",
+      "body": "Songs on cards are stored on the phone and play without internet."
+    },
+    "scan_card": {
+      "kicker": "New card",
+      "headline": "Scan a card, tap Add → Music server",
+      "body": "Search and tap a song."
+    },
+    "pick_song": {
+      "kicker": "Added",
+      "headline": "The song is on the card",
+      "body": "With its album cover."
+    },
+    "done": {
+      "kicker": "Done",
+      "headline": "Scan the card to play the song"
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Guides: development-lauti.github.io/lauti"
+  },
+  "cards": {
+    "a": "Caught in the Rain"
+  }
+}

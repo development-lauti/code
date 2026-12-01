@@ -1,76 +1,76 @@
 {
   "intro": {
     "title": "Lauti",
-    "subtitle": "Acerca una tarjeta, escucha un cuento"
+    "subtitle": "Primeros pasos"
   },
   "captions": {
     "empty": {
       "kicker": "Paso 1 · Escanear una tarjeta",
-      "headline": "Acerca una tarjeta nueva al móvil",
-      "body": "Sirve cualquier tarjeta NFC."
+      "headline": "Acerca una tarjeta NFC al móvil",
+      "body": "Aparece una tarjeta nueva."
     },
     "open_card_a": {
       "kicker": "Paso 2 · Añadir audio",
-      "headline": "Dale a la tarjeta algo que reproducir",
-      "body": "Canciones y cuentos de tu móvil, pódcasts, tu servidor de música o tus propias grabaciones."
+      "headline": "Abre la tarjeta y pulsa Agregar",
+      "body": "Elige archivos de audio, un pódcast o canciones del servidor."
     },
-    "name_a": {
+    "add_a2": {
       "kicker": "Paso 2 · Añadir audio",
-      "headline": "Varias canciones, una tarjeta",
-      "body": "Ponle un nombre que reconozcas."
+      "headline": "Añade más elementos",
+      "body": "Una tarjeta reproduce sus elementos uno tras otro."
     },
     "scan_card_b": {
-      "kicker": "Una más",
-      "headline": "Otra tarjeta para un pódcast",
-      "body": "Escaneada en un segundo."
+      "kicker": "Segunda tarjeta",
+      "headline": "Escanea otra tarjeta",
+      "body": "Esta recibe un pódcast."
     },
     "search_feed": {
-      "kicker": "Pódcasts",
-      "headline": "Siempre el episodio más nuevo",
-      "body": "Busca, elige y listo. Lauti trae el último episodio cada vez que se usa la tarjeta."
+      "kicker": "Pódcast",
+      "headline": "Busca un pódcast y elígelo",
+      "body": "Cada vez que se reproduce la tarjeta, Lauti carga el episodio más reciente."
     },
     "cards_ready": {
       "kicker": "Listo",
-      "headline": "Dos tarjetas, listas para usar",
-      "body": "Configuradas con calma en la zona de padres."
+      "headline": "Las dos tarjetas tienen audio",
+      "body": "Puedes cambiarlas cuando quieras."
     },
     "step_3": {
       "kicker": "Paso 3",
-      "headline": "Inicia el modo infantil",
+      "headline": "Pulsa Iniciar modo infantil",
       "body": "Luego dale el móvil a tu hijo."
     },
     "kids_black": {
       "kicker": "Modo infantil",
-      "headline": "Solo una pantalla negra",
-      "body": "Sin apps, sin anuncios, sin menús. Solo tu código secreto de 4 botones lo desbloquea."
+      "headline": "La pantalla se pone negra",
+      "body": "Ahora solo funcionan las tarjetas. Los cuatro botones de abajo son el bloqueo parental."
     },
     "tap_card_a": {
       "kicker": "Paso 4",
-      "headline": "Acerca una tarjeta al móvil. Suena.",
-      "body": "Tu hijo elige qué escuchar, él solito."
+      "headline": "Acerca una tarjeta al móvil",
+      "body": "Su audio empieza a sonar."
     },
     "tap_card_b": {
-      "kicker": "Siguiente tarjeta",
-      "headline": "Otra tarjeta, otro cuento",
-      "body": "Cambiar es igual de fácil."
+      "kicker": "Paso 4",
+      "headline": "Otra tarjeta reproduce otra cosa",
+      "body": "Se puede cambiar en cualquier momento."
     },
     "unlock": {
-      "kicker": "Volver a la zona de padres",
-      "headline": "Tu código secreto lo desbloquea",
-      "body": "Pulsa los cuatro botones en tu orden. Tu hijo no lo conoce."
+      "kicker": "Salir del modo infantil",
+      "headline": "Pulsa los cuatro botones en tu orden",
+      "body": "Es tu código parental. Se cambia en Menú → Ajustes."
     },
     "parent_again": {
       "kicker": "Hecho",
       "headline": "De vuelta en la zona de padres",
-      "body": "Añade más tarjetas cuando quieras."
+      "body": "Aquí añades y cambias tarjetas."
     }
   },
   "outro": {
     "title": "Lauti",
-    "subtitle": "Libre y de código abierto. Sin anuncios, sin rastreo."
+    "subtitle": "Guías: development-lauti.github.io/lauti"
   },
   "cards": {
-    "a": "Canciones favoritas",
+    "a": "Mañana soleada",
     "b": "Cuentos Increíbles"
   }
 }

@@ -150,7 +150,8 @@ required (all HTTP mocked, in-memory SQLite). Run on Linux host; keep test runs 
 
 ## Step 5a notes
 - New `parent_screens_test.dart` (15 scenarios): Cards page (empty state, scanned card, media summary, no-NFC notice,
-  swipe-delete with/without Undo, swipe-right plays at set volume) and playlist editor (speed-dial options, Record slot
+  swipe-delete with/without Undo, tapping a card plays it at set volume, the chevron area opens the playlist, swipe-right
+  does nothing, an empty card opens on tap) and playlist editor (speed-dial options, Record slot
   add / permission denied / exclusivity both ways, swipe-remove + Undo, shuffle toggle).
 - Bug found and fixed: `_LautiSetWidgetState._updateUi` called `setState` after dispose when the async set load
   finished late; now guarded with `mounted`.

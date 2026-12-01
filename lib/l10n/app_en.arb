@@ -20,7 +20,6 @@
   "buttonTextEdit": "Edit",
   "buttonTextCancel": "Cancel",
   "buttonTextSave": "Save",
-  "infoVirtual": "virtual",
   "descriptionChildModeSettings": "Enjoy the assigned media in kids mode.",
   "kidsModeControlsCaption": "Controls",
   "kidsModeVolumeCaption": "Volume",
@@ -255,6 +254,14 @@
   "msgSyncUpdated": "Set updated",
   "msgSyncFiles": "{count, plural, =1{1 audio file received} other{{count} audio files received}}",
   "@msgSyncFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardTrackCount": "{count, plural, =1{1 track} other{{count} tracks}}",
+  "@cardTrackCount": {
     "placeholders": {
       "count": {
         "type": "int"

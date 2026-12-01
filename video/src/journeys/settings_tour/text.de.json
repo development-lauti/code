@@ -1,0 +1,66 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Einstellungen: ein Überblick"
+  },
+  "captions": {
+    "intro": {
+      "kicker": "Einstellungen",
+      "headline": "Öffne Menü → Einstellungen",
+      "body": "Eine nach der anderen."
+    },
+    "overview": {
+      "kicker": "Unterstützung",
+      "headline": "Freiwillige Spende",
+      "body": "Lauti ist kostenlos."
+    },
+    "open_password": {
+      "kicker": "Kindermodus-Passwort",
+      "headline": "Der Code, der den Kindermodus beendet",
+      "body": "Tippe auf Bearbeiten, dann die vier Knöpfe in neuer Reihenfolge."
+    },
+    "code_saved": {
+      "kicker": "Kindermodus-Passwort",
+      "headline": "Gespeichert",
+      "body": "Die Zahlen zeigen die Reihenfolge."
+    },
+    "kiosk": {
+      "kicker": "Kiosk-Modus",
+      "headline": "Kinder bleiben in Lauti",
+      "body": "Kein Wechsel zu anderen Apps."
+    },
+    "dark_on": {
+      "kicker": "Dunkler Modus",
+      "headline": "Dunkle Darstellung",
+      "body": "Ein- oder ausschalten."
+    },
+    "open_music_server": {
+      "kicker": "Musikserver",
+      "headline": "Deinen Musikserver verbinden",
+      "body": "Erklärt im eigenen Video."
+    },
+    "sets_intro": {
+      "kicker": "Kartenseite",
+      "headline": "Weitere Einstellungen über den Karten",
+      "body": "Für den Kindermodus und jede Karte."
+    },
+    "open_kids_panel": {
+      "kicker": "Kindermodus",
+      "headline": "Bedienung und maximale Lautstärke",
+      "body": "Nur NFC-Karten, Audiotasten oder eine Kartenliste."
+    },
+    "open_playback": {
+      "kicker": "Karte · Wiedergabe",
+      "headline": "Wie eine Karte spielt",
+      "body": "Reihenfolge, Wiederholen und ob sie dort weitermacht, wo sie aufhörte."
+    },
+    "done": {
+      "kicker": "Fertig",
+      "headline": "Das sind alle Einstellungen"
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Anleitungen: development-lauti.github.io/lauti"
+  }
+}

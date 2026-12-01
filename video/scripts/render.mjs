@@ -8,7 +8,8 @@
 // and waits for it to finish. The ffmpeg exporter writes output/<journey>.mp4
 // (settings in src/<journey>.meta), which is renamed to
 // output/<journey>_<lang>.mp4. If audio/music.mp3 exists, it is laid under
-// the video with fades: output/<journey>_<lang>_music.mp4.
+// the video with fades: output/<journey>_<lang>_music.mp4, and the version
+// without music is deleted.
 //
 // --lang xx      recording recordings/<journey>/xx/ and text.xx.json (default en)
 // --light-blur   background blurred once by ffmpeg (backdrop.mp4) instead of
@@ -108,8 +109,10 @@ try {
   });
   const before = fs.existsSync(rendered) ? fs.statSync(rendered).mtimeMs : 0;
 
-  // With several projects the editor is at /<journey>; with one, only at /.
-  let response = await page.goto(`${base}${journey}`, {
+  // With several projects the editor is at /src/<journey> (the project
+  // file's path); with one, only at /. Never fall back to / with several
+  // projects: that is the project index, not this journey.
+  let response = await page.goto(`${base}src/${journey}`, {
     waitUntil: 'networkidle0',
     timeout: 120_000,
   });
@@ -155,6 +158,9 @@ try {
   await server.close();
 }
 
-if (!failed && fs.existsSync(defaultTrack)) failed = !addMusic(output);
+if (!failed && fs.existsSync(defaultTrack)) {
+  failed = !addMusic(output);
+  if (!failed) fs.rmSync(output);
+}
 
 process.exit(failed ? 1 : 0);

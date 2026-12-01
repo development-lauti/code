@@ -370,9 +370,10 @@ void main() {
       late Lauti lauti;
       await tester.runAsync(() async {
         lauti = Lauti();
+        // Load first: load() would drop a scan not yet saved to the DB.
+        await lauti.currentSet.load();
         h.nfc.attachCard('card-1');
         await Future<void>.delayed(const Duration(milliseconds: 30));
-        await lauti.currentSet.load();
       });
       final playlist = lauti.currentSet.cards.first.playlist;
       await pumpLauti(tester, PlaylistWidget(playlist: playlist));

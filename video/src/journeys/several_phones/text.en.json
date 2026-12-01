@@ -1,0 +1,59 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "One set on several phones"
+  },
+  "captions": {
+    "intro": {
+      "kicker": "Coupling",
+      "headline": "Share a set between two phones",
+      "body": "Both on the same Wi-Fi."
+    },
+    "couple": {
+      "kicker": "Phone 1",
+      "headline": "⋮ → Couple this Set",
+      "body": "A code appears. On phone 2, choose Join another phone's Set and scan or paste the code."
+    },
+    "allow_dialog": {
+      "kicker": "Phone 1",
+      "headline": "Allow the other phone",
+      "body": "Only allow it if you just showed it the code."
+    },
+    "coupled": {
+      "kicker": "Phone 2",
+      "headline": "The set is copied",
+      "body": "Cards and audio files."
+    },
+    "change": {
+      "kicker": "Phone 1",
+      "headline": "Change something, here a new card",
+      "body": "Coupled phones get the change offered."
+    },
+    "b_pull": {
+      "kicker": "Phone 2",
+      "headline": "Fetch the change",
+      "body": "Tap the cloud icon or pull down the list."
+    },
+    "synced": {
+      "kicker": "Phone 2",
+      "headline": "Both phones have the same cards",
+      "body": "Sync runs over Wi-Fi only, encrypted."
+    },
+    "share_file": {
+      "kicker": "Without Wi-Fi",
+      "headline": "⋮ → Share this Set",
+      "body": "Sends a one-time copy as a file."
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Guides: development-lauti.github.io/lauti"
+  },
+  "phones": {
+    "a": "Phone 1",
+    "b": "Phone 2"
+  },
+  "cards": {
+    "a": "Sea Shanty"
+  }
+}

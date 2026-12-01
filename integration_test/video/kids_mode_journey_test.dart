@@ -19,10 +19,10 @@ const cardB = '04:93:5e:b7';
 /// What the user types and picks, per language. UI labels come from the
 /// app's own translations. The podcast is a built-in feed of that language
 /// (lib/storage/default_feeds.dart), so the search works offline; it is typed
-/// as [feedSearch] and picked by [feedTitle]. [cardName] and [feedTitle] must
-/// match `cards` in `video/src/journeys/kids_mode/text.<lang>.json`.
+/// as [feedSearch] and picked by [feedTitle]. `songs[0]` (card A shows its
+/// name) and [feedTitle] must match `cards` in
+/// `video/src/journeys/kids_mode/text.<lang>.json`.
 typedef JourneyTexts = ({
-  String cardName,
   List<String> songs,
   String feedSearch,
   String feedTitle,
@@ -30,25 +30,21 @@ typedef JourneyTexts = ({
 
 const journeyTexts = <String, JourneyTexts>{
   'en': (
-    cardName: 'Favourite Songs',
     songs: ['Sunny Morning', 'Little Lullaby'],
     feedSearch: 'Circle',
     feedTitle: 'Circle Round',
   ),
   'de': (
-    cardName: 'Lieblingslieder',
     songs: ['Sonniger Morgen', 'Kleines Schlaflied'],
     feedSearch: 'Maus',
     feedTitle: 'Die Maus zum Hören',
   ),
   'es': (
-    cardName: 'Canciones favoritas',
     songs: ['Mañana soleada', 'Pequeña nana'],
     feedSearch: 'Increíbles',
     feedTitle: 'Cuentos Increíbles',
   ),
   'fr': (
-    cardName: 'Chansons préférées',
     songs: ['Matin ensoleillé', 'Petite berceuse'],
     feedSearch: 'Oli',
     feedTitle: 'Une histoire et… Oli',
@@ -63,7 +59,7 @@ void main() {
         (throw TestFailure('No journeyTexts for "$videoLanguage"'));
     final l10n = lookupAppLocalizations(const Locale(videoLanguage));
     final j = VideoJourney(tester);
-    await j.boot();
+    await j.boot(newUser: true);
     j.pickFilesInOrder([
       await j.demoTone(texts.songs[0], notes: [523.25, 659.25, 783.99, 659.25]),
       await j.demoTone(texts.songs[1], notes: [392.0, 329.63, 349.23, 293.66]),
@@ -87,11 +83,8 @@ void main() {
     await j.tap('pick_local_a1', find.text(l10n.textLocal));
     await j.tap('add_a2', add, after: const Duration(milliseconds: 900));
     await j.tap('pick_local_a2', find.text(l10n.textLocal));
-    // The title is saved on Enter.
-    await j.type('name_a', find.byType(TextField), texts.cardName,
-        submit: true);
-    await j.unfocus();
-    await j.hold(const Duration(milliseconds: 800));
+    // No title: the card shows its first song's name.
+    await j.hold(const Duration(seconds: 4));
     await j.back('back_a');
 
     // ---- Card B: a podcast, found by typing into the podcast sheet

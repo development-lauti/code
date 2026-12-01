@@ -30,11 +30,12 @@ void main() {
     late Lauti lauti;
     await real(tester, () async {
       lauti = Lauti();
+      // Load first: load() would drop a scan not yet saved to the DB.
+      await lauti.currentSet.load();
       for (final id in cards) {
         h.nfc.attachCard(id);
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
-      await lauti.currentSet.load();
       if (withMedia) {
         for (final c in lauti.currentSet.cards) {
           aLocalMedia(c.playlist, url: '/music/${c.cardId}.mp3');

@@ -1,0 +1,1 @@
+Übersichtlichere Kartenliste: Tippen auf eine Karte spielt sie ab, der Pfeil rechts öffnet die Playlist. Unter dem Namen steht die Gesamtlänge und die Anzahl der Titel, bei einem einzelnen Podcast „Podcast“.

@@ -204,12 +204,6 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get buttonTextSave;
 
-  /// No description provided for @infoVirtual.
-  ///
-  /// In en, this message translates to:
-  /// **'virtual'**
-  String get infoVirtual;
-
   /// No description provided for @descriptionChildModeSettings.
   ///
   /// In en, this message translates to:
@@ -1307,6 +1301,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 audio file received} other{{count} audio files received}}'**
   String msgSyncFiles(int count);
+
+  /// No description provided for @cardTrackCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 track} other{{count} tracks}}'**
+  String cardTrackCount(int count);
 }
 
 class _AppLocalizationsDelegate

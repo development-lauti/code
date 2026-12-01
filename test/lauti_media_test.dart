@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:lauti/datamodel/enums.dart';
 import 'package:lauti/datamodel/lauti.dart';
 import 'package:lauti/datamodel/lauti_audio.dart';
@@ -46,6 +48,42 @@ void main() {
 
     expect(media.isAsyncModifyInProgress, isFalse);
     expect(media.name, equals('Der Rest ist Geschichte'));
+  });
+
+  test(
+      'adding a feed fetches it once, so its name is set before anyone is told',
+      () async {
+    // The new item's row calls refreshRssInfoIfMissing right after rssUrl is
+    // set. That second fetch used to finish first and notify while the name
+    // was still empty, and the add flow then dropped the feed as unreachable.
+    var requests = 0;
+    final release = Completer<void>();
+    final client = MockClient((request) async {
+      requests++;
+      await release.future;
+      return http.Response(
+          '<rss><channel><title>Kids Feed</title>'
+          '<itunes:image href="https://example.com/cover.jpg"/>'
+          '</channel></rss>',
+          200);
+    });
+
+    await http.runWithClient(() async {
+      final media = LautiMedia(playlist: playlist, mediaId: 1, position: 1);
+      final namesSeen = <String>[];
+      media.onAsyncModifyCompleted(() => namesSeen.add(media.name));
+
+      media.rssUrl = 'https://example.com/feed.xml';
+      final rowRefresh = media.refreshRssInfoIfMissing();
+      release.complete();
+      await rowRefresh;
+      await pumpEventQueue();
+
+      expect(requests, 1);
+      expect(namesSeen, isNotEmpty);
+      expect(namesSeen, everyElement('Kids Feed'));
+      expect(media.coverArtId, 'https://example.com/cover.jpg');
+    }, () => client);
   });
 
   test('Set rssUrl with invalid URL sets name to empty', () async {

@@ -1,0 +1,65 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Kindermodus: Bedienung, Lautstärke, Sperre"
+  },
+  "captions": {
+    "intro": {
+      "kicker": "Kindermodus-Einstellungen",
+      "headline": "Kindermodus über den Karten einrichten",
+      "body": "Tippe auf Kindermodus, um die Einstellungen zu öffnen."
+    },
+    "pick_buttons": {
+      "kicker": "Bedienung",
+      "headline": "Audiotasten",
+      "body": "Fügt Pause- und Weiter-Tasten hinzu."
+    },
+    "set_volume": {
+      "kicker": "Lautstärke",
+      "headline": "Maximale Lautstärke",
+      "body": "Lauter kann dein Kind nicht abspielen."
+    },
+    "step_start": {
+      "kicker": "Start",
+      "headline": "Tippe auf Kindermodus starten",
+      "body": "Gib dann das Handy weiter."
+    },
+    "kids_buttons": {
+      "kicker": "Kindermodus",
+      "headline": "Drei Tasten auf schwarzem Grund",
+      "body": "Zurück, Play/Pause und Weiter."
+    },
+    "tap_card": {
+      "kicker": "Abspielen",
+      "headline": "Halte eine Karte ans Handy",
+      "body": "Ihr Audio wird abgespielt."
+    },
+    "pause": {
+      "kicker": "Audiotasten",
+      "headline": "Pause und Weiter",
+      "body": "Dein Kind kann pausieren, fortsetzen oder zum nächsten Titel springen."
+    },
+    "again": {
+      "kicker": "Dieselbe Karte nochmal",
+      "headline": "Ein kurzer Ton",
+      "body": "Tippe die Karte zweimal schnell an, um von vorn zu starten."
+    },
+    "unlock": {
+      "kicker": "Kindermodus verlassen",
+      "headline": "Tippe die vier Knöpfe in deiner Reihenfolge",
+      "body": "Das ist dein Eltern-Code."
+    },
+    "history": {
+      "kicker": "Verlauf",
+      "headline": "Menü → Verlauf",
+      "body": "Zuletzt gespielte Karten, die Top 5 der Woche und die Spielzeit."
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Anleitungen: development-lauti.github.io/lauti"
+  },
+  "cards": {
+    "a": "Mondbär-Schlaflieder"
+  }
+}

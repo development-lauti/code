@@ -8,6 +8,7 @@ import 'package:lauti/datamodel/enums.dart';
 import 'package:lauti/datamodel/lauti.dart';
 import 'package:lauti/datamodel/lauti_media.dart';
 import 'package:lauti/datamodel/lauti_set.dart';
+import 'package:lauti/features.dart';
 import 'package:lauti/kids_mode.dart';
 import 'package:lauti/l10n/app_localizations.dart';
 import 'package:lauti/onboarding/onboarding_service.dart';
@@ -61,6 +62,9 @@ const _pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
 
 void main() {
   final h = useLautiHarness(password: true);
+  // Recorder is switched off in the app; these tests cover it switched on.
+  setUp(() => Features.recorder = true);
+  tearDown(() => Features.recorder = false);
   late _RecordingAudio audio;
   late Directory docs;
 
@@ -478,6 +482,16 @@ void main() {
           controls: KidsModeControls.none, withRecordSlot: true);
 
       expect(recordIcon, findsNothing);
+    });
+
+    testWidgets(
+        'Scenario: with the Recorder switched off, a Record card shows no record button',
+        (tester) async {
+      Features.recorder = false;
+      await givenKidsMode(tester, withRecordSlot: true);
+      expect(recordIcon, findsNothing);
+      // Only previous, play/pause and next; no empty slot is kept.
+      expect(find.byType(IconButton), findsNWidgets(3));
     });
 
     testWidgets(

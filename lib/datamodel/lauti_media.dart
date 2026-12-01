@@ -14,6 +14,16 @@ import 'package:lauti/storage/lauti_repository.dart';
 import 'package:path/path.dart' as path;
 import 'package:flutter/material.dart';
 
+/// `MM:SS`, or `HH:MM:SS` from one hour on.
+String formatDuration(double durationInSeconds) {
+  final duration = Duration(seconds: durationInSeconds.toInt());
+  String twoDigits(int n) => n.toString().padLeft(2, '0');
+  final minutes = twoDigits(duration.inMinutes.remainder(60));
+  final seconds = twoDigits(duration.inSeconds.remainder(60));
+  final h = duration.inHours > 0 ? '${twoDigits(duration.inHours)}:' : '';
+  return '$h$minutes:$seconds';
+}
+
 class LautiMedia {
   final LautiPlaylist playlist;
   final int _mediaId;
@@ -325,6 +335,11 @@ class LautiMedia {
 
   Future<void> _loadNameFromRssFeed() async {
     _isAsyncModifyInProgress = true;
+    // This fetch reads the cover too, so the row's refreshRssInfoIfMissing
+    // must not start a second one. That one used to finish first and fire
+    // the add flow's callback while the name was still empty, which dropped
+    // a perfectly good feed as unreachable.
+    _didRequestRssInfo = true;
     try {
       CustomRssFeed rssFeed = CustomRssFeed(url: _url);
       await rssFeed.loadNameFromRssFeed();
@@ -346,6 +361,8 @@ class LautiMedia {
     _isAsyncModifyInProgress = false;
     unawaited(_save());
     _runCallbackOnAsyncModifyCompleted();
+    // The card row shows the playlist's total length.
+    playlist.notifyModified();
   }
 
   MediaRecord _toRecord() => MediaRecord(
@@ -452,7 +469,7 @@ class _LautiMediaWidgetState extends State<LautiMediaWidget> {
                     widget.media.type == LautiMediaType.record &&
                             widget.media.url.isEmpty
                         ? AppLocalizations.of(context)!.textNotYetRecorded
-                        : _formatDuration(widget.media.durationInSeconds),
+                        : formatDuration(widget.media.durationInSeconds),
                     Icons.access_time,
                   ),
                 if (_isDownloaded != null) ...[
@@ -468,15 +485,6 @@ class _LautiMediaWidgetState extends State<LautiMediaWidget> {
         ),
       ),
     );
-  }
-
-  String _formatDuration(double durationInSeconds) {
-    Duration duration = Duration(seconds: durationInSeconds.toInt());
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
-    String twoDigitMinutes = twoDigits(duration.inMinutes.remainder(60));
-    String twoDigitSeconds = twoDigits(duration.inSeconds.remainder(60));
-    String h = duration.inHours > 0 ? "${twoDigits(duration.inHours)}:" : "";
-    return "$h$twoDigitMinutes:$twoDigitSeconds";
   }
 
   @override

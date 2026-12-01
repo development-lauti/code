@@ -38,8 +38,10 @@
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<!-- Recorder is switched off (Features.recorder in lib/features.dart).
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Used to record a voice message on a Kids Mode card.</string>
+	-->
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 </dict>

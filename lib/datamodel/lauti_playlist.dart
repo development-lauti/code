@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:lauti/card_settings.dart';
 import 'package:lauti/datamodel/lauti_recorder.dart';
+import 'package:lauti/features.dart';
 import 'package:lauti/l10n/app_localizations.dart';
 import 'package:lauti/lauti_media_selection.dart';
 import 'package:lauti/lauti_tile.dart';
@@ -791,8 +792,16 @@ class _LautiSpeedDialState extends State<LautiSpeedDial> {
 
     LautiMedia newMedia = widget.playlist.createMedia();
     final customTitle = result.title;
-    newMedia.onAsyncModifyCompleted(
-        () => _handleRssModified(newMedia, customTitle: customTitle));
+    // React once, to the feed's name load only: other async updates (a
+    // cover refresh) can finish while the name is still empty, and an empty
+    // name means "unreachable feed" to _handleRssModified.
+    late void Function() onLoaded;
+    onLoaded = () {
+      if (newMedia.isAsyncModifyInProgress) return;
+      newMedia.unregisterOnModify(onLoaded);
+      _handleRssModified(newMedia, customTitle: customTitle);
+    };
+    newMedia.onAsyncModifyCompleted(onLoaded);
     newMedia.rssOption = result.option;
     // Show the picked title right away; once the feed is fetched the item keeps
     // this title if the user set one, otherwise the feed's own channel title
@@ -849,12 +858,13 @@ class _LautiSpeedDialState extends State<LautiSpeedDial> {
         // Listed last so it ends up as the top-most entry once the dial
         // fans out — flutter_speed_dial reverses this list for its default
         // "up" direction, so the last child renders farthest from the FAB.
-        lautiSpeedDialChild(
-          context,
-          icon: Icons.mic,
-          label: AppLocalizations.of(context)!.textRecordAudio,
-          onTap: () => _addRecordSlot(),
-        ),
+        if (Features.recorder)
+          lautiSpeedDialChild(
+            context,
+            icon: Icons.mic,
+            label: AppLocalizations.of(context)!.textRecordAudio,
+            onTap: () => _addRecordSlot(),
+          ),
       ],
     );
   }

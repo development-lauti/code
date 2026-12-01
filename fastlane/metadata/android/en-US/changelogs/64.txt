@@ -1,0 +1,1 @@
+Tidier card list: tap a card to play it, tap the arrow on the right to open its playlist. Below the name, each card shows its total length and number of tracks, or "Podcast" for a single podcast.

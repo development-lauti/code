@@ -17,7 +17,6 @@
   "buttonTextEdit": "Bearbeiten",
   "buttonTextCancel": "Abbrechen",
   "buttonTextSave": "Speichern",
-  "infoVirtual": "virtuell",
   "descriptionChildModeSettings": "Höre dir deine Medien im Kindermodus an.",
   "kidsModeControlsCaption": "Bedienung",
   "kidsModeVolumeCaption": "Lautstärke",
@@ -203,5 +202,6 @@
   "msgSyncAdded": "{count, plural, =1{1 Karte hinzugefügt} other{{count} Karten hinzugefügt}}",
   "msgSyncDeleted": "{count, plural, =1{1 Karte gelöscht} other{{count} Karten gelöscht}}",
   "msgSyncUpdated": "Set aktualisiert",
-  "msgSyncFiles": "{count, plural, =1{1 Audiodatei empfangen} other{{count} Audiodateien empfangen}}"
+  "msgSyncFiles": "{count, plural, =1{1 Audiodatei empfangen} other{{count} Audiodateien empfangen}}",
+  "cardTrackCount": "{count, plural, =1{1 Titel} other{{count} Titel}}"
 }

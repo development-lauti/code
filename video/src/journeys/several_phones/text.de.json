@@ -1,0 +1,59 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Ein Set auf mehreren Handys"
+  },
+  "captions": {
+    "intro": {
+      "kicker": "Koppeln",
+      "headline": "Ein Set auf zwei Handys teilen",
+      "body": "Beide im selben WLAN."
+    },
+    "couple": {
+      "kicker": "Handy 1",
+      "headline": "⋮ → Dieses Set koppeln",
+      "body": "Ein Code erscheint. Auf Handy 2: Set eines anderen Geräts beitreten, Code scannen oder einfügen."
+    },
+    "allow_dialog": {
+      "kicker": "Handy 1",
+      "headline": "Das andere Handy erlauben",
+      "body": "Nur erlauben, wenn du ihm gerade den Code gezeigt hast."
+    },
+    "coupled": {
+      "kicker": "Handy 2",
+      "headline": "Das Set wird kopiert",
+      "body": "Karten und Audiodateien."
+    },
+    "change": {
+      "kicker": "Handy 1",
+      "headline": "Etwas ändern, hier eine neue Karte",
+      "body": "Gekoppelte Handys bekommen die Änderung angeboten."
+    },
+    "b_pull": {
+      "kicker": "Handy 2",
+      "headline": "Änderung holen",
+      "body": "Tippe auf das Wolken-Symbol oder ziehe die Liste nach unten."
+    },
+    "synced": {
+      "kicker": "Handy 2",
+      "headline": "Beide Handys haben dieselben Karten",
+      "body": "Abgleich nur über WLAN, verschlüsselt."
+    },
+    "share_file": {
+      "kicker": "Ohne WLAN",
+      "headline": "⋮ → Dieses Set teilen",
+      "body": "Schickt eine einmalige Kopie als Datei."
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Anleitungen: development-lauti.github.io/lauti"
+  },
+  "phones": {
+    "a": "Handy 1",
+    "b": "Handy 2"
+  },
+  "cards": {
+    "a": "Seemannslied"
+  }
+}

@@ -65,9 +65,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get buttonTextSave => 'Guardar';
 
   @override
-  String get infoVirtual => 'virtual';
-
-  @override
   String get descriptionChildModeSettings =>
       'Disfruta los medios asignados en el modo infantil.';
 
@@ -704,6 +701,17 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: '$count archivos de audio recibidos',
       one: '1 archivo de audio recibido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cardTrackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pistas',
+      one: '1 pista',
     );
     return '$_temp0';
   }

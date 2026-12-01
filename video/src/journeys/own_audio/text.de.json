@@ -1,0 +1,55 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Eigenes Audio: Dateien, Podcasts und mehr"
+  },
+  "captions": {
+    "intro": {
+      "kicker": "Neue Karte",
+      "headline": "Scanne eine Karte und öffne sie",
+      "body": "Sie ist zuerst leer."
+    },
+    "sources": {
+      "kicker": "Hinzufügen",
+      "headline": "Tippe auf Hinzufügen und wähle eine Quelle",
+      "body": "Eine Datei vom Handy, ein Podcast oder ein Musikserver."
+    },
+    "pick_local": {
+      "kicker": "Lokale Audiodatei",
+      "headline": "Wähle eine Datei vom Handy",
+      "body": "Cover werden angezeigt."
+    },
+    "add_podcast": {
+      "kicker": "Podcast",
+      "headline": "Suche einen Podcast",
+      "body": "Oder füge seine Feed-Adresse ein."
+    },
+    "random": {
+      "kicker": "Podcast",
+      "headline": "Neue oder zufällige Folge",
+      "body": "Der Feed wird bei jedem Abspielen geladen, neue Folgen kommen von selbst."
+    },
+    "reorder": {
+      "kicker": "Reihenfolge",
+      "headline": "Ziehe Einträge an ihren Platz",
+      "body": "Sie spielen von oben nach unten."
+    },
+    "open_playback": {
+      "kicker": "Wiedergabe",
+      "headline": "Wiedergabe-Einstellungen",
+      "body": "Mit Zufällig spielen die Einträge gemischt."
+    },
+    "done": {
+      "kicker": "Fertig",
+      "headline": "Die Karte ist bereit",
+      "body": "Scanne sie zum Abspielen."
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Anleitungen: development-lauti.github.io/lauti"
+  },
+  "cards": {
+    "a": "Guten-Morgen-Lied"
+  }
+}

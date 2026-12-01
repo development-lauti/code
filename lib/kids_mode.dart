@@ -7,6 +7,7 @@ import 'package:lauti/datamodel/lauti_card.dart';
 import 'package:lauti/datamodel/lauti_media.dart';
 import 'package:lauti/datamodel/lauti_recorder.dart';
 import 'package:lauti/extras_password.dart';
+import 'package:lauti/features.dart';
 import 'package:lauti/l10n/app_localizations.dart';
 import 'package:lauti/lauti_tile.dart' show LautiListRow;
 import 'package:lauti/message/msg.dart';
@@ -85,8 +86,10 @@ class _KidsModeCardState extends State<KidsModeCard> {
 
   /// The Record slot of the currently attached card, if it has one. A
   /// playlist either is a single Record slot or has none at all, so the
-  /// first match is the only match.
+  /// first match is the only match. Null while [Features.recorder] is off,
+  /// which hides the record button.
   LautiMedia? get _recordMedia {
+    if (!Features.recorder) return null;
     final playlist = widget.lauti.currentSet.currentlyPlayingCard?.playlist;
     if (playlist == null) return null;
     for (final media in playlist.media) {
@@ -314,7 +317,7 @@ class _KidsModeCardState extends State<KidsModeCard> {
         _transportButton(_playPauseIcon, _togglePlayPause),
         _transportButton(
             Icons.fast_forward, () => widget.lauti.audio.seekToNext()),
-        _recordButton(recordMedia),
+        if (Features.recorder) _recordButton(recordMedia),
       ],
     ];
 

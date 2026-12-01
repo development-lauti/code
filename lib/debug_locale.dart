@@ -4,6 +4,9 @@ import 'package:lauti/lauti_tile.dart' show SettingsIconAvatar, kSettingsRowPadd
 /// Debug-only app language override (null = system default). Not persisted.
 class DebugLocale {
   static final ValueNotifier<Locale?> locale = ValueNotifier<Locale?>(null);
+
+  /// Hides [DebugLanguageListTile] (the journey videos run in debug mode).
+  static bool hideTile = false;
 }
 
 const _languageNames = {

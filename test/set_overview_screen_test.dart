@@ -223,9 +223,10 @@ void main() {
         lauti.setOverview.addSet('Original');
         final set = lauti.getOrCreateSet('Original');
         lauti.chooseSet('Original');
+        // Load first: load() would drop a scan not yet saved to the DB.
+        await set.load();
         h.nfc.attachCard('card-1');
         await Future<void>.delayed(const Duration(milliseconds: 20));
-        await set.load();
         final bytes = await LautiExporter.buildArchiveBytes(set);
         path = (File('${tmp.path}/export.lauti')..writeAsBytesSync(bytes)).path;
       });
@@ -302,9 +303,10 @@ void main() {
       final lauti = await givenLauti(tester, sets: ['Bedtime']);
       await real(tester, () async {
         lauti.chooseSet('Bedtime');
+        // Load first: load() would drop a scan not yet saved to the DB.
+        await lauti.currentSet.load();
         h.nfc.attachCard('card-1');
         await Future<void>.delayed(const Duration(milliseconds: 20));
-        await lauti.currentSet.load();
       });
       await pumpLauti(tester, LautiSetPageWidget(lauti: lauti));
       return lauti;

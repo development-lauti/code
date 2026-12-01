@@ -1,0 +1,1 @@
+Der Sprachrekorder ist entfernt: Karten können keine Sprachnachricht mehr aufnehmen, und Lauti fragt nicht mehr nach Mikrofonzugriff. Karten mit einer vorhandenen Aufnahme spielen sie weiter ab. Ein Podcast lässt sich jetzt zuverlässig hinzufügen, statt beim ersten Versuch manchmal als nicht lesbar abgelehnt zu werden.
