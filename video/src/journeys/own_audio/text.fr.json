@@ -1,0 +1,42 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Ton audio : fichiers, podcasts, serveur de musique"
+  },
+  "captions": {
+    "intro": {
+      "headline": "Connecte ton serveur de musique"
+    },
+    "keep_songs": {
+      "headline": "Garde les chansons pour l'écoute hors ligne"
+    },
+    "card_intro": {
+      "headline": "Scanne une nouvelle carte"
+    },
+    "pick_local": {
+      "headline": "Ajoute un fichier du téléphone"
+    },
+    "add_podcast": {
+      "headline": "Ajoute un podcast avec un épisode au hasard"
+    },
+    "add_server": {
+      "headline": "Ajoute une chanson de ton serveur de musique"
+    },
+    "reorder": {
+      "headline": "Fais glisser pour changer l'ordre"
+    },
+    "open_playback": {
+      "headline": "Active la lecture aléatoire"
+    },
+    "done": {
+      "headline": "Scanne la carte pour la lire"
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Guides : development-lauti.github.io/lauti"
+  },
+  "cards": {
+    "a": "Chanson du matin"
+  }
+}

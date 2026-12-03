@@ -1,0 +1,2 @@
+Card list: the line and arrow on the right now line up with the delete button. While the delete button is showing, cards can't be tapped; tap anywhere else to hide it again.
+Playlist: tap a track to play the playlist from there. Swiping right no longer plays. Each track shows its length before the media type.

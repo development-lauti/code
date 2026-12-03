@@ -5,44 +5,28 @@
   },
   "captions": {
     "intro": {
-      "kicker": "Coupling",
-      "headline": "Share a set between two phones",
-      "body": "Both on the same Wi-Fi."
+      "headline": "Share a set with a second phone"
     },
     "couple": {
-      "kicker": "Phone 1",
-      "headline": "⋮ → Couple this Set",
-      "body": "A code appears. On phone 2, choose Join another phone's Set and scan or paste the code."
+      "headline": "Couple the phones: show the code and scan it"
     },
     "allow_dialog": {
-      "kicker": "Phone 1",
-      "headline": "Allow the other phone",
-      "body": "Only allow it if you just showed it the code."
+      "headline": "Allow the other phone"
     },
     "coupled": {
-      "kicker": "Phone 2",
-      "headline": "The set is copied",
-      "body": "Cards and audio files."
+      "headline": "Wait while the set is copied"
     },
     "change": {
-      "kicker": "Phone 1",
-      "headline": "Change something, here a new card",
-      "body": "Coupled phones get the change offered."
+      "headline": "Change something on phone 1"
     },
     "b_pull": {
-      "kicker": "Phone 2",
-      "headline": "Fetch the change",
-      "body": "Tap the cloud icon or pull down the list."
-    },
-    "synced": {
-      "kicker": "Phone 2",
-      "headline": "Both phones have the same cards",
-      "body": "Sync runs over Wi-Fi only, encrypted."
+      "headline": "Fetch the change on phone 2"
     },
     "share_file": {
-      "kicker": "Without Wi-Fi",
-      "headline": "⋮ → Share this Set",
-      "body": "Sends a one-time copy as a file."
+      "headline": "Or send the set as a file, e.g. by messenger"
+    },
+    "b_import": {
+      "headline": "Import the file on the other phone"
     }
   },
   "outro": {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lauti/card_id_settings.dart';
@@ -276,6 +277,76 @@ void main() {
       expect(lauti.currentSet.cards, hasLength(1));
     });
 
+    testWidgets(
+        'Scenario: the divider lines up with the open trash box and the '
+        'chevron sits centred between them and the edge', (tester) async {
+      await givenCardWithMedia(tester);
+      final row = tester.getRect(find.byType(LautiCardWidget));
+      final line = tester.getRect(find.byType(VerticalDivider));
+      final chevron = tester.getRect(find.byType(RowChevron));
+
+      await swipeLeft(tester, find.byType(LautiCardWidget));
+      final trash = tester.getRect(find
+          .ancestor(
+              of: find.byIcon(Icons.delete), matching: find.byType(Container))
+          .first);
+
+      expect(line.left, moreOrLessEquals(trash.left));
+      expect(chevron.center.dx,
+          moreOrLessEquals((line.center.dx + row.right) / 2, epsilon: 0.5));
+    });
+
+    Finder rowOf(String cardId) => find.ancestor(
+        of: find.byKey(ValueKey('card-open-$cardId')),
+        matching: find.byType(LautiCardWidget));
+
+    double chevronOpacity(WidgetTester tester, String cardId) => tester
+        .widget<AnimatedOpacity>(find.ancestor(
+            of: find.byKey(ValueKey('card-open-$cardId')),
+            matching: find.byType(AnimatedOpacity)))
+        .opacity;
+
+    testWidgets(
+        'Scenario: a revealed trash box fades its row\'s line and chevron and '
+        'blocks taps on all cards until a tap elsewhere closes it',
+        (tester) async {
+      final audio = ControllableFakeLautiAudio();
+      h.audio = audio;
+      final lauti = await givenLauti(tester, cards: ['card-1', 'card-2']);
+      await real(tester, () {
+        final p = lauti.currentSet.cards
+            .firstWhere((c) => c.cardId == 'card-1')
+            .playlist;
+        aLocalMedia(p, url: '/music/a.mp3');
+        p.name = 'Bedtime';
+      });
+      await pumpLauti(tester, LautiCardPage(lauti: lauti));
+      expect(chevronOpacity(tester, 'card-2'), 1);
+
+      await swipeLeft(tester, rowOf('card-2'));
+      expect(chevronOpacity(tester, 'card-2'), 0);
+      expect(chevronOpacity(tester, 'card-1'), 1);
+
+      // The open row's own chevron doesn't navigate; the tap closes the box.
+      await tester.tap(find.byKey(const ValueKey('card-open-card-2')),
+          warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(PlaylistWidget), findsNothing);
+      expect(chevronOpacity(tester, 'card-2'), 1);
+
+      // Another card doesn't play while a box is open; the tap closes it.
+      await swipeLeft(tester, rowOf('card-2'));
+      await tester.tap(find.text('Bedtime'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(audio.playPlaylistCalls, 0);
+      expect(chevronOpacity(tester, 'card-2'), 1);
+
+      // Closed again: taps work as usual.
+      await tester.tap(find.text('Bedtime'));
+      await tester.pumpAndSettle();
+      expect(audio.playPlaylistCalls, 1);
+    });
+
     testWidgets('Scenario: swipe to delete without Undo removes the card',
         (tester) async {
       final lauti = await givenLauti(tester, cards: ['card-1']);
@@ -353,8 +424,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // FakeLautiAudio reports 1 s per local file.
-      expect(find.text('mp3 · 00:01'), findsOneWidget);
-      expect(find.text('Subsonic · 00:00'), findsOneWidget);
+      expect(find.text('00:01 · mp3'), findsOneWidget);
+      expect(find.text('00:00 · Subsonic'), findsOneWidget);
       expect(find.text('Podcast'), findsOneWidget);
       // The Subsonic download indicator follows its own separator.
       expect(find.text(' · '), findsOneWidget);
@@ -367,7 +438,7 @@ void main() {
         (tester) async {
       await givenEditor(tester, seed: (p) => aRecordPlaceholder(p));
 
-      expect(find.text('rec · Not recorded yet'), findsOneWidget);
+      expect(find.text('Not recorded yet · rec'), findsOneWidget);
       expect(find.byIcon(Icons.mic), findsNothing);
     });
 
@@ -411,6 +482,80 @@ void main() {
           find.text(
               "A recorder card can't hold other items. Remove the recording first."),
           findsOneWidget);
+    });
+
+    Future<LautiPlaylist> givenTwoItems(WidgetTester tester) =>
+        givenEditor(tester, seed: (p) {
+          aLocalMedia(p, url: '/music/a.mp3', name: 'Alpha');
+          aLocalMedia(p, url: '/music/b.mp3', name: 'Beta');
+        });
+
+    testWidgets('Scenario: tapping an item plays the playlist from it',
+        (tester) async {
+      final audio = ControllableFakeLautiAudio();
+      h.audio = audio;
+      final playlist = await givenTwoItems(tester);
+
+      await tester.tap(find.text('Beta'));
+      await tester.pumpAndSettle();
+
+      expect(audio.playPlaylistCalls, 1);
+      expect(audio.lastPlaylist, same(playlist));
+      expect(audio.lastStartMedia, same(playlist.media[1]));
+      expect(audio.lastVolume, playlist.card.set.maxVolume);
+    });
+
+    testWidgets('Scenario: swiping an item right does not play it',
+        (tester) async {
+      final audio = ControllableFakeLautiAudio();
+      h.audio = audio;
+      await givenTwoItems(tester);
+
+      await tester.drag(
+          find.byType(LautiMediaWidget).first, const Offset(200, 0));
+      await tester.pumpAndSettle();
+
+      expect(audio.playPlaylistCalls, 0);
+      expect(find.byIcon(Icons.play_arrow), findsNothing);
+    });
+
+    testWidgets('Scenario: long press and drag moves an item', (tester) async {
+      final audio = ControllableFakeLautiAudio();
+      h.audio = audio;
+      final playlist = await givenTwoItems(tester);
+
+      final gesture =
+          await tester.startGesture(tester.getCenter(find.text('Alpha')));
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(const Offset(0, 15));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      // Let the position writes reach the database.
+      await real(tester, () {});
+
+      expect(playlist.media.map((m) => m.name), ['Beta', 'Alpha']);
+      expect(audio.playPlaylistCalls, 0);
+    });
+
+    testWidgets('Scenario: a tap while the trash box is open only closes it',
+        (tester) async {
+      final audio = ControllableFakeLautiAudio();
+      h.audio = audio;
+      final playlist = await givenTwoItems(tester);
+
+      await swipeLeft(tester, find.byType(LautiMediaWidget).first);
+      expect(find.byIcon(Icons.delete), findsWidgets);
+      await tester.tap(find.text('Beta'));
+      await tester.pumpAndSettle();
+      expect(audio.playPlaylistCalls, 0);
+      expect(playlist.media, hasLength(2));
+
+      await tester.tap(find.text('Beta'));
+      await tester.pumpAndSettle();
+      expect(audio.playPlaylistCalls, 1);
     });
 
     testWidgets('Scenario: removing an item with swipe, Undo restores it',

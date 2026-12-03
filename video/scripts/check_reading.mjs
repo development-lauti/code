@@ -4,7 +4,7 @@
 //
 // A caption is shown from its mark until the next caption's mark (the last
 // one until `end`). It needs MIN_SECONDS plus SECONDS_PER_WORD for each word
-// of headline and body. Exits 1 and prints the table if one is too short.
+// of the headline. Exits 1 and prints the table if one is too short.
 // render.mjs runs this first, so a short caption fails before the render.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,7 +39,7 @@ export function checkReading(journey, lang = 'en') {
   let ok = true;
   const rows = keys.map((key, i) => {
     const c = captions[key];
-    const w = words(c.headline) + words(c.body);
+    const w = words(c.headline);
     const needs = MIN_SECONDS + SECONDS_PER_WORD * w;
     const next = i + 1 < keys.length ? keys[i + 1] : 'end';
     const shown = marks[next].t - marks[key].t;

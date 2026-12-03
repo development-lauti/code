@@ -221,19 +221,33 @@ class VideoJourney {
 
   /// Marks a tap at [finder], taps it and lets the result settle visually.
   /// [at] picks a point other than the centre (e.g. a spot on a slider).
+  ///
+  /// The scene's tap ripple starts at the mark, and the tap itself follows
+  /// [before] later, so viewers see where the finger lands before the screen
+  /// changes. With [nav] (the tap opens another page), the pause is
+  /// [navBefore] unless [before] is given.
   Future<void> tap(String name, Finder finder,
       {Duration after = const Duration(milliseconds: 1500),
+      Duration? before,
+      bool nav = false,
       Alignment at = Alignment.center}) async {
     await waitFor(finder);
     final point = at.withinRect(tester.getRect(finder.first));
     mark(name, at: finder, point: point);
+    await hold(before ?? (nav ? navBefore : tapBefore));
     await _tapWithoutCrosshair(point);
     await hold(after);
   }
 
+  /// Pause between a tap's ripple and the tap, see [tap].
+  static const tapBefore = Duration(milliseconds: 400);
+
+  /// Same for taps that open another page.
+  static const navBefore = Duration(milliseconds: 1000);
+
   Future<void> back(String name,
       {Duration after = const Duration(milliseconds: 1200)}) async {
-    await tap(name, find.byType(BackButton), after: after);
+    await tap(name, find.byType(BackButton), nav: true, after: after);
   }
 
   // ------------------------------------------------------- two phones
@@ -270,11 +284,12 @@ class VideoJourney {
   Future<void> openPage(String name, String label,
       {Duration after = const Duration(milliseconds: 1500)}) async {
     await tap('${name}_menu', find.byIcon(Icons.menu),
-        after: const Duration(milliseconds: 900));
+        nav: true, after: const Duration(milliseconds: 900));
     await tap(
         name,
         find.descendant(
             of: find.byType(NavigationDrawer), matching: find.text(label)),
+        nav: true,
         after: after);
   }
 
@@ -284,7 +299,9 @@ class VideoJourney {
       {Duration perChar = const Duration(milliseconds: 110),
       Duration after = const Duration(milliseconds: 800),
       bool submit = false}) async {
-    await tap(name, finder, after: const Duration(milliseconds: 400));
+    await tap(name, finder,
+        before: const Duration(milliseconds: 200),
+        after: const Duration(milliseconds: 400));
     for (var i = 1; i <= text.length; i++) {
       await tester.enterText(finder.first, text.substring(0, i));
       await hold(perChar);
@@ -306,6 +323,7 @@ class VideoJourney {
     for (final (i, button) in parentCode.indexed) {
       await tap('${name}_${i + 1}',
           find.byKey(ValueKey('password_button_$button')),
+          before: Duration.zero,
           after: const Duration(milliseconds: 450));
     }
   }

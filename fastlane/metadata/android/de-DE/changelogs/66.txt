@@ -1,0 +1,2 @@
+Kartenliste: Strich und Pfeil rechts stehen jetzt bündig mit dem Löschen-Knopf. Solange der Löschen-Knopf zu sehen ist, lassen sich Karten nicht antippen; tippe irgendwo anders hin, um ihn wieder auszublenden.
+Playlist: Tippe auf einen Titel, um die Playlist ab dort abzuspielen. Nach rechts wischen spielt nicht mehr ab. Bei jedem Titel steht die Länge jetzt vor der Medienart.

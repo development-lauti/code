@@ -1,5 +1,6 @@
 // Journey "Kids Mode": a new user scans two cards, gives one two local audio
-// files and the other a podcast, starts Kids Mode and taps each card.
+// files and the other a podcast, sets a parent code and Kiosk Mode in
+// Settings, starts Kids Mode and taps each card.
 // Recorded by `scripts/record_journey.sh kids_mode` (LAUTI_VIDEO_LANG for
 // other languages); the Motion Canvas scene is video/src/journeys/kids_mode/.
 // Mark names must match that scene.
@@ -77,7 +78,7 @@ void main() {
     // ---- Card A: two local audio files, then a name
     await j.attachCard('scan_card_a', cardA,
         after: const Duration(milliseconds: 2500));
-    await j.tap('open_card_a', newestCard,
+    await j.tap('open_card_a', newestCard, nav: true,
         after: const Duration(milliseconds: 5600));
     await j.tap('add_a1', add, after: const Duration(milliseconds: 900));
     await j.tap('pick_local_a1', find.text(l10n.textLocal));
@@ -90,7 +91,7 @@ void main() {
     // ---- Card B: a podcast, found by typing into the podcast sheet
     await j.attachCard('scan_card_b', cardB,
         after: const Duration(milliseconds: 2500));
-    await j.tap('open_card_b', newestCard);
+    await j.tap('open_card_b', newestCard, nav: true);
     await j.tap('add_b', add, after: const Duration(milliseconds: 900));
     await j.tap('pick_podcast', find.text(l10n.textRssFeedShort),
         after: const Duration(milliseconds: 1000));
@@ -112,29 +113,56 @@ void main() {
         after: const Duration(milliseconds: 4700));
     await j.back('back_b', after: const Duration(milliseconds: 1500));
     j.mark('cards_ready');
-    await j.hold(const Duration(milliseconds: 8500));
+    await j.hold(const Duration(seconds: 2));
+
+    // ---- Before handing over: parent code and Kiosk Mode in Settings
+    j.mark('safety');
+    await j.hold(const Duration(seconds: 2));
+    await j.openPage('open_settings', l10n.extras,
+        after: const Duration(seconds: 2));
+    await j.tap('open_password', find.text(l10n.titlePassword), nav: true,
+        after: const Duration(seconds: 5));
+    await j.tap('edit_code', find.text(l10n.buttonTextEdit),
+        after: const Duration(milliseconds: 1500));
+    // The harness's parent code, so enterParentCode works later.
+    for (final (i, button) in parentCode.indexed) {
+      await j.tap('set_code_${i + 1}',
+          find.byKey(ValueKey('password_button_$button')),
+          before: Duration.zero,
+          after: const Duration(milliseconds: 900));
+    }
+    j.mark('code_saved');
+    await j.hold(const Duration(milliseconds: 2500));
+    await j.back('back_password');
+    final kioskSwitch = find.descendant(
+        of: find.ancestor(
+            of: find.text(l10n.titleKioskMode), matching: find.byType(Row)),
+        matching: find.byType(Switch));
+    await j.tap('kiosk', kioskSwitch, after: const Duration(seconds: 6));
+    await j.openPage('open_cards', l10n.cards,
+        after: const Duration(seconds: 1));
 
     // ---- Kids Mode. The caption comes before the tap and stays a while
     // after it, so it can be read (see docs/VIDEOS.md, "Reading time").
     j.mark('step_3');
     await j.hold(const Duration(milliseconds: 3600));
-    await j.tap('start_kids_mode', find.text(l10n.startKidsMode),
+    await j.tap('start_kids_mode', find.text(l10n.startKidsMode), nav: true,
         after: const Duration(seconds: 3));
     j.mark('kids_black');
-    await j.hold(const Duration(milliseconds: 10800));
+    await j.hold(const Duration(seconds: 7));
 
     await j.attachCard('tap_card_a', cardA,
         after: const Duration(milliseconds: 9800));
     await j.attachCard('tap_card_b', cardB,
-        after: const Duration(milliseconds: 6500));
+        after: const Duration(seconds: 5));
 
     // ---- Back to the parent area with the 4-button code
     j.mark('unlock');
-    await j.hold(const Duration(seconds: 7));
+    await j.hold(const Duration(seconds: 5));
     await j.enterParentCode('code');
     await j.waitFor(find.text(l10n.startKidsMode));
     j.mark('parent_again');
-    await j.hold(const Duration(seconds: 7));
+    await j.hold(const Duration(seconds: 4));
     j.mark('end');
     // Clean frames for the phone's fade-out after `end`; record_journey.sh
     // cuts the clip 1 s after it, before "Test finished." shows.

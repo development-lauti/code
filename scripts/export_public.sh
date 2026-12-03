@@ -17,6 +17,7 @@ author='Peter Schuch <limonaturan@gmail.com>'
 EXCLUDE=(
   reddit.md                                            # tester-recruiting notes
   third_party/nfc_manager/example/android/local.properties  # local SDK path
+  video/audio/music.mp3                                # YouTube Audio Library track
 )
 
 if [[ -n $(git status --porcelain) ]]; then

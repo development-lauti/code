@@ -5,64 +5,34 @@
   },
   "captions": {
     "empty": {
-      "kicker": "Paso 1 · Escanear una tarjeta",
-      "headline": "Acerca una tarjeta NFC al móvil",
-      "body": "Aparece una tarjeta nueva."
+      "headline": "Acerca una tarjeta NFC al móvil"
     },
     "open_card_a": {
-      "kicker": "Paso 2 · Añadir audio",
-      "headline": "Abre la tarjeta y pulsa Agregar",
-      "body": "Elige archivos de audio, un pódcast o canciones del servidor."
-    },
-    "add_a2": {
-      "kicker": "Paso 2 · Añadir audio",
-      "headline": "Añade más elementos",
-      "body": "Una tarjeta reproduce sus elementos uno tras otro."
+      "headline": "Añade audio a la tarjeta"
     },
     "scan_card_b": {
-      "kicker": "Segunda tarjeta",
-      "headline": "Escanea otra tarjeta",
-      "body": "Esta recibe un pódcast."
+      "headline": "Escanea otra tarjeta"
     },
-    "search_feed": {
-      "kicker": "Pódcast",
-      "headline": "Busca un pódcast y elígelo",
-      "body": "Cada vez que se reproduce la tarjeta, Lauti carga el episodio más reciente."
+    "add_b": {
+      "headline": "Vincula la tarjeta a un pódcast"
     },
-    "cards_ready": {
-      "kicker": "Listo",
-      "headline": "Las dos tarjetas tienen audio",
-      "body": "Puedes cambiarlas cuando quieras."
+    "safety": {
+      "headline": "Elige tu código parental"
+    },
+    "kiosk": {
+      "headline": "Activa el modo quiosco para que tu hijo no pueda salir de la app en el modo infantil"
     },
     "step_3": {
-      "kicker": "Paso 3",
-      "headline": "Pulsa Iniciar modo infantil",
-      "body": "Luego dale el móvil a tu hijo."
+      "headline": "Inicia el modo infantil"
     },
     "kids_black": {
-      "kicker": "Modo infantil",
-      "headline": "La pantalla se pone negra",
-      "body": "Ahora solo funcionan las tarjetas. Los cuatro botones de abajo son el bloqueo parental."
+      "headline": "Dale el móvil a tu hijo: Lauti ahora solo responde a tarjetas"
     },
     "tap_card_a": {
-      "kicker": "Paso 4",
-      "headline": "Acerca una tarjeta al móvil",
-      "body": "Su audio empieza a sonar."
-    },
-    "tap_card_b": {
-      "kicker": "Paso 4",
-      "headline": "Otra tarjeta reproduce otra cosa",
-      "body": "Se puede cambiar en cualquier momento."
+      "headline": "Acerca una tarjeta al móvil para reproducirla"
     },
     "unlock": {
-      "kicker": "Salir del modo infantil",
-      "headline": "Pulsa los cuatro botones en tu orden",
-      "body": "Es tu código parental. Se cambia en Menú → Ajustes."
-    },
-    "parent_again": {
-      "kicker": "Hecho",
-      "headline": "De vuelta en la zona de padres",
-      "body": "Aquí añades y cambias tarjetas."
+      "headline": "Sal del modo infantil con tu código parental"
     }
   },
   "outro": {

@@ -1,48 +1,35 @@
 {
   "intro": {
     "title": "Lauti",
-    "subtitle": "Your audio: files, podcasts and more"
+    "subtitle": "Your audio: files, podcasts, music server"
   },
   "captions": {
     "intro": {
-      "kicker": "New card",
-      "headline": "Scan a card and open it",
-      "body": "It starts empty."
+      "headline": "Connect your music server"
     },
-    "sources": {
-      "kicker": "Add",
-      "headline": "Tap Add and choose a source",
-      "body": "A file on the phone, a podcast or a music server."
+    "keep_songs": {
+      "headline": "Keep songs for offline play"
+    },
+    "card_intro": {
+      "headline": "Scan a new card"
     },
     "pick_local": {
-      "kicker": "Local audio file",
-      "headline": "Pick a file from the phone",
-      "body": "Covers show too."
+      "headline": "Add a file from the phone"
     },
     "add_podcast": {
-      "kicker": "Podcast",
-      "headline": "Search for a podcast",
-      "body": "Or paste its feed address."
+      "headline": "Add a podcast with a random episode"
     },
-    "random": {
-      "kicker": "Podcast",
-      "headline": "Latest or random episode",
-      "body": "The feed is loaded each time the card plays, so new episodes come automatically."
+    "add_server": {
+      "headline": "Add a song from your music server"
     },
     "reorder": {
-      "kicker": "Order",
-      "headline": "Drag items to change the order",
-      "body": "They play top to bottom."
+      "headline": "Drag to change the order"
     },
     "open_playback": {
-      "kicker": "Playback",
-      "headline": "Playback settings",
-      "body": "Choose Shuffle to play the items in random order."
+      "headline": "Turn on shuffle"
     },
     "done": {
-      "kicker": "Done",
-      "headline": "The card is ready",
-      "body": "Scan it to play."
+      "headline": "Scan the card to play it"
     }
   },
   "outro": {

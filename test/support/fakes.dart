@@ -81,6 +81,7 @@ class ControllableFakeLautiAudio extends FakeLautiAudio {
   int playPlingCalls = 0;
   double? lastVolume;
   LautiPlaylist? lastPlaylist;
+  LautiMedia? lastStartMedia;
   bool? lastFromStart;
 
   @override
@@ -90,6 +91,7 @@ class ControllableFakeLautiAudio extends FakeLautiAudio {
       bool fromStart = false}) async {
     playPlaylistCalls++;
     lastPlaylist = p;
+    lastStartMedia = startMedia;
     lastFromStart = fromStart;
     lastVolume = volume;
     playing = true;

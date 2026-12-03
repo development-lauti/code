@@ -1,48 +1,35 @@
 {
   "intro": {
     "title": "Lauti",
-    "subtitle": "Eigenes Audio: Dateien, Podcasts und mehr"
+    "subtitle": "Eigenes Audio: Dateien, Podcasts, Musikserver"
   },
   "captions": {
     "intro": {
-      "kicker": "Neue Karte",
-      "headline": "Scanne eine Karte und öffne sie",
-      "body": "Sie ist zuerst leer."
+      "headline": "Verbinde deinen Musikserver"
     },
-    "sources": {
-      "kicker": "Hinzufügen",
-      "headline": "Tippe auf Hinzufügen und wähle eine Quelle",
-      "body": "Eine Datei vom Handy, ein Podcast oder ein Musikserver."
+    "keep_songs": {
+      "headline": "Speichere Lieder fürs Offline-Hören"
+    },
+    "card_intro": {
+      "headline": "Scanne eine neue Karte"
     },
     "pick_local": {
-      "kicker": "Lokale Audiodatei",
-      "headline": "Wähle eine Datei vom Handy",
-      "body": "Cover werden angezeigt."
+      "headline": "Füge eine Datei vom Handy hinzu"
     },
     "add_podcast": {
-      "kicker": "Podcast",
-      "headline": "Suche einen Podcast",
-      "body": "Oder füge seine Feed-Adresse ein."
+      "headline": "Füge einen Podcast mit zufälliger Folge hinzu"
     },
-    "random": {
-      "kicker": "Podcast",
-      "headline": "Neue oder zufällige Folge",
-      "body": "Der Feed wird bei jedem Abspielen geladen, neue Folgen kommen von selbst."
+    "add_server": {
+      "headline": "Füge ein Lied vom Musikserver hinzu"
     },
     "reorder": {
-      "kicker": "Reihenfolge",
-      "headline": "Ziehe Einträge an ihren Platz",
-      "body": "Sie spielen von oben nach unten."
+      "headline": "Ändere die Reihenfolge per Ziehen"
     },
     "open_playback": {
-      "kicker": "Wiedergabe",
-      "headline": "Wiedergabe-Einstellungen",
-      "body": "Mit Zufällig spielen die Einträge gemischt."
+      "headline": "Schalte die zufällige Wiedergabe ein"
     },
     "done": {
-      "kicker": "Fertig",
-      "headline": "Die Karte ist bereit",
-      "body": "Scanne sie zum Abspielen."
+      "headline": "Scanne die Karte zum Abspielen"
     }
   },
   "outro": {

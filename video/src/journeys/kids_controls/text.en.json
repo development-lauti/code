@@ -1,58 +1,38 @@
 {
   "intro": {
     "title": "Lauti",
-    "subtitle": "Kids Mode: controls, volume and lock"
+    "subtitle": "Kids Mode: buttons, volume, card list"
   },
   "captions": {
     "intro": {
-      "kicker": "Kids Mode settings",
-      "headline": "Set up Kids Mode above the cards",
-      "body": "Tap Kids Mode to open the settings."
+      "headline": "Set up Kids Mode"
     },
     "pick_buttons": {
-      "kicker": "Controls",
-      "headline": "Audio buttons",
-      "body": "Adds pause and skip buttons."
+      "headline": "Turn on audio buttons for pause and skip"
     },
     "set_volume": {
-      "kicker": "Volume",
-      "headline": "Maximum volume",
-      "body": "Your child can't play louder than this."
+      "headline": "Set a maximum volume"
     },
     "step_start": {
-      "kicker": "Start",
-      "headline": "Tap Start Kids Mode",
-      "body": "Then hand over the phone."
-    },
-    "kids_buttons": {
-      "kicker": "Kids Mode",
-      "headline": "Three buttons on a black screen",
-      "body": "Back, play/pause and skip."
+      "headline": "Start Kids Mode"
     },
     "tap_card": {
-      "kicker": "Play",
-      "headline": "Hold a card to the phone",
-      "body": "Its audio starts playing."
-    },
-    "pause": {
-      "kicker": "Audio buttons",
-      "headline": "Pause and skip",
-      "body": "Your child can pause, continue or skip to the next track."
+      "headline": "Scan a card and control it with the buttons"
     },
     "again": {
-      "kicker": "Same card again",
-      "headline": "A short sound plays",
-      "body": "Tap the card twice quickly to start over."
+      "headline": "Scan the same card twice to start over"
     },
     "unlock": {
-      "kicker": "Leave Kids Mode",
-      "headline": "Tap the four buttons in your order",
-      "body": "That's your parent code."
+      "headline": "Return with your parent code"
     },
-    "history": {
-      "kicker": "History",
-      "headline": "Menu → History",
-      "body": "Recently played cards, the week's top 5 and play time."
+    "list_intro": {
+      "headline": "For kids who can read, choose the card list"
+    },
+    "kids_list": {
+      "headline": "Let your child pick on the screen"
+    },
+    "done": {
+      "headline": "Use the card list on phones without NFC"
     }
   },
   "outro": {
@@ -60,6 +40,8 @@
     "subtitle": "Guides: development-lauti.github.io/lauti"
   },
   "cards": {
-    "a": "Moon Bear Lullabies"
+    "a": "Moon Bear Lullabies",
+    "b": "The Sleepy Sea",
+    "c": "Owl Says Goodnight"
   }
 }

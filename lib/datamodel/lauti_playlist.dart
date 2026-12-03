@@ -369,10 +369,7 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
           visibleMedia,
           ReorderableListView.builder(
             padding: const EdgeInsets.only(bottom: kFabListClearance),
-            onReorder: (oldIndex, newIndex) {
-              if (newIndex > oldIndex) {
-                newIndex--;
-              }
+            onReorderItem: (oldIndex, newIndex) {
               final item = visibleMedia[oldIndex];
               setState(() {
                 widget.playlist.reorderMedia(item, newIndex);
@@ -389,15 +386,17 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
                     setState(() => _pendingDeleteMediaIds.add(media.mediaId));
                     _deleteMediaWithUndo(media);
                   },
-                  onPlay: () {
-                    final card = widget.playlist.card;
-                    card.set.lauti.audio.playPlaylist(
-                      widget.playlist,
-                      volume: card.set.maxVolume,
-                      startMedia: media,
-                    );
-                  },
-                  child: LautiMediaWidget(media: media),
+                  child: LautiMediaWidget(
+                    media: media,
+                    onTap: () {
+                      final card = widget.playlist.card;
+                      card.set.lauti.audio.playPlaylist(
+                        widget.playlist,
+                        volume: card.set.maxVolume,
+                        startMedia: media,
+                      );
+                    },
+                  ),
                 ),
               );
             },

@@ -1,0 +1,43 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Un set sur plusieurs téléphones"
+  },
+  "captions": {
+    "intro": {
+      "headline": "Partage un set avec un deuxième téléphone"
+    },
+    "couple": {
+      "headline": "Couple les téléphones : montre le code et scanne-le"
+    },
+    "allow_dialog": {
+      "headline": "Autorise l'autre téléphone"
+    },
+    "coupled": {
+      "headline": "Attends que le set soit copié"
+    },
+    "change": {
+      "headline": "Modifie quelque chose sur le téléphone 1"
+    },
+    "b_pull": {
+      "headline": "Récupère la modification sur le téléphone 2"
+    },
+    "share_file": {
+      "headline": "Ou envoie le set en fichier, p. ex. par messagerie"
+    },
+    "b_import": {
+      "headline": "Importe le fichier sur l'autre téléphone"
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Guides : development-lauti.github.io/lauti"
+  },
+  "phones": {
+    "a": "Téléphone 1",
+    "b": "Téléphone 2"
+  },
+  "cards": {
+    "a": "Sea Shanty"
+  }
+}

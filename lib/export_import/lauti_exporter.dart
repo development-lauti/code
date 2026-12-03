@@ -26,10 +26,20 @@ class LautiExporter {
     final zipPath = '${tmpDir.path}/$safeId.lauti';
     await File(zipPath).writeAsBytes(zipBytes);
 
+    await shareFile(zipPath, exportName);
+  }
+
+  /// Hands the written `.lauti` file to the system: the share sheet, or on
+  /// Linux its folder. The journey videos replace it, since they can't drive
+  /// a system share sheet.
+  static Future<void> Function(String path, String name) shareFile =
+      _shareFile;
+
+  static Future<void> _shareFile(String path, String name) async {
     if (Platform.isLinux) {
-      await Process.run('xdg-open', [p.dirname(zipPath)]);
+      await Process.run('xdg-open', [p.dirname(path)]);
     } else {
-      await Share.shareXFiles([XFile(zipPath)], subject: exportName);
+      await Share.shareXFiles([XFile(path)], subject: name);
     }
   }
 

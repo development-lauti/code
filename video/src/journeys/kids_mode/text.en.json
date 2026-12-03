@@ -5,64 +5,34 @@
   },
   "captions": {
     "empty": {
-      "kicker": "Step 1 · Scan a card",
-      "headline": "Hold an NFC card to the phone",
-      "body": "A new card appears."
+      "headline": "Hold an NFC card to the phone"
     },
     "open_card_a": {
-      "kicker": "Step 2 · Add audio",
-      "headline": "Open the card and tap Add",
-      "body": "Pick audio files, a podcast or music server songs."
-    },
-    "add_a2": {
-      "kicker": "Step 2 · Add audio",
-      "headline": "Add more items",
-      "body": "A card plays its items one after another."
+      "headline": "Add audio to the card"
     },
     "scan_card_b": {
-      "kicker": "Second card",
-      "headline": "Scan another card",
-      "body": "This one gets a podcast."
+      "headline": "Scan another card"
     },
-    "search_feed": {
-      "kicker": "Podcast",
-      "headline": "Search for a podcast and pick it",
-      "body": "Each time the card is played, Lauti loads the newest episode."
+    "add_b": {
+      "headline": "Link the card to a podcast"
     },
-    "cards_ready": {
-      "kicker": "Ready",
-      "headline": "Both cards have audio",
-      "body": "You can change them any time."
+    "safety": {
+      "headline": "Set your parent code"
+    },
+    "kiosk": {
+      "headline": "Turn on Kiosk Mode so your child can't leave the app in Kids Mode"
     },
     "step_3": {
-      "kicker": "Step 3",
-      "headline": "Tap Start Kids Mode",
-      "body": "Then give the phone to your child."
+      "headline": "Start Kids Mode"
     },
     "kids_black": {
-      "kicker": "Kids Mode",
-      "headline": "The screen goes black",
-      "body": "Only cards work now. The four buttons at the bottom are the parent lock."
+      "headline": "Hand over the phone: Lauti now only responds to cards"
     },
     "tap_card_a": {
-      "kicker": "Step 4",
-      "headline": "Hold a card to the phone",
-      "body": "Its audio starts playing."
-    },
-    "tap_card_b": {
-      "kicker": "Step 4",
-      "headline": "Another card plays something else",
-      "body": "Switch any time."
+      "headline": "Hold a card to the phone to play it"
     },
     "unlock": {
-      "kicker": "Leave Kids Mode",
-      "headline": "Tap the four buttons in your order",
-      "body": "That's your parent code. Set it under Menu → Settings."
-    },
-    "parent_again": {
-      "kicker": "Done",
-      "headline": "Back in the parent area",
-      "body": "Here you add and change cards."
+      "headline": "End Kids Mode with your parent code"
     }
   },
   "outro": {

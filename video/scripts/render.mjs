@@ -86,7 +86,9 @@ function makeBackdrop() {
 const server = await createServer({
   root,
   configFile: path.join(root, 'vite.config.ts'),
-  server: {port: 0, strictPort: false},
+  // No file watching: a render never reloads, and watching can hit the
+  // system's inotify limit while an editor is open (ENOSPC).
+  server: {port: 0, strictPort: false, watch: {ignored: ['**']}},
   logLevel: 'warn',
 });
 await server.listen();

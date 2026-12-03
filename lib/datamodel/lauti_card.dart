@@ -211,21 +211,32 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
           ],
         ),
       ),
+      // The line sits 72 px from the row's right edge (8 padding + 56
+      // chevron + 7 gap + 1 line), where a swiped row's trash box starts, and
+      // the chevron is centred between the line and the edge. Both fade out
+      // while this row's trash box is revealed.
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(width: 12),
-          if (hasMedia)
-            const VerticalDivider(
-                width: 1, thickness: 1, indent: 2, endIndent: 2),
-          // Matches the row's 8 px right padding, so the button sits
-          // centered between the line and the edge.
-          const SizedBox(width: 8),
-          InkWell(
-            key: ValueKey('card-open-${card.cardId}'),
-            borderRadius: BorderRadius.circular(8),
-            onTap: () => _navigateToPlaylist(context),
-            child: const RowChevron(),
+          SwipeRevealFade(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (hasMedia)
+                  const VerticalDivider(
+                      width: 1, thickness: 1, indent: 2, endIndent: 2)
+                else
+                  const SizedBox(width: 1),
+                const SizedBox(width: 7),
+                InkWell(
+                  key: ValueKey('card-open-${card.cardId}'),
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => _navigateToPlaylist(context),
+                  child: const RowChevron(),
+                ),
+              ],
+            ),
           ),
         ],
       ),

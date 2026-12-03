@@ -1,5 +1,6 @@
 // Journey "Several phones", phone B: starts empty, joins phone A's Cards
-// page with the couple code, and later fetches A's change. Runs alongside
+// page with the couple code, later fetches A's change, and last imports
+// the set A shares as a file. Runs alongside
 // several_phones_journey_test.dart (see there); record_journey.sh records it
 // as clip_b.mp4 / marks_b.json.
 
@@ -29,7 +30,7 @@ void main() {
     // ---- Join with the code
     await j.tap('menu', find.byIcon(Icons.more_vert),
         after: const Duration(milliseconds: 1200));
-    await j.tap('join', find.text(l10n.textJoinCoupledSet),
+    await j.tap('join', find.text(l10n.textJoinCoupledSet), nav: true,
         after: const Duration(seconds: 2));
     final field = find.byKey(const ValueKey('couple-code-field'));
     await j.waitFor(field);
@@ -64,6 +65,31 @@ void main() {
     }
     j.mark('synced');
     await j.signal('b_synced');
+
+    // ---- A shares the set as a file: import it on the Sets page
+    final file = await j.awaitSignal('shared');
+    j.pickFilesInOrder([file]);
+    await j.hold(const Duration(seconds: 1));
+    await j.signal('b_import');
+    await j.openPage('open_sets', l10n.sets);
+    final setsBefore = j.lauti.setOverview.sets.length;
+    await j.tap('add_set', find.byIcon(Icons.add),
+        after: const Duration(milliseconds: 1200));
+    await j.tap('import', find.text(l10n.textImportSet),
+        after: const Duration(seconds: 2));
+    await j.tap(
+        'confirm_import',
+        find.descendant(
+            of: find.byType(LautiSheetActions),
+            matching: find.text(l10n.buttonConfirm)),
+        after: const Duration(milliseconds: 100));
+    final until = DateTime.now().add(const Duration(seconds: 30));
+    while (j.lauti.setOverview.sets.length <= setsBefore) {
+      if (DateTime.now().isAfter(until)) throw TestFailure('Import never arrived');
+      await j.hold(const Duration(milliseconds: 100));
+    }
+    j.mark('imported');
+    await j.signal('b_imported');
     await j.awaitSignal('end');
     j.mark('end');
     await j.hold(const Duration(milliseconds: 1500));

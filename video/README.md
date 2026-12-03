@@ -4,6 +4,8 @@ YouTube videos (1920×1080) of Lauti user journeys, made from code: the real app
 
 How it works inside (marks, timeline, components, adding a journey): [`../docs/VIDEOS.md`](../docs/VIDEOS.md).
 
+What is still to do: [NEXT.md](NEXT.md).
+
 ## Setup (once)
 
 ```bash
@@ -45,7 +47,7 @@ Per language there is `src/journeys/<journey>/text.<lang>.json` (captions) and a
 | `npm start` | Motion Canvas editor with live preview (http://localhost:5173). |
 | `npm run typecheck` | TypeScript check. |
 
-**Music:** put a royalty-free track at `audio/music.mp3` (e.g. from the YouTube Audio Library; credit the composer in the description if its license asks for it). Each render then also writes `output/<journey>_<lang>_music.mp4`. For videos that are already rendered, `npm run music` adds it in seconds without rendering again (all of `output/`, or `npm run music -- output/kids_mode_de.mp4`; `--track file` for another track). The track fades in and out and loops if it is shorter than the video. App audio is never in the video.
+**Music:** `audio/music.mp3` (in the private repo only, see NEXT.md; otherwise put a royalty-free track there, e.g. from the YouTube Audio Library; credit the composer in the description if its license asks for it). Each render then also writes `output/<journey>_<lang>_music.mp4`. For videos that are already rendered, `npm run music` adds it in seconds without rendering again (all of `output/`, or `npm run music -- output/kids_mode_de.mp4`; `--track file` for another track). The track fades in and out and loops if it is shorter than the video. App audio is never in the video.
 
 **Check a frame:** `ffmpeg -ss 30 -i output/kids_mode_en.mp4 -frames:v 1 frame.png`
 
@@ -54,7 +56,7 @@ Per language there is `src/journeys/<journey>/text.<lang>.json` (captions) and a
 Captions, intro and outro are in `src/journeys/<journey>/text.<lang>.json`. Each caption is keyed by the mark at which it appears and stays until the next caption's mark.
 
 - **Changing words only:** edit the JSON, run `npm run check`, render. No re-recording needed, unless the check says a caption is now too short.
-- **Caption too short:** lengthen the `hold`/`after` before the next caption's mark in `integration_test/video/<journey>_journey_test.dart`, then re-record. Rule: at least 2 s + 0.4 s per word of headline and body.
+- **Caption too short:** lengthen the `hold`/`after` before the next caption's mark in `integration_test/video/<journey>_journey_test.dart`, then re-record. Rule: at least 2 s + 0.4 s per word of the headline.
 
 ## Folders
 

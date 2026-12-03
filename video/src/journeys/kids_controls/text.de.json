@@ -1,58 +1,38 @@
 {
   "intro": {
     "title": "Lauti",
-    "subtitle": "Kindermodus: Bedienung, Lautstärke, Sperre"
+    "subtitle": "Kindermodus: Tasten, Lautstärke, Kartenliste"
   },
   "captions": {
     "intro": {
-      "kicker": "Kindermodus-Einstellungen",
-      "headline": "Kindermodus über den Karten einrichten",
-      "body": "Tippe auf Kindermodus, um die Einstellungen zu öffnen."
+      "headline": "Richte den Kindermodus ein"
     },
     "pick_buttons": {
-      "kicker": "Bedienung",
-      "headline": "Audiotasten",
-      "body": "Fügt Pause- und Weiter-Tasten hinzu."
+      "headline": "Schalte Audiotasten für Pause und Weiter ein"
     },
     "set_volume": {
-      "kicker": "Lautstärke",
-      "headline": "Maximale Lautstärke",
-      "body": "Lauter kann dein Kind nicht abspielen."
+      "headline": "Lege eine maximale Lautstärke fest"
     },
     "step_start": {
-      "kicker": "Start",
-      "headline": "Tippe auf Kindermodus starten",
-      "body": "Gib dann das Handy weiter."
-    },
-    "kids_buttons": {
-      "kicker": "Kindermodus",
-      "headline": "Drei Tasten auf schwarzem Grund",
-      "body": "Zurück, Play/Pause und Weiter."
+      "headline": "Starte den Kindermodus"
     },
     "tap_card": {
-      "kicker": "Abspielen",
-      "headline": "Halte eine Karte ans Handy",
-      "body": "Ihr Audio wird abgespielt."
-    },
-    "pause": {
-      "kicker": "Audiotasten",
-      "headline": "Pause und Weiter",
-      "body": "Dein Kind kann pausieren, fortsetzen oder zum nächsten Titel springen."
+      "headline": "Scanne eine Karte und steuere sie mit den Tasten"
     },
     "again": {
-      "kicker": "Dieselbe Karte nochmal",
-      "headline": "Ein kurzer Ton",
-      "body": "Tippe die Karte zweimal schnell an, um von vorn zu starten."
+      "headline": "Scanne dieselbe Karte zweimal, um von vorn zu starten"
     },
     "unlock": {
-      "kicker": "Kindermodus verlassen",
-      "headline": "Tippe die vier Knöpfe in deiner Reihenfolge",
-      "body": "Das ist dein Eltern-Code."
+      "headline": "Kehre mit deinem Eltern-Code zurück"
     },
-    "history": {
-      "kicker": "Verlauf",
-      "headline": "Menü → Verlauf",
-      "body": "Zuletzt gespielte Karten, die Top 5 der Woche und die Spielzeit."
+    "list_intro": {
+      "headline": "Wähle für Kinder, die lesen können, die Kartenliste"
+    },
+    "kids_list": {
+      "headline": "Lass dein Kind auf dem Bildschirm wählen"
+    },
+    "done": {
+      "headline": "Nutze die Kartenliste auch auf Handys ohne NFC"
     }
   },
   "outro": {
@@ -60,6 +40,8 @@
     "subtitle": "Anleitungen: development-lauti.github.io/lauti"
   },
   "cards": {
-    "a": "Mondbär-Schlaflieder"
+    "a": "Mondbär-Schlaflieder",
+    "b": "Das müde Meer",
+    "c": "Die Eule sagt Gute Nacht"
   }
 }

@@ -232,8 +232,10 @@ const EdgeInsets kSettingsRowPadding =
 /// Corner radius of avatars; matches the Material 3 FAB.
 const double kAvatarRadius = 16;
 
-/// Faded chevron in a square as tall as an avatar: the "opens a page" cue at
-/// the right of card rows and Extras settings rows. About passes
+/// Faded chevron in a 56×64 box: the "opens a page" cue at the right of card
+/// rows and Extras settings rows. With the rows' 8 px right padding its
+/// centre sits 36 px from the edge, halfway between the edge and a card
+/// row's divider, which lines up with the open trash box of a swiped row. About passes
 /// `Icons.open_in_new` instead, so its icon lines up with the chevrons.
 class RowChevron extends StatelessWidget {
   final IconData icon;
@@ -243,7 +245,7 @@ class RowChevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 64,
+      width: 56,
       height: 64,
       child: Icon(
         icon,
@@ -553,33 +555,27 @@ class LautiListRow extends StatelessWidget {
   }
 }
 
-/// Whether a [SwipeActionListItem] offers a play action on top of delete.
-enum SwipeActionMode { deleteOnly, deleteAndPlay }
-
 /// Swipeable list row used for cards, playlist items, and sets.
 ///
 /// Swiping left reveals a trash icon on red, but only slides [child] by a
 /// fixed [_revealWidth] — completing the swipe pins it open rather than
 /// deleting; [onDelete] only fires when the revealed trash icon is tapped.
-/// Swiping right (when [mode] is [SwipeActionMode.deleteAndPlay]) reveals a
-/// play icon on green and fires [onPlay] as soon as the drag passes a
-/// threshold, snapping straight back afterwards instead of staying open.
+/// Swiping right does nothing; rows play on tap instead.
 ///
 /// Only one instance can be pinned open at a time (app-wide): opening a new
-/// one automatically slides any previously-open item back closed.
+/// one automatically slides any previously-open item back closed. While one
+/// is open, no item's row takes taps; a tap anywhere but the trash box just
+/// slides it shut. Wrap parts of [child] in [SwipeRevealFade] to fade them
+/// out as the trash box is revealed.
 class SwipeActionListItem extends StatefulWidget {
   final Widget child;
-  final SwipeActionMode mode;
   final VoidCallback onDelete;
-  final VoidCallback? onPlay;
 
   const SwipeActionListItem({
     super.key,
     required this.child,
     required this.onDelete,
-    this.mode = SwipeActionMode.deleteAndPlay,
-    this.onPlay,
-  }) : assert(mode != SwipeActionMode.deleteAndPlay || onPlay != null);
+  });
 
   @override
   State<SwipeActionListItem> createState() => _SwipeActionListItemState();
@@ -589,7 +585,7 @@ class SwipeActionListItem extends StatefulWidget {
   /// and by list pages when the user taps a row to navigate away, so a
   /// pinned-open trash icon never lingers when the page is revisited.
   static void closeOpen() =>
-      _SwipeActionListItemState._openInstance?._forceClose();
+      _SwipeActionListItemState._open.value?._forceClose();
 }
 
 /// Registered as a [MaterialApp.navigatorObservers] entry so that any
@@ -622,16 +618,18 @@ class _SwipeActionListItemState extends State<SwipeActionListItem> {
   static const double _openThresholdFraction = 0.4;
   static const Duration _releaseSnapDuration = Duration(milliseconds: 200);
 
-  // Tracks whichever SwipeActionListItem (across the whole app) is currently
-  // pinned open, so opening a new one slides any previously-open item back.
-  static _SwipeActionListItemState? _openInstance;
+  // Whichever SwipeActionListItem (across the whole app) is currently pinned
+  // open, so opening a new one slides any previously-open item back. While
+  // it's set, every item ignores taps on its row (a tap outside the trash box
+  // only closes it).
+  static final ValueNotifier<_SwipeActionListItemState?> _open =
+      ValueNotifier(null);
 
   double _dragExtent = 0;
   bool _isDragging = false;
 
-  bool get _canPlay => widget.mode == SwipeActionMode.deleteAndPlay;
-
   void _forceClose() {
+    _clearOpenInstanceIfSelf();
     if (!mounted) return;
     setState(() {
       _dragExtent = 0;
@@ -640,21 +638,17 @@ class _SwipeActionListItemState extends State<SwipeActionListItem> {
   }
 
   void _clearOpenInstanceIfSelf() {
-    if (identical(_openInstance, this)) {
-      _openInstance = null;
-    }
+    if (identical(_open.value, this)) _open.value = null;
   }
 
   void _onDragUpdate(DragUpdateDetails details) {
-    final openInstance = _openInstance;
+    final openInstance = _open.value;
     if (openInstance != null && !identical(openInstance, this)) {
       openInstance._forceClose();
     }
     setState(() {
       _isDragging = true;
-      final maxExtent = _canPlay ? _revealWidth : 0.0;
-      _dragExtent =
-          (_dragExtent + details.delta.dx).clamp(-_revealWidth, maxExtent);
+      _dragExtent = (_dragExtent + details.delta.dx).clamp(-_revealWidth, 0.0);
     });
   }
 
@@ -663,12 +657,7 @@ class _SwipeActionListItemState extends State<SwipeActionListItem> {
       _isDragging = false;
       if (_dragExtent <= -_revealWidth * _openThresholdFraction) {
         _dragExtent = -_revealWidth;
-        _openInstance = this;
-      } else if (_canPlay &&
-          _dragExtent >= _revealWidth * _openThresholdFraction) {
-        _dragExtent = 0;
-        _clearOpenInstanceIfSelf();
-        widget.onPlay!();
+        _open.value = this;
       } else {
         _dragExtent = 0;
         _clearOpenInstanceIfSelf();
@@ -678,59 +667,101 @@ class _SwipeActionListItemState extends State<SwipeActionListItem> {
 
   @override
   void dispose() {
-    _clearOpenInstanceIfSelf();
+    if (identical(_open.value, this)) {
+      // Other items listen to _open; notifying them now would setState
+      // while the tree is locked, so release them after this frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (identical(_open.value, this)) _open.value = null;
+      });
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final duration = _isDragging ? Duration.zero : _releaseSnapDuration;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onHorizontalDragUpdate: _onDragUpdate,
       onHorizontalDragEnd: _onDragEnd,
       child: Stack(
         children: [
-          if (_canPlay)
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: _revealWidth,
-              child: Container(
-                color: Colors.green,
-                alignment: Alignment.center,
-                child: const Icon(Icons.play_arrow, color: Colors.white),
-              ),
-            ),
           Positioned(
             right: 0,
             top: 0,
             bottom: 0,
             width: _revealWidth,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                _clearOpenInstanceIfSelf();
-                widget.onDelete();
+            child: TapRegion(
+              onTapOutside: (_) {
+                if (identical(_open.value, this)) _forceClose();
               },
-              child: Container(
-                color: Colors.red,
-                alignment: Alignment.center,
-                child: const Icon(Icons.delete, color: Colors.white),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  _clearOpenInstanceIfSelf();
+                  widget.onDelete();
+                },
+                child: Container(
+                  color: Colors.red,
+                  alignment: Alignment.center,
+                  child: const Icon(Icons.delete, color: Colors.white),
+                ),
               ),
             ),
           ),
           SizedBox(
             width: double.infinity,
             child: AnimatedContainer(
-              duration: _isDragging ? Duration.zero : _releaseSnapDuration,
+              duration: duration,
               curve: Curves.easeOut,
               transform: Matrix4.translationValues(_dragExtent, 0, 0),
-              child: widget.child,
+              child: _SwipeReveal(
+                fraction: (-_dragExtent / _revealWidth).clamp(0.0, 1.0),
+                duration: duration,
+                child: ValueListenableBuilder<_SwipeActionListItemState?>(
+                  valueListenable: _open,
+                  builder: (context, open, child) =>
+                      AbsorbPointer(absorbing: open != null, child: child),
+                  child: widget.child,
+                ),
+              ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// How far the enclosing [SwipeActionListItem]'s trash box is revealed
+/// (0 closed, 1 fully open), for [SwipeRevealFade].
+class _SwipeReveal extends InheritedWidget {
+  final double fraction;
+  final Duration duration;
+  const _SwipeReveal(
+      {required this.fraction, required this.duration, required super.child});
+
+  @override
+  bool updateShouldNotify(_SwipeReveal old) =>
+      old.fraction != fraction || old.duration != duration;
+}
+
+/// Fades [child] out as the enclosing [SwipeActionListItem] is swiped open,
+/// e.g. a card row's divider and chevron, which the trash box replaces.
+/// Outside a [SwipeActionListItem] it shows [child] unchanged.
+class SwipeRevealFade extends StatelessWidget {
+  final Widget child;
+  const SwipeRevealFade({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final reveal = context.dependOnInheritedWidgetOfExactType<_SwipeReveal>();
+    if (reveal == null) return child;
+    return AnimatedOpacity(
+      opacity: 1 - reveal.fraction,
+      duration: reveal.duration,
+      curve: Curves.easeOut,
+      child: child,
     );
   }
 }

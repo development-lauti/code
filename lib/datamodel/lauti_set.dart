@@ -315,7 +315,6 @@ class _LautiSetWidgetState extends State<LautiSetWidget> {
                   key: ValueKey('${card.cardId}-${card.isVirtual.toString()}'),
                   padding: const EdgeInsets.only(top: 8),
                   child: SwipeActionListItem(
-                    mode: SwipeActionMode.deleteOnly,
                     onDelete: () {
                       setState(() => _pendingDeleteCardIds.add(card.cardId));
                       _deleteCardWithUndo(card.cardId);

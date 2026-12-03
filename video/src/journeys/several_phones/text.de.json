@@ -5,44 +5,28 @@
   },
   "captions": {
     "intro": {
-      "kicker": "Koppeln",
-      "headline": "Ein Set auf zwei Handys teilen",
-      "body": "Beide im selben WLAN."
+      "headline": "Teile ein Set mit einem zweiten Handy"
     },
     "couple": {
-      "kicker": "Handy 1",
-      "headline": "⋮ → Dieses Set koppeln",
-      "body": "Ein Code erscheint. Auf Handy 2: Set eines anderen Geräts beitreten, Code scannen oder einfügen."
+      "headline": "Kopple die Handys: Zeige den Code und scanne ihn"
     },
     "allow_dialog": {
-      "kicker": "Handy 1",
-      "headline": "Das andere Handy erlauben",
-      "body": "Nur erlauben, wenn du ihm gerade den Code gezeigt hast."
+      "headline": "Erlaube das andere Handy"
     },
     "coupled": {
-      "kicker": "Handy 2",
-      "headline": "Das Set wird kopiert",
-      "body": "Karten und Audiodateien."
+      "headline": "Warte, bis das Set kopiert ist"
     },
     "change": {
-      "kicker": "Handy 1",
-      "headline": "Etwas ändern, hier eine neue Karte",
-      "body": "Gekoppelte Handys bekommen die Änderung angeboten."
+      "headline": "Ändere etwas auf Handy 1"
     },
     "b_pull": {
-      "kicker": "Handy 2",
-      "headline": "Änderung holen",
-      "body": "Tippe auf das Wolken-Symbol oder ziehe die Liste nach unten."
-    },
-    "synced": {
-      "kicker": "Handy 2",
-      "headline": "Beide Handys haben dieselben Karten",
-      "body": "Abgleich nur über WLAN, verschlüsselt."
+      "headline": "Hole die Änderung auf Handy 2"
     },
     "share_file": {
-      "kicker": "Ohne WLAN",
-      "headline": "⋮ → Dieses Set teilen",
-      "body": "Schickt eine einmalige Kopie als Datei."
+      "headline": "Oder schicke das Set als Datei, z. B. per Messenger"
+    },
+    "b_import": {
+      "headline": "Importiere die Datei auf dem anderen Handy"
     }
   },
   "outro": {

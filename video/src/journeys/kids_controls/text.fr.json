@@ -1,0 +1,47 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Mode enfant : boutons, volume, liste de cartes"
+  },
+  "captions": {
+    "intro": {
+      "headline": "Configure le mode enfant"
+    },
+    "pick_buttons": {
+      "headline": "Active les boutons audio pour pause et suivant"
+    },
+    "set_volume": {
+      "headline": "Fixe un volume maximal"
+    },
+    "step_start": {
+      "headline": "Démarre le mode enfant"
+    },
+    "tap_card": {
+      "headline": "Scanne une carte et contrôle-la avec les boutons"
+    },
+    "again": {
+      "headline": "Scanne la même carte deux fois pour recommencer"
+    },
+    "unlock": {
+      "headline": "Reviens avec ton code parental"
+    },
+    "list_intro": {
+      "headline": "Pour les enfants qui lisent, choisis la liste de cartes"
+    },
+    "kids_list": {
+      "headline": "Laisse ton enfant choisir à l'écran"
+    },
+    "done": {
+      "headline": "Utilise la liste de cartes sur les téléphones sans NFC"
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Guides : development-lauti.github.io/lauti"
+  },
+  "cards": {
+    "a": "Moon Bear Lullabies",
+    "b": "The Sleepy Sea",
+    "c": "Owl Says Goodnight"
+  }
+}

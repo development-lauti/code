@@ -385,7 +385,10 @@ class LautiMedia {
 class LautiMediaWidget extends StatefulWidget {
   final LautiMedia media;
 
-  const LautiMediaWidget({super.key, required this.media});
+  /// Called when the row is tapped, e.g. to play from this item.
+  final VoidCallback? onTap;
+
+  const LautiMediaWidget({super.key, required this.media, this.onTap});
 
   @override
   State<LautiMediaWidget> createState() => _LautiMediaWidgetState();
@@ -426,6 +429,7 @@ class _LautiMediaWidgetState extends State<LautiMediaWidget> {
   @override
   Widget build(BuildContext context) {
     return LautiListRow(
+      onTap: widget.onTap,
       avatarId: widget.media.name,
       coverArtId: widget.media.type == LautiMediaType.subsonic ||
               widget.media.type == LautiMediaType.rss ||
@@ -471,7 +475,7 @@ class _LautiMediaWidgetState extends State<LautiMediaWidget> {
     );
   }
 
-  /// Second line: type, then length (a podcast's length isn't known until
+  /// Second line: length, then type (a podcast's length isn't known until
   /// the episode is picked at play time).
   String _details(AppLocalizations l10n) {
     final media = widget.media;
@@ -480,18 +484,18 @@ class _LautiMediaWidgetState extends State<LautiMediaWidget> {
         return l10n.textRssFeedShort;
       case LautiMediaType.record:
         return [
-          l10n.textRecordSlotName,
           media.url.isEmpty
               ? l10n.textNotYetRecorded
               : formatDuration(media.durationInSeconds),
+          l10n.textRecordSlotName,
         ].join(' · ');
       case LautiMediaType.subsonic:
-        return 'Subsonic · ${formatDuration(media.durationInSeconds)}';
+        return '${formatDuration(media.durationInSeconds)} · Subsonic';
       case LautiMediaType.local:
       case LautiMediaType.webview:
       case LautiMediaType.none:
-        return '${media.url.split('.').last} · '
-            '${formatDuration(media.durationInSeconds)}';
+        return '${formatDuration(media.durationInSeconds)} · '
+            '${media.url.split('.').last}';
     }
   }
 

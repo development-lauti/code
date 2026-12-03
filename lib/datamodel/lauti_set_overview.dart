@@ -347,7 +347,6 @@ class LautiSetOverviewWidgetState extends State<LautiSetOverviewWidget> {
             key: ValueKey('Set_${set.setId}'),
             padding: const EdgeInsets.only(top: 8),
             child: SwipeActionListItem(
-              mode: SwipeActionMode.deleteOnly,
               onDelete: () {
                 setState(() => _pendingDeleteSetIds.add(set.setId));
                 _deleteSetWithUndo(set.setId);

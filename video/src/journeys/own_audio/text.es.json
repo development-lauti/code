@@ -1,0 +1,42 @@
+{
+  "intro": {
+    "title": "Lauti",
+    "subtitle": "Tu audio: archivos, pódcasts, servidor de música"
+  },
+  "captions": {
+    "intro": {
+      "headline": "Conecta tu servidor de música"
+    },
+    "keep_songs": {
+      "headline": "Guarda las canciones para escucharlas sin conexión"
+    },
+    "card_intro": {
+      "headline": "Escanea una tarjeta nueva"
+    },
+    "pick_local": {
+      "headline": "Añade un archivo del móvil"
+    },
+    "add_podcast": {
+      "headline": "Añade un pódcast con un episodio aleatorio"
+    },
+    "add_server": {
+      "headline": "Añade una canción de tu servidor de música"
+    },
+    "reorder": {
+      "headline": "Arrastra para cambiar el orden"
+    },
+    "open_playback": {
+      "headline": "Activa la reproducción aleatoria"
+    },
+    "done": {
+      "headline": "Escanea la tarjeta para reproducirla"
+    }
+  },
+  "outro": {
+    "title": "Lauti",
+    "subtitle": "Guías: development-lauti.github.io/lauti"
+  },
+  "cards": {
+    "a": "Canción de buenos días"
+  }
+}

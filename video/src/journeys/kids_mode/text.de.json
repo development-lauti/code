@@ -5,64 +5,34 @@
   },
   "captions": {
     "empty": {
-      "kicker": "Schritt 1 · Karte scannen",
-      "headline": "Halte eine NFC-Karte ans Handy",
-      "body": "Eine neue Karte erscheint."
+      "headline": "Halte eine NFC-Karte ans Handy"
     },
     "open_card_a": {
-      "kicker": "Schritt 2 · Audio hinzufügen",
-      "headline": "Öffne die Karte, tippe auf Hinzufügen",
-      "body": "Wähle Audiodateien, einen Podcast oder Lieder vom Musikserver."
-    },
-    "add_a2": {
-      "kicker": "Schritt 2 · Audio hinzufügen",
-      "headline": "Weitere Einträge hinzufügen",
-      "body": "Eine Karte spielt ihre Einträge nacheinander ab."
+      "headline": "Füge der Karte Audio hinzu"
     },
     "scan_card_b": {
-      "kicker": "Zweite Karte",
-      "headline": "Scanne eine weitere Karte",
-      "body": "Diese bekommt einen Podcast."
+      "headline": "Scanne eine weitere Karte"
     },
-    "search_feed": {
-      "kicker": "Podcast",
-      "headline": "Suche einen Podcast und wähle ihn aus",
-      "body": "Bei jedem Abspielen lädt Lauti die neueste Folge."
+    "add_b": {
+      "headline": "Verknüpfe die Karte mit einem Podcast"
     },
-    "cards_ready": {
-      "kicker": "Eingerichtet",
-      "headline": "Beide Karten haben Audio",
-      "body": "Du kannst sie jederzeit ändern."
+    "safety": {
+      "headline": "Lege deinen Eltern-Code fest"
+    },
+    "kiosk": {
+      "headline": "Schalte den Kiosk-Modus ein, dann kann dein Kind die App im Kindermodus nicht verlassen"
     },
     "step_3": {
-      "kicker": "Schritt 3",
-      "headline": "Tippe auf Kindermodus starten",
-      "body": "Gib dann deinem Kind das Handy."
+      "headline": "Starte den Kindermodus"
     },
     "kids_black": {
-      "kicker": "Kindermodus",
-      "headline": "Der Bildschirm wird schwarz",
-      "body": "Jetzt funktionieren nur Karten. Die vier Knöpfe unten sind die Elternsperre."
+      "headline": "Gib deinem Kind das Handy: Lauti reagiert jetzt nur auf Karten"
     },
     "tap_card_a": {
-      "kicker": "Schritt 4",
-      "headline": "Halte eine Karte ans Handy",
-      "body": "Ihr Audio wird abgespielt."
-    },
-    "tap_card_b": {
-      "kicker": "Schritt 4",
-      "headline": "Eine andere Karte spielt etwas anderes",
-      "body": "Wechseln geht jederzeit."
+      "headline": "Halte eine Karte ans Handy, um sie abzuspielen"
     },
     "unlock": {
-      "kicker": "Kindermodus verlassen",
-      "headline": "Tippe die vier Knöpfe in deiner Reihenfolge",
-      "body": "Das ist dein Eltern-Code. Einstellbar unter Menü → Einstellungen."
-    },
-    "parent_again": {
-      "kicker": "Fertig",
-      "headline": "Zurück im Elternbereich",
-      "body": "Hier fügst du Karten hinzu und änderst sie."
+      "headline": "Beende den Kindermodus mit deinem Eltern-Code"
     }
   },
   "outro": {

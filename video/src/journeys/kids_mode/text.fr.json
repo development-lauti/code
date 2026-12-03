@@ -5,64 +5,34 @@
   },
   "captions": {
     "empty": {
-      "kicker": "Étape 1 · Scanner une carte",
-      "headline": "Approche une carte NFC du téléphone",
-      "body": "Une nouvelle carte apparaît."
+      "headline": "Approche une carte NFC du téléphone"
     },
     "open_card_a": {
-      "kicker": "Étape 2 · Ajouter de l'audio",
-      "headline": "Ouvre la carte, appuie sur Ajouter",
-      "body": "Choisis fichiers audio, podcast ou chansons du serveur."
-    },
-    "add_a2": {
-      "kicker": "Étape 2 · Ajouter de l'audio",
-      "headline": "Ajoute d'autres éléments",
-      "body": "Une carte joue ses éléments l'un après l'autre."
+      "headline": "Ajoute de l'audio à la carte"
     },
     "scan_card_b": {
-      "kicker": "Deuxième carte",
-      "headline": "Scanne une autre carte",
-      "body": "Celle-ci reçoit un podcast."
+      "headline": "Scanne une autre carte"
     },
-    "search_feed": {
-      "kicker": "Podcast",
-      "headline": "Cherche un podcast et choisis-le",
-      "body": "À chaque lecture de la carte, Lauti charge le dernier épisode."
+    "add_b": {
+      "headline": "Relie la carte à un podcast"
     },
-    "cards_ready": {
-      "kicker": "Prêt",
-      "headline": "Les deux cartes ont de l'audio",
-      "body": "Tu peux les modifier à tout moment."
+    "safety": {
+      "headline": "Choisis ton code parental"
+    },
+    "kiosk": {
+      "headline": "Active le mode kiosque pour que ton enfant ne puisse pas quitter l'app en mode enfant"
     },
     "step_3": {
-      "kicker": "Étape 3",
-      "headline": "Appuie sur Démarrer le mode enfant",
-      "body": "Puis donne le téléphone à ton enfant."
+      "headline": "Démarre le mode enfant"
     },
     "kids_black": {
-      "kicker": "Mode enfant",
-      "headline": "L'écran devient noir",
-      "body": "Seules les cartes fonctionnent. Les quatre boutons en bas sont le verrou parental."
+      "headline": "Donne le téléphone : Lauti ne réagit plus qu'aux cartes"
     },
     "tap_card_a": {
-      "kicker": "Étape 4",
-      "headline": "Approche une carte du téléphone",
-      "body": "Son audio commence."
-    },
-    "tap_card_b": {
-      "kicker": "Étape 4",
-      "headline": "Une autre carte joue autre chose",
-      "body": "On peut changer à tout moment."
+      "headline": "Approche une carte du téléphone pour la lire"
     },
     "unlock": {
-      "kicker": "Quitter le mode enfant",
-      "headline": "Appuie sur les quatre boutons dans ton ordre",
-      "body": "C'est ton code parental. À régler dans Menu → Paramètres."
-    },
-    "parent_again": {
-      "kicker": "Terminé",
-      "headline": "De retour dans l'espace parents",
-      "body": "Ici, tu ajoutes et modifies des cartes."
+      "headline": "Quitte le mode enfant avec ton code parental"
     }
   },
   "outro": {
