@@ -24,6 +24,11 @@ class FakeNfc implements Nfc {
 
   @override
   void unregisterListener() => _callback = null;
+
+  int restartCount = 0;
+
+  @override
+  Future<void> restart() async => restartCount++;
 }
 
 /// Inert audio player: every call is a no-op and nothing is ever playing.

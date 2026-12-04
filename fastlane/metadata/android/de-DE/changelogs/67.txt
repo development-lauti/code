@@ -1,0 +1,2 @@
+Kartenliste: Wenn du eine Karte an das Handy hältst, scrollt die Liste schnell nach ganz oben zu dieser Karte.
+Karten werden wieder zuverlässig erkannt, nachdem der Bildschirm aus war.

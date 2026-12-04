@@ -1,0 +1,2 @@
+Card list: when you hold a card to the phone, the list quickly scrolls to the very top, where that card now is.
+Cards are reliably detected again after the screen was off.

@@ -21,6 +21,7 @@ class LautiSet {
   double _maxVolume = 1.0;
   List<LautiCard> cards = [];
   final List<Function()> _onModified = [];
+  final List<void Function()> _onCardDigested = [];
   final Lauti lauti;
   bool _isLoaded = false;
   String? _currentlyPlayingCardId;
@@ -131,6 +132,22 @@ class LautiSet {
     _onModified.remove(callback);
   }
 
+  /// Called after a card attached in parent mode was moved to (or added at)
+  /// the top of [cards]. The card list scrolls up to show it.
+  void onCardDigested(void Function() callback) {
+    _onCardDigested.add(callback);
+  }
+
+  void deregisterOnCardDigested(void Function() callback) {
+    _onCardDigested.remove(callback);
+  }
+
+  void _raiseOnCardDigested() {
+    for (final callback in List.of(_onCardDigested)) {
+      callback();
+    }
+  }
+
   void removeCard(String cardId) {
     cards.removeWhere((c) => c.cardId == cardId);
     unawaited(LautiRepository.instance
@@ -203,6 +220,7 @@ class LautiSet {
       card.lastAttached = DateTime.now();
       cards.sort((a, b) => -a.lastAttached.compareTo(b.lastAttached));
       _raiseOnModified();
+      _raiseOnCardDigested();
       return;
     }
 
@@ -212,6 +230,7 @@ class LautiSet {
     cards.sort((a, b) => -a.lastAttached.compareTo(b.lastAttached));
     unawaited(_saveNewCard(card));
     _raiseOnModified();
+    _raiseOnCardDigested();
   }
 
   Future<void> _saveNewCard(LautiCard card) async {
@@ -244,11 +263,13 @@ class LautiSetWidget extends StatefulWidget {
 class _LautiSetWidgetState extends State<LautiSetWidget> {
   Timer? _refreshTimer;
   final Set<String> _pendingDeleteCardIds = {};
+  final _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     widget.lautiSet.onModified(_updateUi);
+    widget.lautiSet.onCardDigested(_scrollToTop);
     widget.lautiSet.lauti.registerOnModeChanged(_onModeChanged);
     widget.lautiSet.load().then((_) {
       _updateUi();
@@ -260,6 +281,18 @@ class _LautiSetWidgetState extends State<LautiSetWidget> {
 
   void _updateUi() {
     if (mounted) setState(() {});
+  }
+
+  /// The attached card is now first: glide up to it once the re-sorted list
+  /// has been laid out.
+  void _scrollToTop() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      if (_scrollController.offset <= 0) return;
+      _scrollController.animateTo(0,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeOutCubic);
+    });
   }
 
   // Kids Mode start/exit changes which tour step (if any) is shown.
@@ -305,6 +338,7 @@ class _LautiSetWidgetState extends State<LautiSetWidget> {
       content = CouplingRefresh(
           setId: widget.lautiSet.setId,
           child: ListView.builder(
+            controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.only(bottom: kFabListClearance),
             itemCount: cards.length + 1,
@@ -376,6 +410,8 @@ class _LautiSetWidgetState extends State<LautiSetWidget> {
   void dispose() {
     _refreshTimer?.cancel();
     widget.lautiSet.deregisterOnModified(_updateUi);
+    widget.lautiSet.deregisterOnCardDigested(_scrollToTop);
+    _scrollController.dispose();
     widget.lautiSet.lauti.deregisterOnModeChanged(_onModeChanged);
     super.dispose();
   }

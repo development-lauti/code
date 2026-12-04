@@ -121,6 +121,7 @@ class _LautiAppState extends State<LautiApp> with WidgetsBindingObserver {
     }
     if (state == AppLifecycleState.resumed) {
       unawaited(CouplingService.instance?.refresh());
+      unawaited(NfcFactory.getInstance().restart());
     }
   }
 

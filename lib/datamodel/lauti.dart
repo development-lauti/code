@@ -265,10 +265,16 @@ abstract class Nfc {
   Future<bool> isAvailable();
   void registerListener(void Function(String cardId) callback);
   void unregisterListener();
+
+  /// Re-arms tag scanning. Called on every app resume: Android drops reader
+  /// mode when the activity pauses (e.g. screen off) and doesn't reliably
+  /// restore it.
+  Future<void> restart();
 }
 
 class _NfcImpl implements Nfc {
   void Function(String cardId)? _callback;
+  Future<void>? _restarting;
 
   _NfcImpl() {
     _startNFCListener();
@@ -323,6 +329,24 @@ class _NfcImpl implements Nfc {
   void unregisterListener() {
     _callback = null;
   }
+
+  @override
+  Future<void> restart() {
+    return _restarting ??= _restart().whenComplete(() => _restarting = null);
+  }
+
+  Future<void> _restart() async {
+    try {
+      await NfcManager.instance.stopSession();
+    } catch (_) {
+      // No session running (e.g. NFC was off at startup).
+    }
+    try {
+      await _startNFCListener();
+    } catch (_) {
+      // Activity not resumed yet or NFC unavailable; next resume retries.
+    }
+  }
 }
 
 class NfcFactory {
@@ -361,4 +385,7 @@ class NfcLinuxImpl implements Nfc {
   void unregisterListener() {
     _callback = null;
   }
+
+  @override
+  Future<void> restart() async {}
 }
