@@ -3,6 +3,7 @@ import 'dart:core';
 
 import 'package:flutter/material.dart';
 import 'package:lauti/card_id_settings.dart';
+import 'package:lauti/datamodel/lauti_audio.dart';
 import 'package:lauti/datamodel/enums.dart';
 import 'package:lauti/datamodel/lauti_media.dart';
 import 'package:lauti/datamodel/lauti_playlist.dart';
@@ -122,6 +123,7 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
       unawaited(media.refreshSubsonicInfoIfMissing());
       unawaited(media.refreshRssInfoIfMissing());
       unawaited(media.refreshLocalCoverIfMissing());
+      unawaited(media.refreshLocalTitleIfMissing());
     }
   }
 
@@ -143,8 +145,7 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
 
   void _play() {
     final card = widget._card;
-    card.set.lauti.audio
-        .playPlaylist(card.playlist, volume: card.set.maxVolume);
+    card.set.previewCard(card.cardId);
   }
 
   /// Tapping the row plays the card; the chevron area on the right opens its
@@ -161,8 +162,11 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
     // playlist with any podcast shows no total.
     final hasPodcast = media.any((m) => m.type == LautiMediaType.rss);
     final String details;
+    // A card holding just one podcast also shows its latest/random icon.
+    IconData? rssOptionIcon;
     if (trackCount == 1 && hasPodcast) {
       details = l10n.textRssFeedShort;
+      rssOptionIcon = media.first.rssOption.icon;
     } else {
       final total =
           media.fold<double>(0, (sum, m) => sum + m.durationInSeconds);
@@ -172,8 +176,33 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
       ].join(' · ');
     }
     final name = card.playlist.name;
+    return ValueListenableBuilder<NowPlaying?>(
+      valueListenable: card.set.lauti.audio.nowPlaying,
+      builder: (context, nowPlaying, _) => _buildRow(
+          context, nowPlaying?.playlistId == card.playlist.playlistId,
+          hasMedia: hasMedia,
+          name: name,
+          details: details,
+          rssOptionIcon: rssOptionIcon),
+    );
+  }
+
+  Widget _buildRow(BuildContext context, bool playing,
+      {required bool hasMedia,
+      required String name,
+      required String details,
+      IconData? rssOptionIcon}) {
+    final card = widget._card;
+    final l10n = AppLocalizations.of(context)!;
+    final optionIcon = [
+      if (rssOptionIcon != null) ...[
+        const Text(' · '),
+        Icon(rssOptionIcon, size: 12),
+      ],
+    ];
     return LautiListRow(
       avatarId: card.cardId,
+      playing: playing,
       coverArtId: card.playlist.singleAlbumCoverArtId,
       onTap: hasMedia ? _play : () => _navigateToPlaylist(context),
       content: Expanded(
@@ -204,9 +233,18 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        ...optionIcon,
                       ],
                     )
-                  : Text(details, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  : Row(
+                      children: [
+                        Flexible(
+                          child: Text(details,
+                              maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
+                        ...optionIcon,
+                      ],
+                    ),
             ),
           ],
         ),

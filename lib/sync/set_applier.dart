@@ -217,6 +217,7 @@ class SetApplier {
           rssOption: m.rssOption,
           albumId: m.albumId,
           coverArtId: m.coverArtId,
+          artist: m.artist,
         ));
       }
     }

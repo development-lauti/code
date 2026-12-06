@@ -11,6 +11,8 @@ F-Droid builds from the **public** repo https://github.com/development-lauti/cod
 3. `scripts/github_release.sh ../lauti-public v1.0.1` builds the three F-Droid-flavor APKs (per ABI, release key, versionCodes 1000/2000/4000 + build number) from that tag in a scratch clone, checks the signing certificate and publishes them as a GitHub release (needs `gh` logged in as limonaturan). Obtainium users update from these; the README links to it.
 4. Once the F-Droid MR is merged: F-Droid's bot sees the new tag (`UpdateCheckMode: Tags`) and adds the build to the recipe on its own (`AutoUpdateMode: Version`). Allow a few days.
 
+**Online podcast search:** the Podcast Index key and secret live only in the private `secrets/podcast_index.json` and are never exported. F-Droid's own builds therefore have no online podcast search (the sheet then only suggests feeds the user added). The GitHub release APKs do have it: `github_release.sh` passes the file with `--dart-define-from-file`.
+
 ## Build locally like F-Droid
 
 ```bash

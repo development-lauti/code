@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lauti/storage/default_feeds.dart';
 import 'package:lauti/storage/lauti_db.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -130,7 +129,7 @@ void main() {
     }
   });
 
-  test('v3 database upgrades to v4 with a seeded lauti_feeds table', () async {
+  test('v3 database upgrades to v4 with a lauti_feeds table', () async {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
 
@@ -157,7 +156,6 @@ void main() {
           onUpgrade: (db, oldVersion, newVersion) async {
             if (oldVersion < 4) {
               await LautiDb.createFeedsTable(db);
-              await LautiDb.seedDefaultFeeds(db);
             }
           },
         ),
@@ -167,9 +165,7 @@ void main() {
           "SELECT name FROM sqlite_master WHERE type='table' AND name='lauti_feeds'");
       expect(tables, isNotEmpty);
 
-      final rows = await upgraded.query('lauti_feeds');
-      expect(rows.length, kDefaultPodcastFeeds.length);
-      expect(rows.every((r) => r['is_seed'] == 1), isTrue);
+      expect(await upgraded.query('lauti_feeds'), isEmpty);
 
       await upgraded.close();
     } finally {
@@ -238,7 +234,7 @@ void main() {
 
   group('Feature: upgrading from every shipped schema with the real migration',
       () {
-    for (final oldVersion in [1, 2, 3, 4, 5, 6, 7, 8]) {
+    for (final oldVersion in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
       test(
           'Scenario: a v$oldVersion database keeps its data and reaches '
           'v${LautiDb.currentVersion}',
@@ -259,6 +255,7 @@ void main() {
           expect(media.single['url'], '/old.mp3');
           expect(media.single['album_id'], '');
           expect(media.single['cover_art_id'], '');
+          expect(media.single['artist'], ''); // v10
           // v9: playlists play once from the top until changed.
           final playlist = (await db.query('lauti_playlists')).single;
           expect(playlist['play_mode'], 'all');
@@ -268,9 +265,10 @@ void main() {
           final history = await db.query('lauti_history');
           expect(history.single['playlist_name'], 'Old story');
           expect(history.single['content_signature'], '');
-          // Default podcast feeds are seeded exactly once.
+          // v11: the old curated podcast rows are gone, the user's own stay.
           final feeds = await db.query('lauti_feeds');
-          expect(feeds.length, kDefaultPodcastFeeds.length);
+          expect(feeds.map((r) => r['url']),
+              oldVersion >= 4 ? ['https://example.com/mine.xml'] : isEmpty);
           // Couplings made with v6/v7 keep working; earlier ones have none.
           final couplings = await db.query('lauti_couplings');
           if (oldVersion < 6) {
@@ -304,7 +302,7 @@ void main() {
         final second = await LautiDb.openFileForTest(path);
 
         final feeds = await second.query('lauti_feeds');
-        expect(feeds.length, kDefaultPodcastFeeds.length + 1);
+        expect(feeds.length, 1);
         await second.close();
       } finally {
         await dir.delete(recursive: true);
@@ -388,6 +386,7 @@ Future<void> _createOldDb(String path, int version) async {
             sort TEXT NOT NULL DEFAULT 'inOrder',
             play_mode TEXT NOT NULL DEFAULT 'all'
           )''');
+        if (version >= 9) await LautiDb.addPlaylistResumeColumns(db);
         await db.execute('''
           CREATE TABLE lauti_media (
             media_id INTEGER NOT NULL,
@@ -412,9 +411,23 @@ Future<void> _createOldDb(String path, int version) async {
           )''');
         if (version >= 4) {
           await LautiDb.createFeedsTable(db);
-          await LautiDb.seedDefaultFeeds(db);
+          // A row of the curated list that v4–v10 seeded, and one of the
+          // user's own.
+          await db.insert('lauti_feeds', {
+            'url': 'https://www.kakadu.de/kakadu-104.xml',
+            'name': 'Kakadu',
+            'is_seed': 1,
+            'added_at': DateTime.utc(2000).toIso8601String(),
+          });
+          await db.insert('lauti_feeds', {
+            'url': 'https://example.com/mine.xml',
+            'name': 'Mine',
+            'is_seed': 0,
+            'added_at': DateTime(2026).toIso8601String(),
+          });
         }
         if (version >= 5) await LautiDb.addMediaAlbumColumns(db);
+        if (version >= 10) await LautiDb.addMediaArtistColumn(db);
         if (version >= 6) {
           // The v6 tables, before v7 added two coupling columns.
           await db.execute('''

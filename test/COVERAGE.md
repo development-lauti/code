@@ -53,7 +53,6 @@ platform glue marked `coverage:ignore-file`).
 | `lib/relative_time_util.dart` | 8 | 0% |
 | `lib/rss_parser.dart` | 77 | 31% |
 | `lib/stats/stats_service.dart` | 34 | 100% |
-| `lib/storage/default_feeds.dart` | 1 | 100% |
 | `lib/storage/lauti_db.dart` | 56 | 62% |
 | `lib/storage/lauti_repository.dart` | 211 | 75% |
 | `lib/support/support_service.dart` | 68 | 0% |

@@ -67,7 +67,13 @@
   "textLatestShort": "latest",
   "textRandomShort": "random",
   "textEnterUrl": "Enter the podcast URL (RSS feed)",
-  "textRssTitleHint": "Podcast name",
+  "textRssTitleHint": "Search podcasts by title",
+  "textRssKnownHeader": "Added before",
+  "@textRssKnownHeader": {
+    "description": "Add-podcast sheet: header above podcasts the user added earlier"
+  },
+  "textRssOnlineResultsHeader": "Found online",
+  "textRssOnlineSearchUnavailable": "Online search not available",
   "adviceRssLaw": "Please make sure that you are legally allowed to play the contents of this podcast. By adding it, you confirm that you hold all necessary rights.",
   "passwordNotSet": "Please first set a password for Kids Mode: Menu → Settings → Kids Mode Password.",
   "textCloneSet": "Clone Set",
@@ -85,6 +91,7 @@
   "diffHour": "{input} h ago",
   "diffDay": "{input} d ago",
   "historyEmpty": "No media has been played yet.",
+  "historyNothingThisWeek": "Nothing has been played this week so far.",
   "historyDescription": "Recently played playlists:",
   "unnamedPlaylist": "Unnamed Playlist",
   "labelMaxVolume": "Maximum Volume",

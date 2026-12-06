@@ -61,7 +61,7 @@ history (recent, pruned to 50), `Lauti.setMode`, NFC unavailable. Gap-fill in ex
 
 ### Step 2 – Persistence & import/export (`lib/storage/*`, `lib/export_import/*`)
 Scenarios: everything created in-app survives restart (reload `Lauti.initialize()`), cascading deletes,
-migrations from each old schema (extend `lauti_db_migration_test`), default feeds seeding, export → import round-trip
+migrations from each old schema (extend `lauti_db_migration_test`), removal of the old default feeds (v11), export → import round-trip
 (including music-server items triggering `cacheAll`), malformed import file rejected without data loss.
 
 ### Step 3 – Networking services (`lib/navidrome/*`, `lib/rss_parser.dart`, `lib/support/*`)

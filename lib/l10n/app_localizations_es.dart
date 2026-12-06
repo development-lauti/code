@@ -215,7 +215,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get textEnterUrl => 'Introduce la URL del podcast (feed RSS)';
 
   @override
-  String get textRssTitleHint => 'Nombre del podcast';
+  String get textRssTitleHint => 'Buscar podcasts por título';
+
+  @override
+  String get textRssKnownHeader => 'Añadidos antes';
+
+  @override
+  String get textRssOnlineResultsHeader => 'Encontrados en línea';
+
+  @override
+  String get textRssOnlineSearchUnavailable =>
+      'Búsqueda en línea no disponible';
 
   @override
   String get adviceRssLaw =>
@@ -278,6 +288,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyEmpty => 'Aún no se ha reproducido nada.';
+
+  @override
+  String get historyNothingThisWeek =>
+      'Esta semana aún no se ha reproducido nada.';
 
   @override
   String get historyDescription => 'Listas reproducidas recientemente:';

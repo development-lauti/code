@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lauti/datamodel/enums.dart';
 import 'package:lauti/card_id_settings.dart';
 import 'package:lauti/features.dart';
 import 'package:lauti/datamodel/lauti.dart';
@@ -102,6 +103,23 @@ void main() {
       expect(find.byIcon(Icons.chevron_right), findsOneWidget);
     });
 
+    testWidgets('Scenario: a playing card shows the play indicator',
+        (tester) async {
+      final audio = ControllableFakeLautiAudio();
+      h.audio = audio;
+      await givenCardWithMedia(tester);
+      expect(find.byType(PlayingIndicator), findsNothing);
+
+      await tester.tap(find.text('Bedtime'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PlayingIndicator), findsOneWidget);
+
+      // Stopped, paused or finished.
+      audio.nowPlaying.value = null;
+      await tester.pumpAndSettle();
+      expect(find.byType(PlayingIndicator), findsNothing);
+    });
+
     testWidgets('Scenario: the card ID is hidden by default', (tester) async {
       await givenCardWithMedia(tester);
 
@@ -153,6 +171,26 @@ void main() {
       expect(audio.playPlaylistCalls, 1);
       expect(audio.lastVolume, 0.4);
       expect(find.byType(PlaylistWidget), findsNothing);
+    });
+
+    testWidgets(
+        'Scenario: tapping the playing card plings; a quick second tap '
+        'restarts it', (tester) async {
+      final audio = ControllableFakeLautiAudio();
+      h.audio = audio;
+      await givenCardWithMedia(tester);
+
+      await tester.tap(find.text('Bedtime'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bedtime'));
+      await tester.pumpAndSettle();
+      expect(audio.playPlaylistCalls, 1);
+      expect(audio.playPlingCalls, 1);
+
+      await tester.tap(find.text('Bedtime'));
+      await tester.pumpAndSettle();
+      expect(audio.playPlaylistCalls, 2);
+      expect(audio.lastFromStart, isTrue);
     });
 
     testWidgets('Scenario: the chevron area opens the playlist without playing',
@@ -214,6 +252,37 @@ void main() {
 
       expect(find.text('Podcast'), findsOneWidget);
       expect(find.text('00:00'), findsNothing);
+    });
+
+    testWidgets('Scenario: a card with a single podcast shows its play option',
+        (tester) async {
+      final lauti = await givenLauti(tester, cards: ['card-1']);
+      await real(tester, () {
+        final p = lauti.currentSet.cards.first.playlist;
+        p.createMedia()
+          ..setRssForTest('')
+          ..rssOption = LautiRssOption.random;
+        p.name = 'News';
+      });
+      await pumpLauti(tester, LautiCardPage(lauti: lauti));
+
+      expect(find.byIcon(Icons.casino), findsOneWidget);
+    });
+
+    testWidgets('Scenario: a podcast mixed with other media shows no option icon',
+        (tester) async {
+      final lauti = await givenLauti(tester, cards: ['card-1']);
+      await real(tester, () {
+        final p = lauti.currentSet.cards.first.playlist;
+        p.createMedia()
+          ..setRssForTest('')
+          ..rssOption = LautiRssOption.random;
+        aLocalMedia(p, url: '/music/a.mp3');
+        p.name = 'Mixed';
+      });
+      await pumpLauti(tester, LautiCardPage(lauti: lauti));
+
+      expect(find.byIcon(Icons.casino), findsNothing);
     });
 
     testWidgets(
@@ -378,6 +447,46 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('Scenario: podcast rows show whether they play latest or random',
+        (tester) async {
+      await givenEditor(tester, seed: (p) {
+        p.createMedia()
+          ..setRssForTest('')
+          ..rssOption = LautiRssOption.latest;
+        p.createMedia()
+          ..setRssForTest('')
+          ..rssOption = LautiRssOption.random;
+      });
+
+      expect(find.byIcon(Icons.new_releases), findsOneWidget);
+      expect(find.byIcon(Icons.casino), findsOneWidget);
+      expect(find.text('latest'), findsNothing);
+    });
+
+    testWidgets('Scenario: a renamed title is kept without pressing Enter',
+        (tester) async {
+      final playlist = await givenEditor(tester);
+
+      await tester.enterText(find.byType(TextField), 'Bedtime');
+      await tester.pump();
+      // Leaving the page saves the title without Enter or focus change.
+      await tester.pumpWidget(const SizedBox());
+
+      expect(playlist.name, 'Bedtime');
+    });
+
+    testWidgets('Scenario: a renamed title is saved when the field loses focus',
+        (tester) async {
+      final playlist = await givenEditor(tester);
+
+      await tester.enterText(find.byType(TextField), 'Morning');
+      await tester.pump();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+
+      expect(playlist.name, 'Morning');
+    });
+
     testWidgets('Scenario: the speed dial offers local, podcast and record',
         (tester) async {
       await givenEditor(tester);
@@ -503,6 +612,36 @@ void main() {
       expect(audio.lastPlaylist, same(playlist));
       expect(audio.lastStartMedia, same(playlist.media[1]));
       expect(audio.lastVolume, playlist.card.set.maxVolume);
+    });
+
+    testWidgets('Scenario: only the playing item shows the play indicator',
+        (tester) async {
+      final audio = ControllableFakeLautiAudio();
+      h.audio = audio;
+      final playlist = await givenTwoItems(tester);
+      expect(find.byType(PlayingIndicator), findsNothing);
+
+      await tester.tap(find.text('Beta'));
+      await tester.pumpAndSettle();
+      Finder indicatorIn(String name) => find.descendant(
+          of: find.ancestor(
+              of: find.text(name), matching: find.byType(LautiMediaWidget)),
+          matching: find.byType(PlayingIndicator));
+      expect(indicatorIn('Beta'), findsOneWidget);
+      expect(indicatorIn('Alpha'), findsNothing);
+
+      // The next track starts.
+      audio.nowPlaying.value = (
+        playlistId: playlist.playlistId,
+        mediaId: playlist.media[0].mediaId
+      );
+      await tester.pumpAndSettle();
+      expect(indicatorIn('Alpha'), findsOneWidget);
+      expect(indicatorIn('Beta'), findsNothing);
+
+      audio.nowPlaying.value = null;
+      await tester.pumpAndSettle();
+      expect(find.byType(PlayingIndicator), findsNothing);
     });
 
     testWidgets('Scenario: swiping an item right does not play it',

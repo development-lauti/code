@@ -7,9 +7,9 @@ How the app is built (domain model, storage, audio, NFC, music server, UI) is de
 ## Commands
 
 ```bash
-flutter run                                    # Run on connected Android device
-flutter run -d linux                           # Run on Linux desktop (no Android needed)
-flutter build apk                              # Build release APK (play flavor, the default)
+flutter run --dart-define-from-file=secrets/podcast_index.json            # Run on connected Android device
+flutter run -d linux --dart-define-from-file=secrets/podcast_index.json   # Run on Linux desktop (no Android needed)
+flutter build apk --dart-define-from-file=secrets/podcast_index.json      # Build release APK (play flavor, the default)
 scripts/fdroid_prepare.sh && flutter build apk --flavor fdroid  # F-Droid build; prepare script edits the tree, use a scratch clone
 scripts/export_public.sh ../lauti-public v1.0.1             # Export HEAD as one commit to the public GitHub repo (see below)
 scripts/github_release.sh ../lauti-public v1.0.1           # After pushing the tag: per-ABI F-Droid APKs as a GitHub release (Obtainium)
@@ -44,6 +44,7 @@ Details: "Build flavors" in `docs/ARCHITECTURE.md`, release and F-Droid steps in
 - **Versioning:** bump **both** parts of `version:` per release (e.g. `1.0.1+58`). F-Droid finds releases by tag `v<versionName>`, so a version name must never repeat. Add `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt` for each release.
 - **Two repos:** `origin` is the private Gitea (full history). The public repo is `github.com/development-lauti/code` (GPL-3.0-or-later), local clone `../lauti-public`. Publish only via `scripts/export_public.sh ../lauti-public v<versionName>` (one squashed commit per release, author `Peter Schuch <limonaturan@gmail.com>`), then `git -C ../lauti-public push origin main --tags`. Never push the private history to GitHub: it has a work email in it. `development-lauti/lauti` is the website, not the code.
 - **Store listing for F-Droid** lives in `fastlane/metadata/android/` (texts, icon, screenshots, feature graphic). The fdroiddata recipe, the submission (fork `gitlab.com/limonaturan/fdroiddata`, branch `com.limonaturan.lauti`) and how to update it are in `docs/fdroid.md` → "Submission"; re-check the recipe with `fdroid lint` after changing it.
+- **Podcast Index key/secret** live only in `secrets/podcast_index.json`: committed to the private repo, excluded by `export_public.sh` (which also aborts if one of its values shows up in the export). Never put them in source. Builds without `--dart-define-from-file=secrets/podcast_index.json` (incl. F-Droid) have no online podcast search.
 - **Don't commit build output.** `android/app/.cxx/` and the vendored plugin's `build/` are gitignored; they leak local paths into the public repo.
 
 ## Testing

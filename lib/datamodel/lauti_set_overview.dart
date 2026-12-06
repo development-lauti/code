@@ -145,6 +145,7 @@ class LautiSetOverview {
           rssOption: m.rssOption,
           albumId: m.albumId,
           coverArtId: m.coverArtId,
+          artist: m.artist,
         ));
       }
     }
@@ -196,6 +197,7 @@ class LautiSetOverview {
           rssOption: m.rssOption,
           albumId: m.albumId,
           coverArtId: m.coverArtId,
+          artist: m.artist,
         ));
       }
     }
@@ -306,6 +308,7 @@ class LautiSetOverviewWidgetState extends State<LautiSetOverviewWidget> {
               media.refreshSubsonicInfoIfMissing(),
               media.refreshRssInfoIfMissing(),
               media.refreshLocalCoverIfMissing(),
+              media.refreshLocalTitleIfMissing(),
             ],
     ];
     unawaited(Future.wait(backfills)
@@ -455,6 +458,20 @@ class _LautiSetOverviewItemWidgetState
           ],
         ),
       ),
+      // Same spacing as a card row without audio, so the chevrons line up;
+      // the whole row opens the set, so there's no divider.
+      trailing: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(width: 12),
+          SwipeRevealFade(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [SizedBox(width: 8), RowChevron()],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -507,9 +524,7 @@ class LautiSetPageWidget extends StatelessWidget {
                             () => _moveToCards(context)),
                       ],
                       sharing: [
-                        LautiMenuEntry(
-                            Icons.share_outlined,
-                            l10n.textShareSet,
+                        LautiMenuEntry(Icons.share_outlined, l10n.textShareSet,
                             () => LautiExporter.exportSet(lauti.currentSet)),
                         ...couplingMenuEntries(context, lauti.currentSet.setId),
                       ],

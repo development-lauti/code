@@ -17,9 +17,11 @@ import 'video_harness.dart';
 
 const newCard = '04:3b:7e:51';
 
-/// What the user types and picks, per language. The podcast is a built-in
-/// feed of that language (lib/storage/default_feeds.dart); [serverSearch]
-/// and [serverSong] are on Navidrome's demo server.
+/// What the user types and picks, per language. The podcast is found with
+/// the sheet's online search (Podcast Index: needs network and the API key in
+/// lib/podcast_search/podcast_index_credentials.dart), picked by the title
+/// it shows there; [serverSearch] and [serverSong] are on Navidrome's demo
+/// server.
 typedef JourneyTexts = ({
   String song,
   String feedSearch,
@@ -31,7 +33,7 @@ typedef JourneyTexts = ({
 const journeyTexts = <String, JourneyTexts>{
   'en': (
     song: 'Good Morning Song',
-    feedSearch: 'Circle',
+    feedSearch: 'Circle Round',
     feedTitle: 'Circle Round',
     serverSearch: 'rain',
     serverSong: 'Caught in the Rain',
@@ -53,7 +55,7 @@ const journeyTexts = <String, JourneyTexts>{
   'fr': (
     song: 'Chanson du matin',
     feedSearch: 'Oli',
-    feedTitle: 'Une histoire et… Oli',
+    feedTitle: 'Une histoire et... Oli',
     serverSearch: 'rain',
     serverSong: 'Caught in the Rain',
   ),
@@ -129,7 +131,7 @@ void main() {
     await j.tap(
         'pick_feed',
         find.descendant(
-            of: find.byType(ListTile), matching: find.text(texts.feedTitle)),
+            of: find.byType(ListTile), matching: find.text(texts.feedTitle)).first,
         after: const Duration(seconds: 2));
     await j.tap('random', find.text(l10n.textRandomShort),
         after: const Duration(seconds: 5));

@@ -316,35 +316,57 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
     setState(() {});
   }
 
+  late final TextEditingController _titleController =
+      TextEditingController(text: widget.playlist.name);
+  final FocusNode _titleFocus = FocusNode();
+
   void _onModify() {
-    if (mounted) {
-      setState(() {});
+    if (!mounted) return;
+    // Follow outside renames (e.g. sync) unless the user is typing.
+    if (!_titleFocus.hasFocus &&
+        _titleController.text != widget.playlist.name) {
+      _titleController.text = widget.playlist.name;
     }
+    setState(() {});
+  }
+
+  /// Saves the title without needing Enter: on focus loss and on leaving.
+  void _saveTitle() {
+    final name = _titleController.text;
+    if (name != widget.playlist.name) widget.playlist.name = name;
+  }
+
+  void _onTitleFocusChange() {
+    if (!_titleFocus.hasFocus) _saveTitle();
   }
 
   @override
   void initState() {
     super.initState();
     widget.playlist.onModify(_onModify);
+    _titleFocus.addListener(_onTitleFocusChange);
   }
 
   @override
   void dispose() {
     widget.playlist.offModify(_onModify);
+    _saveTitle();
+    _titleFocus.dispose();
+    _titleController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    TextEditingController titleController =
-        TextEditingController(text: widget.playlist.name);
     final visibleMedia = widget.playlist.media
         .where((m) => !_pendingDeleteMediaIds.contains(m.mediaId))
         .toList();
     return Scaffold(
       appBar: LautiAppBar(
         title: TextField(
-          controller: titleController,
+          controller: _titleController,
+          focusNode: _titleFocus,
+          onTapOutside: (_) => _titleFocus.unfocus(),
           decoration: InputDecoration(
             border: InputBorder.none,
             hintText: AppLocalizations.of(context)!.hintNewPlaylist,
@@ -353,11 +375,7 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),
-          onSubmitted: (newName) {
-            setState(() {
-              widget.playlist.name = newName;
-            });
-          },
+          onSubmitted: (_) => _saveTitle(),
         ),
       ),
       floatingActionButton: LautiSpeedDial(playlist: widget.playlist),
@@ -388,6 +406,7 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
                   },
                   child: LautiMediaWidget(
                     media: media,
+                    nowPlaying: widget.playlist.card.set.lauti.audio.nowPlaying,
                     onTap: () {
                       final card = widget.playlist.card;
                       card.set.lauti.audio.playPlaylist(
@@ -739,7 +758,7 @@ class _LautiSpeedDialState extends State<LautiSpeedDial> {
             .showSnackBar(context);
       }
       // The feed didn't resolve — drop it from the suggestions so a dead link
-      // (curated seed included) stops being offered.
+      // stops being offered.
       unawaited(LautiRepository.instance.deleteFeed(media.url));
     } else {
       // A title the user typed (or edited away from a suggestion) in the

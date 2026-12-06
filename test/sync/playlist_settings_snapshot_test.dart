@@ -44,4 +44,32 @@ void main() {
       expect(card(resume: true).signature, isNot(base));
     });
   });
+
+  group('Feature: coupled sets carry the music server artist', () {
+    test('Scenario: the artist round-trips and leaves the signature alone',
+        () {
+      const song = SnapshotMedia(
+          position: 0,
+          type: LautiMediaType.subsonic,
+          url: 's1',
+          artist: 'Rolf Zuckowski');
+      final back = SnapshotMedia.fromJson(song.toJson(), 0);
+      expect(back.artist, 'Rolf Zuckowski');
+
+      SnapshotCard card(SnapshotMedia m) =>
+          SnapshotCard(cardId: 'c1', lastAttached: DateTime(2026), media: [m]);
+      expect(card(song).signature,
+          card(const SnapshotMedia(
+                  position: 0, type: LautiMediaType.subsonic, url: 's1'))
+              .signature);
+    });
+
+    test('Scenario: snapshots from older versions have no artist', () {
+      final json = const SnapshotMedia(
+              position: 0, type: LautiMediaType.subsonic, url: 's1')
+          .toJson();
+      expect(json.containsKey('artist'), isFalse);
+      expect(SnapshotMedia.fromJson(json, 0).artist, '');
+    });
+  });
 }

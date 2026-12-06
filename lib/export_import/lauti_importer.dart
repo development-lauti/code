@@ -130,6 +130,7 @@ class LautiImporter {
           ),
           albumId: m['albumId'] as String? ?? '',
           coverArtId: m['coverArtId'] as String? ?? '',
+          artist: m['artist'] as String? ?? '',
         ));
       }
     }

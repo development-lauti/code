@@ -235,7 +235,12 @@ void main() {
       final info = await _withServer((r) async {
         uri = r.url;
         return _json(_ok({
-          'song': {'duration': 200, 'albumId': 'al9', 'coverArt': 'al-9'}
+          'song': {
+            'duration': 200,
+            'albumId': 'al9',
+            'coverArt': 'al-9',
+            'artist': 'Rolf Zuckowski'
+          }
         }));
       }, () => service.fetchSongInfo('s9'));
 
@@ -245,6 +250,7 @@ void main() {
       expect(info!.duration, 200);
       expect(info.albumId, 'al9');
       expect(info.coverArt, 'al-9');
+      expect(info.artist, 'Rolf Zuckowski');
     });
 
     test('Scenario: sparse song, failed status, HTTP error, offline → '
@@ -255,6 +261,7 @@ void main() {
           () => service.fetchSongInfo('s'));
       expect(sparse!.duration, 0);
       expect(sparse.albumId, '');
+      expect(sparse.artist, '');
 
       final bad = <Future<http.Response> Function(http.Request)>[
         (r) async => _json(_ok({})), // no song

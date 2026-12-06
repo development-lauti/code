@@ -91,7 +91,11 @@ class CustomRssFeed {
   }
 
   /// Get latest episode URL (newest pubDate first)
-  Future<String?> getLatestEpisodeUrl() async {
+  Future<String?> getLatestEpisodeUrl() async =>
+      (await getLatestEpisode())?.enclosureUrl;
+
+  /// The newest episode (by pubDate), or null for an empty feed.
+  Future<RssItem?> getLatestEpisode() async {
     final items = await _fetchItems();
     if (items.isEmpty) return null;
 
@@ -101,17 +105,18 @@ class CustomRssFeed {
       return bDate.compareTo(aDate);
     });
 
-    return items.first.enclosureUrl;
+    return items.first;
   }
 
   /// Get a random episode URL
-  Future<String?> getRandomEpisodeUrl() async {
+  Future<String?> getRandomEpisodeUrl() async =>
+      (await getRandomEpisode())?.enclosureUrl;
+
+  /// A random episode, or null for an empty feed.
+  Future<RssItem?> getRandomEpisode() async {
     final items = await _fetchItems();
     if (items.isEmpty) return null;
-
-    final random = Random();
-    final randomIndex = random.nextInt(items.length);
-    return items[randomIndex].enclosureUrl;
+    return items[Random().nextInt(items.length)];
   }
 
   /// Load feed title asynchronously

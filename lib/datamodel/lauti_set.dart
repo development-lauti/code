@@ -170,28 +170,8 @@ class LautiSet {
     }
 
     final now = DateTime.now();
-    final isSameCardAlreadyPlaying =
-        _currentlyPlayingCardId == cardId && lauti.audio.isPlaying();
-
-    if (isSameCardAlreadyPlaying) {
-      // Only a quick re-attach that follows an earlier pling counts as a
-      // deliberate double-tap-to-restart. A re-attach that follows the
-      // initial start (no pling yet) always just plings, no matter how
-      // soon it happens — that's not a double-tap, the song just started.
-      final isDoubleTap = _lastPlingAt != null &&
-          now.difference(_lastPlingAt!) < _restartWindow;
-      if (!isDoubleTap) {
-        _lastPlingAt = now;
-        lauti.audio.playPling();
-        return;
-      }
-      _lastPlingAt = null;
-    } else {
-      _lastPlingAt = null;
-    }
-    // A double-tap restarts the playlist from the top, even one that
-    // continues where it stopped.
-    final restart = isSameCardAlreadyPlaying;
+    final restart = _isPlaying(cardId);
+    if (_plingInsteadOfPlay(cardId, now)) return;
 
     LautiCard card = cards[indexOfCard];
     card.lastAttached = now;
@@ -204,6 +184,44 @@ class LautiSet {
     lauti.audio
         .playPlaylist(card.playlist, volume: _maxVolume, fromStart: restart);
     _raiseOnModified();
+  }
+
+  /// Parent preview of [cardId] (tap on a row in the Cards list): plays at
+  /// the set volume without counting a play or touching the history. Tapping
+  /// the playing card behaves like re-attaching it in Kids Mode: a pling,
+  /// and a quick second tap restarts it from the top.
+  void previewCard(String cardId) {
+    final index = cards.indexWhere((c) => c.cardId == cardId);
+    if (index == -1) return;
+    final restart = _isPlaying(cardId);
+    if (_plingInsteadOfPlay(cardId, DateTime.now())) return;
+    _currentlyPlayingCardId = cardId;
+    lauti.audio.playPlaylist(cards[index].playlist,
+        volume: _maxVolume, fromStart: restart);
+  }
+
+  bool _isPlaying(String cardId) =>
+      _currentlyPlayingCardId == cardId && lauti.audio.isPlaying();
+
+  /// True (and plings) when [cardId] is already playing and this isn't a
+  /// quick follow-up to an earlier pling. Only a quick re-attach that
+  /// follows a pling counts as a deliberate double-tap-to-restart; one that
+  /// follows the initial start (no pling yet) always just plings, no matter
+  /// how soon it happens: the song just started.
+  bool _plingInsteadOfPlay(String cardId, DateTime now) {
+    if (!_isPlaying(cardId)) {
+      _lastPlingAt = null;
+      return false;
+    }
+    final isDoubleTap = _lastPlingAt != null &&
+        now.difference(_lastPlingAt!) < _restartWindow;
+    if (isDoubleTap) {
+      _lastPlingAt = null;
+      return false;
+    }
+    _lastPlingAt = now;
+    lauti.audio.playPling();
+    return true;
   }
 
   void _raiseOnModified() {

@@ -62,7 +62,8 @@ Future<void> _seedSet(String setId,
       url: 'song-42',
       name: 'Song',
       albumId: 'alb-1',
-      coverArtId: 'cover-1'));
+      coverArtId: 'cover-1',
+      artist: 'Rolf Zuckowski'));
 }
 
 void main() {
@@ -164,6 +165,7 @@ void main() {
       expect(media[1].coverArtId, 'https://example.com/cover.jpg');
       expect(media[2].url, 'song-42');
       expect(media[2].albumId, 'alb-1');
+      expect(media[2].artist, 'Rolf Zuckowski');
       expect(media[2].coverArtId, 'cover-1');
     });
 

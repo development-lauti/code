@@ -85,8 +85,18 @@ class LautiEmptyState extends StatelessWidget {
   final String imageAsset;
   final String? message;
   final Widget? child;
+
+  /// Pinned at the top, e.g. the History tab's lifetime stats. The image
+  /// keeps the position it has without a header; if it would run into the
+  /// header there, it is left out.
+  final Widget? header;
+
   const LautiEmptyState(
-      {super.key, required this.imageAsset, this.message, this.child});
+      {super.key,
+      required this.imageAsset,
+      this.message,
+      this.child,
+      this.header});
 
   // Visual whitespace to leave above the FAB (and, when there's a child,
   // between the message and the child, so the two gaps match).
@@ -99,34 +109,82 @@ class LautiEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final showImage = Theme.of(context).brightness != Brightness.dark;
+    return CustomMultiChildLayout(
+      delegate: _EmptyStateLayout(),
       children: [
-        Expanded(
-          child: Center(
-            child: Theme.of(context).brightness == Brightness.dark
-                ? const SizedBox.shrink()
-                : FractionallySizedBox(
-                    widthFactor: 0.6,
-                    heightFactor: 0.6,
-                    child: Image.asset(imageAsset, fit: BoxFit.contain),
-                  ),
+        if (header != null)
+          LayoutId(id: _EmptyStateSlot.header, child: header!),
+        if (showImage)
+          LayoutId(
+            id: _EmptyStateSlot.image,
+            child: Image.asset(imageAsset, fit: BoxFit.contain),
           ),
-        ),
-        Padding(
-          padding:
-              const EdgeInsets.only(bottom: _bottomGap, left: 24, right: 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (message != null) Text(message!, textAlign: TextAlign.center),
-              if (child != null) const SizedBox(height: _fabGap),
-              if (child != null) child!,
-            ],
+        LayoutId(
+          id: _EmptyStateSlot.message,
+          child: Padding(
+            padding:
+                const EdgeInsets.only(bottom: _bottomGap, left: 24, right: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (message != null)
+                  Text(message!, textAlign: TextAlign.center),
+                if (child != null) const SizedBox(height: _fabGap),
+                if (child != null) child!,
+              ],
+            ),
           ),
         ),
       ],
     );
   }
+}
+
+enum _EmptyStateSlot { header, image, message }
+
+/// Lays out [LautiEmptyState]: the message block at the bottom, the header
+/// (if any) at the top, and the image box (60 % of the width and of the
+/// height above the message) centred in the space above the message — the
+/// same place with or without a header. On small screens the image is left
+/// out (laid out at zero size): when its box would be shorter than
+/// [minImageHeight], or start within [_minGap] of the header's bottom.
+class _EmptyStateLayout extends MultiChildLayoutDelegate {
+  static const double imageFactor = 0.6;
+  static const double minImageHeight = 120;
+  static const double _minGap = 8;
+
+  @override
+  void performLayout(Size size) {
+    // As in a Column: full width at most, as tall as it wants.
+    final message = layoutChild(
+        _EmptyStateSlot.message, BoxConstraints(maxWidth: size.width));
+    final messageTop = size.height - message.height;
+    positionChild(_EmptyStateSlot.message,
+        Offset((size.width - message.width) / 2, messageTop));
+
+    var headerHeight = 0.0;
+    if (hasChild(_EmptyStateSlot.header)) {
+      headerHeight = layoutChild(_EmptyStateSlot.header,
+              BoxConstraints.tightFor(width: size.width))
+          .height;
+      positionChild(_EmptyStateSlot.header, Offset.zero);
+    }
+
+    if (!hasChild(_EmptyStateSlot.image)) return;
+    final area = messageTop.clamp(0.0, double.infinity);
+    final box = Size(size.width * imageFactor, area * imageFactor);
+    final top = area * (1 - imageFactor) / 2;
+    final fits = box.height >= minImageHeight &&
+        (headerHeight == 0 || top >= headerHeight + _minGap);
+    layoutChild(
+        _EmptyStateSlot.image, BoxConstraints.tight(fits ? box : Size.zero));
+    positionChild(_EmptyStateSlot.image,
+        fits ? Offset((size.width - box.width) / 2, top) : Offset.zero);
+  }
+
+  @override
+  bool shouldRelayout(_EmptyStateLayout oldDelegate) => false;
 }
 
 /// Permanently reserved bottom area of the Cards page that shows the next
@@ -237,16 +295,22 @@ const double kAvatarRadius = 16;
 /// centre sits 36 px from the edge, halfway between the edge and a card
 /// row's divider, which lines up with the open trash box of a swiped row. About passes
 /// `Icons.open_in_new` instead, so its icon lines up with the chevrons.
+/// History rows pass a [height] of 60, the avatar's, to keep their height.
 class RowChevron extends StatelessWidget {
   final IconData icon;
   final double? size;
-  const RowChevron({super.key, this.icon = Icons.chevron_right, this.size});
+  final double height;
+  const RowChevron(
+      {super.key,
+      this.icon = Icons.chevron_right,
+      this.size,
+      this.height = 64});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: 56,
-      height: 64,
+      height: height,
       child: Icon(
         icon,
         size: size,
@@ -519,6 +583,9 @@ class LautiListRow extends StatelessWidget {
   /// Shown after [content], e.g. a separately tappable chevron area.
   final Widget? trailing;
 
+  /// Shows [PlayingIndicator] centred on the avatar.
+  final bool playing;
+
   const LautiListRow({
     super.key,
     required this.avatarId,
@@ -528,6 +595,7 @@ class LautiListRow extends StatelessWidget {
     this.onTap,
     this.color,
     this.trailing,
+    this.playing = false,
   });
 
   @override
@@ -543,7 +611,14 @@ class LautiListRow extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              CoverArtAvatar(avatarId, coverArtId: coverArtId, tinted: tinted),
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  CoverArtAvatar(avatarId,
+                      coverArtId: coverArtId, tinted: tinted),
+                  if (playing) const PlayingIndicator(),
+                ],
+              ),
               const SizedBox(width: 15, height: 0),
               content,
               if (trailing != null) trailing!,
@@ -551,6 +626,26 @@ class LautiListRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Play icon on a dark translucent circle, centred on the avatar of the card
+/// or playlist item that is playing right now (see [LautiAudio.nowPlaying]).
+class PlayingIndicator extends StatelessWidget {
+  const PlayingIndicator({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('playing-indicator'),
+      width: 38,
+      height: 38,
+      decoration: const BoxDecoration(
+        color: Colors.black54,
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(Icons.play_arrow, color: Colors.white, size: 26),
     );
   }
 }

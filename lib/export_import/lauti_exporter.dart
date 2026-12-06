@@ -79,6 +79,7 @@ class LautiExporter {
         if (m.type == LautiMediaType.subsonic) {
           entry['albumId'] = m.albumId;
           entry['coverArtId'] = m.coverArtId;
+          if (m.artist.isNotEmpty) entry['artist'] = m.artist;
         } else if (m.type == LautiMediaType.rss) {
           entry['coverArtId'] = m.coverArtId;
         }

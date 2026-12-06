@@ -1,0 +1,7 @@
+Search podcasts online by title.
+Podcasts show whether they play the latest or a random episode.
+Playlist names are saved without pressing Enter.
+The playing card or track shows a play symbol; rows that open a page show an arrow.
+History lists only the last 7 days.
+The player has a seek slider and shows the podcast episode and artist.
+Tap the playing card to pling; tap twice quickly to start over.

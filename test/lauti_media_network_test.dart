@@ -119,6 +119,20 @@ void main() {
       expect(calls, 0);
     });
 
+    test('Scenario: getNextRssEpisode returns the episode with its title',
+        () async {
+      const body = '<rss><channel>'
+          '<item><title>Old</title><pubDate>2024-01-01T00:00:00Z</pubDate><enclosure url="https://x/1.mp3"/></item>'
+          '<item><title>New</title><pubDate>2024-06-01T00:00:00Z</pubDate><enclosure url="https://x/2.mp3"/></item>'
+          '</channel></rss>';
+      final media = anRssMedia(aCard().playlist);
+      media.rssOption = LautiRssOption.latest;
+      final episode = await http.runWithClient(media.getNextRssEpisode,
+          () => MockClient((r) async => http.Response(body, 200)));
+      expect(episode?.title, 'New');
+      expect(episode?.enclosureUrl, 'https://x/2.mp3');
+    });
+
     test('Scenario: getNextRssUrl follows the item\'s latest/random option',
         () async {
       const body = '<rss><channel>'

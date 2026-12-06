@@ -123,6 +123,60 @@ void main() {
     expect(media.name, equals('dummy'));
   });
 
+  group('Local file titles from tags', () {
+    const tagged = 'test/resources/audio/tagged.mp3';
+    const untagged = 'test/resources/audio/dummy.mp3';
+
+    test('readTrackTags reads title and artist', () {
+      expect(readTrackTags(tagged),
+          (title: 'Gute Nacht', artist: 'Die Sandmänner'));
+    });
+
+    test('readTrackTags gives nulls without tags or file', () {
+      expect(readTrackTags(untagged), (title: null, artist: null));
+      expect(readTrackTags('/no/such/file.mp3'), (title: null, artist: null));
+    });
+
+    test('blank tags count as missing, so the file name is used', () {
+      const blank = 'test/resources/audio/blank_tags.mp3';
+      expect(readTrackTags(blank), (title: null, artist: null));
+      final media = LautiMedia(playlist: playlist, mediaId: 1, position: 1)
+        ..localUrl = blank;
+      expect(media.name, 'blank_tags');
+    });
+
+    test('a local file is named after its title tag', () {
+      final media = LautiMedia(playlist: playlist, mediaId: 1, position: 1)
+        ..localUrl = tagged;
+      expect(media.name, 'Gute Nacht');
+    });
+
+    test('without a title tag the file name is used', () {
+      final media = LautiMedia(playlist: playlist, mediaId: 1, position: 1)
+        ..localUrl = untagged;
+      expect(media.name, 'dummy');
+    });
+
+    test('an older item named after its file takes the tag title once',
+        () async {
+      final media = LautiMedia(playlist: playlist, mediaId: 1, position: 1)
+        ..localUrl = tagged
+        ..name = 'tagged';
+      playlist.name = 'tagged';
+      await media.refreshLocalTitleIfMissing();
+      expect(media.name, 'Gute Nacht');
+      expect(playlist.name, 'Gute Nacht');
+    });
+
+    test('a name the user chose is kept', () async {
+      final media = LautiMedia(playlist: playlist, mediaId: 1, position: 1)
+        ..localUrl = tagged
+        ..name = 'Mein Lied';
+      await media.refreshLocalTitleIfMissing();
+      expect(media.name, 'Mein Lied');
+    });
+  });
+
   test('Set localUrl loads duration via audio backend', () async {
     final file = File('test/resources/audio/dummy.mp3');
     final media = LautiMedia(playlist: playlist, mediaId: 1, position: 1);
@@ -183,6 +237,19 @@ void main() {
     expect(loaded.type, equals(LautiMediaType.record));
     expect(loaded.name, equals('Voice message'));
     expect(loaded.url, equals(''));
+  });
+
+  test('setSubsonicSong stores the artist', () async {
+    final media = LautiMedia(playlist: playlist, mediaId: 8, position: 1);
+    media.setSubsonicSong(songId: 'song-2', title: 'Song', artist: 'Rolf');
+    await media.saveToDb();
+
+    final records =
+        await LautiRepository.instance.loadMedia(playlist.playlistId);
+    final loaded = records.singleWhere((r) => r.mediaId == 8);
+    expect(loaded.artist, 'Rolf');
+    expect(LautiMedia.fromRecord(playlist: playlist, record: loaded).artist,
+        'Rolf');
   });
 
   test('setSubsonicSong stores the song duration', () async {

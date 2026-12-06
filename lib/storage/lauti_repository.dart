@@ -85,6 +85,9 @@ class MediaRecord {
   /// cover embedded in a local file; empty if unknown.
   final String coverArtId;
 
+  /// Music server artist of the song; empty for other media types.
+  final String artist;
+
   const MediaRecord({
     required this.mediaId,
     required this.playlistId,
@@ -96,6 +99,7 @@ class MediaRecord {
     this.rssOption = LautiRssOption.none,
     this.albumId = '',
     this.coverArtId = '',
+    this.artist = '',
   });
 }
 
@@ -103,18 +107,18 @@ class FeedRecord {
   final String url;
   final String name;
   final String? language;
-
-  /// `true` for the curated defaults from `kDefaultPodcastFeeds`, `false` for
-  /// feeds the user added by hand. User feeds sort ahead of seeds.
-  final bool isSeed;
   final DateTime addedAt;
+
+  /// Cover of a podcast item with this feed URL, from `lauti_media`; only
+  /// filled by [LautiRepository.searchFeeds], empty if there is none.
+  final String imageUrl;
 
   const FeedRecord({
     required this.url,
     required this.name,
     this.language,
-    this.isSeed = false,
     required this.addedAt,
+    this.imageUrl = '',
   });
 }
 
@@ -458,6 +462,7 @@ class LautiRepository {
         rssOption: _parseRssOption(m['rss_option'] as String),
         albumId: m['album_id'] as String? ?? '',
         coverArtId: m['cover_art_id'] as String? ?? '',
+        artist: m['artist'] as String? ?? '',
       );
 
   Map<String, dynamic> _mediaToMap(MediaRecord r) => {
@@ -471,6 +476,7 @@ class LautiRepository {
         'rss_option': _rssOptionToString(r.rssOption),
         'album_id': r.albumId,
         'cover_art_id': r.coverArtId,
+        'artist': r.artist,
       };
 
   LautiMediaType _parseMediaType(String s) {
@@ -532,30 +538,31 @@ class LautiRepository {
   // -- Feeds ---------------------------------------------------------------
 
   /// Feeds whose stored name or URL contains [query] (case-insensitive),
-  /// user-added feeds first, then curated seeds. Empty query -> no results.
+  /// most recently added first. Empty query -> no results.
   Future<List<FeedRecord>> searchFeeds(String query, {int limit = 25}) async {
     final q = query.trim();
     if (q.isEmpty) return [];
     final like = '%${q.replaceAll('%', r'\%').replaceAll('_', r'\_')}%';
-    final rows = await (await _db).query(
-      'lauti_feeds',
-      where: "name LIKE ? ESCAPE '\\' OR url LIKE ? ESCAPE '\\'",
-      whereArgs: [like, like],
-      orderBy: 'is_seed ASC, added_at DESC',
-      limit: limit,
-    );
+    final rows = await (await _db).rawQuery('''
+      SELECT f.*,
+        (SELECT m.cover_art_id FROM lauti_media m
+          WHERE m.url = f.url AND m.cover_art_id != '' LIMIT 1) AS image_url
+      FROM lauti_feeds f
+      WHERE f.name LIKE ? ESCAPE '\\' OR f.url LIKE ? ESCAPE '\\'
+      ORDER BY f.added_at DESC
+      LIMIT ?
+    ''', [like, like, limit]);
     return rows.map(_feedFromMap).toList();
   }
 
   Future<List<FeedRecord>> loadAllFeeds() async {
     final rows = await (await _db)
-        .query('lauti_feeds', orderBy: 'is_seed ASC, added_at DESC');
+        .query('lauti_feeds', orderBy: 'added_at DESC');
     return rows.map(_feedFromMap).toList();
   }
 
-  /// Upserts a feed keyed by URL. Re-saving a curated seed keeps its
-  /// `is_seed` flag and original `added_at` (only the name is refreshed);
-  /// a genuinely new feed is stored as user-added.
+  /// Upserts a feed keyed by URL. Re-saving a known feed refreshes its name
+  /// (and language) but keeps its original `added_at`.
   Future<void> saveFeed(FeedRecord record) async {
     final db = await _db;
     final existing = await db.query(
@@ -584,15 +591,14 @@ class LautiRepository {
         url: m['url'] as String,
         name: m['name'] as String,
         language: m['language'] as String?,
-        isSeed: (m['is_seed'] as int) == 1,
         addedAt: DateTime.parse(m['added_at'] as String),
+        imageUrl: m['image_url'] as String? ?? '',
       );
 
   Map<String, dynamic> _feedToMap(FeedRecord r) => {
         'url': r.url,
         'name': r.name,
         'language': r.language,
-        'is_seed': r.isSeed ? 1 : 0,
         'added_at': r.addedAt.toIso8601String(),
       };
 

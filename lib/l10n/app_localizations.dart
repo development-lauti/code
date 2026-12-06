@@ -489,8 +489,26 @@ abstract class AppLocalizations {
   /// No description provided for @textRssTitleHint.
   ///
   /// In en, this message translates to:
-  /// **'Podcast name'**
+  /// **'Search podcasts by title'**
   String get textRssTitleHint;
+
+  /// Add-podcast sheet: header above podcasts the user added earlier
+  ///
+  /// In en, this message translates to:
+  /// **'Added before'**
+  String get textRssKnownHeader;
+
+  /// No description provided for @textRssOnlineResultsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Found online'**
+  String get textRssOnlineResultsHeader;
+
+  /// No description provided for @textRssOnlineSearchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Online search not available'**
+  String get textRssOnlineSearchUnavailable;
 
   /// No description provided for @adviceRssLaw.
   ///
@@ -593,6 +611,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No media has been played yet.'**
   String get historyEmpty;
+
+  /// No description provided for @historyNothingThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been played this week so far.'**
+  String get historyNothingThisWeek;
 
   /// No description provided for @historyDescription.
   ///

@@ -122,6 +122,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(LautiSetOverviewItemWidget), findsNWidgets(2));
+      // Each row opens its set, so each shows the chevron.
+      expect(find.byType(RowChevron), findsNWidgets(2));
       expect(find.text('Bedtime'), findsOneWidget);
       expect(find.text('Car'), findsOneWidget);
       expect(find.text('2 cards'), findsOneWidget);

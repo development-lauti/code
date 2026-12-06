@@ -7,7 +7,7 @@ import 'package:lauti/datamodel/lauti_card.dart';
 import 'package:lauti/datamodel/lauti_playlist.dart';
 import 'package:lauti/l10n/app_localizations.dart';
 import 'package:lauti/lauti_tile.dart'
-    show CoverArtAvatar, LautiEmptyState, LautiSectionHeader;
+    show CoverArtAvatar, LautiEmptyState, LautiSectionHeader, RowChevron;
 import 'package:lauti/relative_time_util.dart';
 import 'package:lauti/stats/stats_service.dart';
 
@@ -120,7 +120,7 @@ class _HistoryWidgetState extends State<HistoryWidget> {
   /// from looping through `_onHistoryChanged`.
   Future<void> _recomputeStatuses() async {
     final token = ++_statusToken;
-    final entries = widget.lauti.history.entries;
+    final entries = _thisWeek();
 
     final wanted = <int, HistoryEntry>{};
     for (final item in _topFiveThisWeek()) {
@@ -160,15 +160,21 @@ class _HistoryWidgetState extends State<HistoryWidget> {
     }
   }
 
-  List<({HistoryEntry entry, int count})> _topFiveThisWeek() {
+  /// Plays of the last 7 days, newest first. Both Top 5 and Last Played
+  /// only cover this week.
+  List<HistoryEntry> _thisWeek() {
     final cutoff = DateTime.now().subtract(const Duration(days: 7));
+    return widget.lauti.history.entries
+        .where((e) => e.playedAt.isAfter(cutoff))
+        .toList();
+  }
+
+  List<({HistoryEntry entry, int count})> _topFiveThisWeek() {
     final counts = <int, int>{};
     final representative = <int, HistoryEntry>{};
-    for (final entry in widget.lauti.history.entries) {
-      if (entry.playedAt.isAfter(cutoff)) {
-        counts[entry.playlistId] = (counts[entry.playlistId] ?? 0) + 1;
-        representative.putIfAbsent(entry.playlistId, () => entry);
-      }
+    for (final entry in _thisWeek()) {
+      counts[entry.playlistId] = (counts[entry.playlistId] ?? 0) + 1;
+      representative.putIfAbsent(entry.playlistId, () => entry);
     }
     final sorted = counts.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -206,37 +212,30 @@ class _HistoryWidgetState extends State<HistoryWidget> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final entries = widget.lauti.history.entries;
+    final entries = _thisWeek();
     final statsSection = StatsService.instance.totalCardsPlayed > 0
         ? _StatsSection(formatDuration: _formatPlaybackDuration)
         : null;
 
     if (entries.isEmpty) {
-      return statsSection == null
-          ? LautiEmptyState(
-              imageAsset: 'assets/images/NoHistoryYet.png',
-              message: l10n.historyEmpty,
-            )
-          : Column(
-              children: [
-                statsSection,
-                Expanded(
-                  child: LautiEmptyState(
-                    imageAsset: 'assets/images/NoHistoryYet.png',
-                    message: l10n.historyEmpty,
-                  ),
-                ),
-              ],
-            );
+      // Something was played before, just not this week.
+      final playedBefore =
+          statsSection != null || widget.lauti.history.entries.isNotEmpty;
+      // The stats are pinned on top; the image stays where it is on a page
+      // without them, unless it would run into them.
+      return LautiEmptyState(
+        imageAsset: 'assets/images/NoHistoryYet.png',
+        message: playedBefore ? l10n.historyNothingThisWeek : l10n.historyEmpty,
+        header: statsSection,
+      );
     }
 
     final topFive = _topFiveThisWeek();
     // Deduplicate by playlistId — keep only the most recent play per playlist.
     // entries is already sorted newest-first, so first occurrence wins.
     final seen = <int>{};
-    final dedupedEntries = entries
-        .where((e) => seen.add(e.playlistId))
-        .toList();
+    final dedupedEntries =
+        entries.where((e) => seen.add(e.playlistId)).toList();
     final visibleEntries = dedupedEntries.take(_visibleCount).toList();
 
     return ListView(
@@ -274,7 +273,6 @@ class _HistoryWidgetState extends State<HistoryWidget> {
   }
 }
 
-
 class _HistoryItem extends StatelessWidget {
   final String cardId;
   final String? coverArtId;
@@ -294,13 +292,16 @@ class _HistoryItem extends StatelessWidget {
     required this.onTap,
   });
 
+  /// A deleted card's playlist can't be opened: no chevron, no tap.
   @override
   Widget build(BuildContext context) {
+    final canOpen = status != HistoryPlaylistStatus.deleted;
     return Material(
       child: InkWell(
-        onTap: onTap,
+        onTap: canOpen ? onTap : null,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: EdgeInsets.only(
+              left: 16, right: canOpen ? 8 : 16, top: 10, bottom: 10),
           child: Row(
             children: [
               CoverArtAvatar(cardId, coverArtId: coverArtId),
@@ -324,6 +325,7 @@ class _HistoryItem extends StatelessWidget {
                   ],
                 ),
               ),
+              if (canOpen) const RowChevron(height: 60),
             ],
           ),
         ),
@@ -409,7 +411,10 @@ class _StatTile extends StatelessWidget {
             caption,
             style: TextStyle(
               fontSize: 11,
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withValues(alpha: 0.6),
             ),
             textAlign: TextAlign.center,
           ),

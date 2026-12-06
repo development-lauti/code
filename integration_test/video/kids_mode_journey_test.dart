@@ -18,9 +18,10 @@ const cardA = '04:6c:1a:22';
 const cardB = '04:93:5e:b7';
 
 /// What the user types and picks, per language. UI labels come from the
-/// app's own translations. The podcast is a built-in feed of that language
-/// (lib/storage/default_feeds.dart), so the search works offline; it is typed
-/// as [feedSearch] and picked by [feedTitle]. `songs[0]` (card A shows its
+/// app's own translations. The podcast is found with the sheet's online
+/// search (Podcast Index: needs network and the API key in
+/// lib/podcast_search/podcast_index_credentials.dart); it is typed as
+/// [feedSearch] and picked by [feedTitle], the title Podcast Index shows. `songs[0]` (card A shows its
 /// name) and [feedTitle] must match `cards` in
 /// `video/src/journeys/kids_mode/text.<lang>.json`.
 typedef JourneyTexts = ({
@@ -32,7 +33,7 @@ typedef JourneyTexts = ({
 const journeyTexts = <String, JourneyTexts>{
   'en': (
     songs: ['Sunny Morning', 'Little Lullaby'],
-    feedSearch: 'Circle',
+    feedSearch: 'Circle Round',
     feedTitle: 'Circle Round',
   ),
   'de': (
@@ -48,7 +49,7 @@ const journeyTexts = <String, JourneyTexts>{
   'fr': (
     songs: ['Matin ensoleillé', 'Petite berceuse'],
     feedSearch: 'Oli',
-    feedTitle: 'Une histoire et… Oli',
+    feedTitle: 'Une histoire et... Oli',
   ),
 };
 
@@ -104,7 +105,7 @@ void main() {
     await j.tap(
         'pick_feed',
         find.descendant(
-            of: find.byType(ListTile), matching: find.text(texts.feedTitle)),
+            of: find.byType(ListTile), matching: find.text(texts.feedTitle)).first,
         after: const Duration(milliseconds: 1200));
     await j.tap(
         'confirm_podcast',

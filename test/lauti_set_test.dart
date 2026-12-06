@@ -89,6 +89,56 @@ void main() {
   });
 
   test(
+      'previewCard (parent tap) plings on a playing card and restarts on a '
+      'quick second tap, without counting plays', () async {
+    final fakeAudio = ControllableFakeLautiAudio();
+    LautiAudioFactory.register(() => fakeAudio);
+    final lauti = Lauti();
+    fakeNfc.attachCard('card-1');
+    aLocalMedia(lauti.currentSet.cards.first.playlist);
+
+    lauti.currentSet.previewCard('card-1');
+    expect(fakeAudio.playPlaylistCalls, 1);
+    expect(fakeAudio.lastFromStart, isFalse);
+
+    // Tapped again while playing -> just a pling.
+    lauti.currentSet.previewCard('card-1');
+    expect(fakeAudio.playPlaylistCalls, 1);
+    expect(fakeAudio.playPlingCalls, 1);
+
+    // Quick second tap -> restarts from the top.
+    lauti.currentSet.previewCard('card-1');
+    expect(fakeAudio.playPlaylistCalls, 2);
+    expect(fakeAudio.lastFromStart, isTrue);
+
+    // A paused card just plays again, no pling.
+    fakeAudio.playing = false;
+    lauti.currentSet.previewCard('card-1');
+    expect(fakeAudio.playPlaylistCalls, 3);
+    expect(fakeAudio.playPlingCalls, 1);
+    expect(fakeAudio.lastFromStart, isFalse);
+
+    expect(StatsService.instance.totalCardsPlayed, 0);
+    expect(lauti.history.entries, isEmpty);
+  });
+
+  test('a card started from the parent list plings when tapped in Kids Mode',
+      () async {
+    final fakeAudio = ControllableFakeLautiAudio();
+    LautiAudioFactory.register(() => fakeAudio);
+    final lauti = Lauti();
+    fakeNfc.attachCard('card-1');
+    aLocalMedia(lauti.currentSet.cards.first.playlist);
+
+    lauti.currentSet.previewCard('card-1');
+    lauti.setMode(LautiMode.kid);
+    lauti.currentSet.playCard('card-1');
+
+    expect(fakeAudio.playPlaylistCalls, 1);
+    expect(fakeAudio.playPlingCalls, 1);
+  });
+
+  test(
       'StatsService.totalCardsPlayed counts genuine plays but not pling/'
       'restart re-attaches', () async {
     final fakeAudio = ControllableFakeLautiAudio();

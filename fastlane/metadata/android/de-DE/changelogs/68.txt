@@ -1,0 +1,7 @@
+Podcasts online nach Titel suchen.
+Podcasts zeigen, ob sie die neueste oder eine zufällige Folge spielen.
+Playlist-Namen werden ohne Enter gespeichert.
+Die laufende Karte bzw. der Titel zeigt ein Play-Symbol; Zeilen, die eine Seite öffnen, einen Pfeil.
+Der Verlauf zeigt nur die letzten 7 Tage.
+Der Player hat einen Schieberegler und zeigt Podcast-Folge und Interpret.
+Tippen auf die laufende Karte gibt ein Pling; schnell zweimal tippen startet neu.

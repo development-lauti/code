@@ -18,6 +18,7 @@ EXCLUDE=(
   reddit.md                                            # tester-recruiting notes
   third_party/nfc_manager/example/android/local.properties  # local SDK path
   video/audio/music.mp3                                # YouTube Audio Library track
+  secrets/podcast_index.json                           # Podcast Index API key + secret
 )
 
 if [[ -n $(git status --porcelain) ]]; then
@@ -31,6 +32,18 @@ mkdir -p "$dest"
 git -C "$dest" rm -rq --ignore-unmatch . >/dev/null
 git archive HEAD | tar -x -C "$dest"
 for f in "${EXCLUDE[@]}"; do rm -f "$dest/$f"; done
+
+# Safety net: no value from a private secrets file may reach the public tree.
+for secrets in secrets/*.json; do
+  [[ $secrets == *.example.json ]] && continue
+  while IFS= read -r value; do
+    if grep -rqF --exclude-dir=.git -- "$value" "$dest"; then
+      echo "export_public: a value from $secrets is in $dest, aborting." >&2
+      echo "  Nothing was committed there; don't commit or push it." >&2
+      exit 1
+    fi
+  done < <(python3 -I -c 'import json,sys; [print(v) for v in json.load(open(sys.argv[1])).values() if v]' "$secrets")
+done
 
 git -C "$dest" add -A
 if git -C "$dest" diff --cached --quiet; then

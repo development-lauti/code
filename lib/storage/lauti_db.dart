@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-import 'default_feeds.dart';
 
 class LautiDb {
   static final LautiDb instance = LautiDb._();
@@ -27,7 +26,7 @@ class LautiDb {
         version: _dbVersion, onCreate: _onCreate, onUpgrade: _onUpgrade);
   }
 
-  static const int _dbVersion = 9;
+  static const int _dbVersion = 11;
 
   Future<void> _onCreate(Database db, int version) async {
     await db.execute('''
@@ -75,6 +74,7 @@ class LautiDb {
         rss_option TEXT NOT NULL DEFAULT 'none',
         album_id TEXT NOT NULL DEFAULT '',
         cover_art_id TEXT NOT NULL DEFAULT '',
+        artist TEXT NOT NULL DEFAULT '',
         PRIMARY KEY (media_id, playlist_id)
       )
     ''');
@@ -97,7 +97,6 @@ class LautiDb {
     }, conflictAlgorithm: ConflictAlgorithm.ignore);
 
     await createFeedsTable(db);
-    await seedDefaultFeeds(db);
     await createCouplingTables(db);
   }
 
@@ -111,7 +110,6 @@ class LautiDb {
     }
     if (oldVersion < 4) {
       await createFeedsTable(db);
-      await seedDefaultFeeds(db);
     }
     if (oldVersion < 5) {
       await addMediaAlbumColumns(db);
@@ -131,6 +129,25 @@ class LautiDb {
     if (oldVersion < 9) {
       await addPlaylistResumeColumns(db);
     }
+    if (oldVersion < 10) {
+      await addMediaArtistColumn(db);
+    }
+    if (oldVersion < 11) {
+      await removeSeededFeeds(db);
+    }
+  }
+
+  /// v11: the curated podcast list is gone (podcasts are found with the
+  /// online search now). Drops its rows, keeping the feeds the user added.
+  static Future<void> removeSeededFeeds(Database db) async {
+    await db.delete('lauti_feeds', where: 'is_seed = 1');
+  }
+
+  /// v10: the artist of a music server song, shown in the audio bar and on
+  /// the lock screen.
+  static Future<void> addMediaArtistColumn(Database db) async {
+    await db.execute(
+        "ALTER TABLE lauti_media ADD COLUMN artist TEXT NOT NULL DEFAULT ''");
   }
 
   /// v9: "continue where it stopped" per playlist, and where it stopped.
@@ -184,9 +201,9 @@ class LautiDb {
         "ALTER TABLE lauti_media ADD COLUMN cover_art_id TEXT NOT NULL DEFAULT ''");
   }
 
-  /// Remembered podcast feeds shown as suggestions in the "add RSS feed"
-  /// dialog. `is_seed = 1` marks the curated defaults from [kDefaultPodcastFeeds];
-  /// user-added feeds are `0` and sort first.
+  /// Podcast feeds the user added, shown as suggestions in the "add RSS feed"
+  /// dialog. `is_seed` is unused since v11 (it marked a curated list that was
+  /// removed) and is always 0.
   static Future<void> createFeedsTable(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS lauti_feeds (
@@ -197,29 +214,6 @@ class LautiDb {
         added_at TEXT NOT NULL
       )
     ''');
-  }
-
-  /// Inserts the curated feeds, leaving any existing row (e.g. one the user
-  /// already added or edited) untouched.
-  static Future<void> seedDefaultFeeds(Database db) async {
-    // Fixed timestamp so seeds order deterministically among themselves and
-    // always below user-added feeds (which use the real "now").
-    final seededAt = DateTime.utc(2000).toIso8601String();
-    final batch = db.batch();
-    for (final feed in kDefaultPodcastFeeds) {
-      batch.insert(
-        'lauti_feeds',
-        {
-          'url': feed.url,
-          'name': feed.name,
-          'language': feed.language,
-          'is_seed': 1,
-          'added_at': seededAt,
-        },
-        conflictAlgorithm: ConflictAlgorithm.ignore,
-      );
-    }
-    await batch.commit(noResult: true);
   }
 
   static Future<void> initialize() async {

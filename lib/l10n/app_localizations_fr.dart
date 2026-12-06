@@ -215,7 +215,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEnterUrl => 'Saisis l\'URL du podcast (flux RSS)';
 
   @override
-  String get textRssTitleHint => 'Nom du podcast';
+  String get textRssTitleHint => 'Chercher des podcasts par titre';
+
+  @override
+  String get textRssKnownHeader => 'Déjà ajoutés';
+
+  @override
+  String get textRssOnlineResultsHeader => 'Trouvés en ligne';
+
+  @override
+  String get textRssOnlineSearchUnavailable =>
+      'Recherche en ligne indisponible';
 
   @override
   String get adviceRssLaw =>
@@ -278,6 +288,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get historyEmpty => 'Rien n\'a encore été joué.';
+
+  @override
+  String get historyNothingThisWeek =>
+      'Rien n\'a encore été joué cette semaine.';
 
   @override
   String get historyDescription => 'Listes récemment jouées :';

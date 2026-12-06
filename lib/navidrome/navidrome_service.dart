@@ -143,10 +143,11 @@ class NavidromeService {
     }
   }
 
-  /// Duration (seconds), album id and cover art id of a single song, or null
-  /// if the server can't be reached. Used to backfill items saved before
-  /// these were stored.
-  Future<({int duration, String albumId, String coverArt})?> fetchSongInfo(
+  /// Duration (seconds), album id, cover art id and artist of a single song,
+  /// or null if the server can't be reached. Used to backfill items saved
+  /// before these were stored.
+  Future<({int duration, String albumId, String coverArt, String artist})?>
+      fetchSongInfo(
       String songId) async {
     if (!isConfigured) return null;
     final params = {..._authParams(), 'id': songId};
@@ -163,6 +164,7 @@ class NavidromeService {
         duration: (song['duration'] as num?)?.toInt() ?? 0,
         albumId: song['albumId'] as String? ?? '',
         coverArt: song['coverArt'] as String? ?? '',
+        artist: song['artist'] as String? ?? '',
       );
     } catch (_) {
       return null;

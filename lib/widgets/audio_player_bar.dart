@@ -5,8 +5,8 @@ import 'package:lauti/datamodel/lauti.dart';
 
 /// Persistent footer shown at the bottom of every page while a track is
 /// loaded. Shows the title of the currently playing media item plus
-/// current/total time, and a row of transport controls (previous item,
-/// -15s, play/pause, +15s, next item).
+/// current/total time, a seek slider, and a row of transport controls
+/// (previous item, -15s, play/pause, +15s, next item).
 class AudioPlayerBar extends StatefulWidget {
   final Lauti lauti;
 
@@ -38,6 +38,10 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
   bool _isPlaying = false;
   Duration _position = Duration.zero;
   Duration? _duration;
+
+  /// Slider position (ms) while the user drags it; position updates from the
+  /// player are ignored meanwhile so the thumb doesn't jump back.
+  double? _dragValue;
   StreamSubscription<Duration>? _positionSub;
   StreamSubscription<Duration?>? _durationSub;
   StreamSubscription<int?>? _indexSub;
@@ -92,11 +96,18 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
       // navigation.
       return SizedBox(height: MediaQuery.viewPaddingOf(context).bottom);
     }
-    final title = media?.name ?? '';
+    final title = widget.lauti.audio.currentTitle ?? '';
+    final artist = widget.lauti.audio.currentArtist;
     final showHours = (_duration ?? Duration.zero).inHours >= 1;
     final audio = widget.lauti.audio;
     final active = widget.enabled && media != null;
     VoidCallback? when(VoidCallback action) => active ? action : null;
+    final maxMs = (_duration ?? Duration.zero).inMilliseconds.toDouble();
+    final canSeek = active && maxMs > 0;
+    final sliderMs =
+        (_dragValue ?? _position.inMilliseconds.toDouble()).clamp(0.0, maxMs);
+    final shownPosition =
+        _dragValue != null ? Duration(milliseconds: sliderMs.round()) : _position;
 
     return Material(
       color: widget.backgroundColor ??
@@ -112,20 +123,58 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      title,
+                    child: Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                          text: title,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        if (artist != null) TextSpan(text: ' · $artist'),
+                      ]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${_formatDuration(_position, showHours: showHours)} / '
+                    '${_formatDuration(shownPosition, showHours: showHours)} / '
                     '${_formatDuration(_duration ?? Duration.zero, showHours: showHours)}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
+              ),
+              SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 3,
+                  thumbShape:
+                      const RoundSliderThumbShape(enabledThumbRadius: 7),
+                  overlayShape:
+                      const RoundSliderOverlayShape(overlayRadius: 16),
+                ),
+                child: SizedBox(
+                  height: 28,
+                  child: Slider(
+                    key: const ValueKey('audio-seek-slider'),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    min: 0,
+                    max: canSeek ? maxMs : 1,
+                    value: canSeek ? sliderMs : 0,
+                    onChangeStart: canSeek
+                        ? (v) => setState(() => _dragValue = v)
+                        : null,
+                    onChanged: canSeek
+                        ? (v) => setState(() => _dragValue = v)
+                        : null,
+                    onChangeEnd: canSeek
+                        ? (v) async {
+                            final target = Duration(milliseconds: v.round());
+                            setState(() => _position = target);
+                            await audio.seek(target);
+                            if (mounted) setState(() => _dragValue = null);
+                          }
+                        : null,
+                  ),
+                ),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,

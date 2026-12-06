@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 import 'package:flutter/services.dart' show PlatformException, rootBundle;
 import 'package:just_audio/just_audio.dart';
 import 'package:lauti/datamodel/enums.dart';
@@ -15,9 +15,19 @@ import 'package:lauti/navidrome/subsonic_cover_cache.dart';
 import 'package:lauti/stats/stats_service.dart';
 import 'package:path_provider/path_provider.dart';
 
+/// What the main player is playing right now: the playlist (null for a
+/// single item from [LautiAudio.playMedia]) and the current item.
+typedef NowPlaying = ({int? playlistId, int? mediaId});
+
 class LautiAudio {
-  final AudioPlayer _player = AudioPlayer(androidOffloadSchedulingEnabled: false);
-  final AudioPlayer _effectsPlayer = AudioPlayer(androidOffloadSchedulingEnabled: false);
+  /// Non-null only while audio is audibly playing; null when paused,
+  /// stopped or finished. Drives the play indicator on card and media rows.
+  final ValueNotifier<NowPlaying?> nowPlaying = ValueNotifier(null);
+
+  final AudioPlayer _player =
+      AudioPlayer(androidOffloadSchedulingEnabled: false);
+  final AudioPlayer _effectsPlayer =
+      AudioPlayer(androidOffloadSchedulingEnabled: false);
   bool _isDisposed = false;
   bool _isAudioAvailable = false;
   bool? _lastNotifiedPlaying;
@@ -72,6 +82,13 @@ class LautiAudio {
   // [_currentMediaList], so a failed item can be skipped by reloading the
   // sequence at the next index.
   List<Uri> _currentUris = [];
+
+  // Episode titles of RSS items, aligned with [_currentUris]; null for
+  // everything else.
+  List<String?> _currentEpisodeTitles = [];
+
+  // Artist tag per played file, read once per request (see [currentArtist]).
+  final Map<String, String?> _artistCache = {};
   int _lastFailedIndex = -1;
 
   LautiAudio() {
@@ -81,6 +98,7 @@ class LautiAudio {
           _currentPlaylist?.clearResumePoint();
           _endStatsSegment();
           _notifyPlayPause(false);
+          _updateNowPlaying();
           return;
         }
         if (state.processingState == ProcessingState.ready) {
@@ -100,8 +118,12 @@ class LautiAudio {
         _endStatsSegment();
         _notifyPlayPause(false);
       }
+      _updateNowPlaying();
     });
-    _player.currentIndexStream.listen((_) => _saveResumePoint());
+    _player.currentIndexStream.listen((_) {
+      _saveResumePoint();
+      _updateNowPlaying();
+    });
     _player.positionStream.listen((_) {
       final last = _lastResumeSave;
       if (_player.playing &&
@@ -110,7 +132,8 @@ class LautiAudio {
         _saveResumePoint();
       }
     });
-    _player.playbackEventStream.listen((_) {}, onError: (Object e, StackTrace st) {
+    _player.playbackEventStream.listen((_) {},
+        onError: (Object e, StackTrace st) {
       log('Playback error: $e');
       _handlePlaybackError(e);
     });
@@ -225,11 +248,14 @@ class LautiAudio {
   }
 
   /// Resets the per-request failure bookkeeping before a new play request.
-  void _beginRequest(List<LautiMedia> media, List<Uri> uris) {
+  void _beginRequest(
+      List<LautiMedia> media, List<Uri> uris, List<String?> episodeTitles) {
     _resumeTrackingArmed = false;
     _lastResumeSave = null;
     _currentMediaList = media;
     _currentUris = uris;
+    _currentEpisodeTitles = episodeTitles;
+    _artistCache.clear();
     // Only a request that played past the early-failure window clears the
     // retry budget; a retry of an early failure keeps counting.
     if (_playedPastEarlyWindow) _consecutiveRetries = 0;
@@ -239,27 +265,36 @@ class LautiAudio {
 
   /// Resolves the URI to play for [media], or null if it can't be played
   /// (feed unreachable or empty, local/recorded file missing). Remote
-  /// streams that 404 only fail later, inside the player.
-  Future<Uri?> _resolveUri(LautiMedia media) async {
+  /// streams that 404 only fail later, inside the player. For an RSS item
+  /// it also returns the picked episode's title.
+  Future<({Uri uri, String? episodeTitle})?> _resolveUri(
+      LautiMedia media) async {
+    ({Uri uri, String? episodeTitle})? plain(Uri? uri) =>
+        uri == null ? null : (uri: uri, episodeTitle: null);
     try {
       switch (media.type) {
         case LautiMediaType.rss:
-          final rssUrl = await media.getNextRssUrl();
+          final episode = await media.getNextRssEpisode();
+          final rssUrl = episode?.enclosureUrl;
           if (rssUrl == null) {
             log('No valid RSS URL found for media: ${media.name}');
             return null;
           }
-          return Uri.parse(rssUrl);
+          final title = episode?.title?.trim();
+          return (
+            uri: Uri.parse(rssUrl),
+            episodeTitle: title == null || title.isEmpty ? null : title,
+          );
         case LautiMediaType.subsonic:
-          return await _subsonicUri(media);
+          return plain(await _subsonicUri(media));
         case LautiMediaType.local:
-          return await _existingFileUri(media.url);
+          return plain(await _existingFileUri(media.url));
         case LautiMediaType.record:
           if (media.url.isEmpty) {
             log('No recording yet, playing dummy tone instead.');
-            return Uri.file(await _resolvePlingFilePath());
+            return plain(Uri.file(await _resolvePlingFilePath()));
           }
-          return await _existingFileUri(media.url);
+          return plain(await _existingFileUri(media.url));
         default:
           log('Unsupported media type: ${media.type}');
           return null;
@@ -341,6 +376,15 @@ class LautiAudio {
     return _plingFilePath!;
   }
 
+  void _updateNowPlaying() {
+    if (_isDisposed) return;
+    final media = currentMedia;
+    final NowPlaying? next = isPlaying() && media != null
+        ? (playlistId: _currentPlaylist?.playlistId, mediaId: media.mediaId)
+        : null;
+    if (nowPlaying.value != next) nowPlaying.value = next;
+  }
+
   void registerOnPlayPause(void Function(bool isPlaying) callback) {
     _callbacksOnPlayPause.add(callback);
   }
@@ -378,6 +422,43 @@ class LautiAudio {
     return _currentMediaList[index];
   }
 
+  /// What to show as the title of the current item: the episode's title for
+  /// a podcast, otherwise the item's name. Null when nothing is loaded.
+  String? get currentTitle {
+    final media = currentMedia;
+    if (media == null) return null;
+    return _episodeTitleAt(_player.currentIndex!) ?? media.name;
+  }
+
+  /// The artist of the current item: the file's artist tag for a local file
+  /// or a downloaded music server track, the podcast's name for an episode.
+  /// Null when unknown (no tag, or a track streamed from the server).
+  String? get currentArtist {
+    final media = currentMedia;
+    if (media == null) return null;
+    final index = _player.currentIndex!;
+    if (_episodeTitleAt(index) != null) {
+      return media.name.isEmpty ? null : media.name;
+    }
+    if (media.type == LautiMediaType.subsonic && media.artist.isNotEmpty) {
+      return media.artist;
+    }
+    if (media.type != LautiMediaType.local &&
+        media.type != LautiMediaType.subsonic) {
+      return null;
+    }
+    if (index >= _currentUris.length) return null;
+    final uri = _currentUris[index];
+    if (uri.scheme != 'file') return null;
+    final filePath = uri.toFilePath();
+    return _artistCache.putIfAbsent(
+        filePath, () => readTrackTags(filePath).artist);
+  }
+
+  String? _episodeTitleAt(int index) => index < _currentEpisodeTitles.length
+      ? _currentEpisodeTitles[index]
+      : null;
+
   /// Play a playlist, optionally starting at [startMedia] instead of the
   /// first item. [startMedia] is resolved after shuffling so it still points
   /// at the tapped item even when [PlaylistSort.shuffle] is active. Without
@@ -412,21 +493,25 @@ class LautiAudio {
       // sequence stay aligned with the playable media.
       final playable = <LautiMedia>[];
       final uris = <Uri>[];
+      final episodeTitles = <String?>[];
       for (final media in mediaList) {
-        final uri = await _resolveUri(media);
-        if (uri == null) continue;
+        final resolved = await _resolveUri(media);
+        if (resolved == null) continue;
         playable.add(media);
-        uris.add(uri);
+        uris.add(resolved.uri);
+        episodeTitles.add(resolved.episodeTitle);
       }
-      _beginRequest(playable, uris);
+      _beginRequest(playable, uris, episodeTitles);
       _currentPlaylist = playlist;
+      _updateNowPlaying();
       if (playable.length < mediaList.length) _plingForFailure();
 
       if (uris.isEmpty) {
         log('No valid audio sources to play.');
         return;
       }
-      final resume = startMedia == null ? resumeStart(playlist, playable) : null;
+      final resume =
+          startMedia == null ? resumeStart(playlist, playable) : null;
       final initialIndex = startMedia == null
           ? resume?.$1 ?? 0
           : playable
@@ -476,9 +561,12 @@ class LautiAudio {
     _retryLastPlay = () => playMedia(media);
     _saveResumePoint();
     try {
-      final uri = await _resolveUri(media);
-      _beginRequest([media], [if (uri != null) uri]);
+      final resolved = await _resolveUri(media);
+      final uri = resolved?.uri;
+      _beginRequest([media], [if (uri != null) uri],
+          [if (resolved != null) resolved.episodeTitle]);
       _currentPlaylist = null;
+      _updateNowPlaying();
       await _player.setLoopMode(LoopMode.off);
       if (uri == null) {
         _plingForFailure();
@@ -500,14 +588,17 @@ class LautiAudio {
   /// (or dummy tone) source that was loaded when the card was attached.
   Future<void> loadMedia(LautiMedia media) async {
     _saveResumePoint();
-    _beginRequest([media], [if (media.url.isNotEmpty) Uri.file(media.url)]);
+    _beginRequest(
+        [media], [if (media.url.isNotEmpty) Uri.file(media.url)], [null]);
     _currentPlaylist = null;
     _currentPlaylistName = '';
+    _updateNowPlaying();
     try {
       if (media.type == LautiMediaType.local) {
         await _player.setFilePath(media.url);
       } else if (media.type == LautiMediaType.record) {
-        final path = media.url.isNotEmpty ? media.url : await _resolvePlingFilePath();
+        final path =
+            media.url.isNotEmpty ? media.url : await _resolvePlingFilePath();
         await _player.setFilePath(path);
       } else {
         log('loadMedia: unsupported media type ${media.type}');
@@ -552,10 +643,13 @@ class LautiAudio {
 
   /// Seek forward/backward by [offset] relative to the current position,
   /// clamped to the current track's bounds.
-  Future<void> seekRelative(Duration offset) async {
+  Future<void> seekRelative(Duration offset) => seek(_player.position + offset);
+
+  /// Seek to [position] in the current track, clamped to its bounds.
+  Future<void> seek(Duration position) async {
     try {
       final duration = _player.duration;
-      var target = _player.position + offset;
+      var target = position;
       if (target < Duration.zero) target = Duration.zero;
       if (duration != null && target > duration) target = duration;
       await _player.seek(target);
@@ -671,9 +765,12 @@ class _LautiAudioHandler extends BaseAudioHandler with SeekHandler {
     final media = _audio.currentMedia;
     if (media == null) return;
     final album = _audio._currentPlaylistName;
+    final title = _audio.currentTitle ?? media.name;
+    final artist = _audio.currentArtist;
     MediaItem item(Uri? artUri) => MediaItem(
           id: '${media.mediaId}',
-          title: media.name.isNotEmpty ? media.name : 'Lauti',
+          title: title.isNotEmpty ? title : 'Lauti',
+          artist: artist,
           album: album.isNotEmpty ? album : null,
           duration: _audio._player.duration,
           artUri: artUri,
@@ -682,7 +779,8 @@ class _LautiAudioHandler extends BaseAudioHandler with SeekHandler {
     if ((media.type == LautiMediaType.subsonic ||
             media.type == LautiMediaType.rss) &&
         media.coverArtId.isNotEmpty) {
-      final cover = await SubsonicCoverCache.instance.coverFile(media.coverArtId);
+      final cover =
+          await SubsonicCoverCache.instance.coverFile(media.coverArtId);
       if (cover != null && generation == _mediaItemGeneration) {
         mediaItem.add(item(Uri.file(cover.path)));
       }
@@ -706,7 +804,7 @@ class _LautiAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   @override
-  Future<void> seek(Duration position) => _audio._player.seek(position);
+  Future<void> seek(Duration position) => _audio.seek(position);
 
   @override
   Future<void> skipToNext() => _audio.seekToNext();

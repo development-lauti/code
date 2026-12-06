@@ -24,7 +24,12 @@ git clone -q --branch "$tag" "$public" "$work/src"
 cp android/key.properties "$work/src/android/"
 code=$(sed -n 's/^version: .*+//p' "$work/src/pubspec.yaml")
 
-(cd "$work/src" && scripts/fdroid_prepare.sh && flutter build apk --release --flavor fdroid --split-per-abi)
+# The public tree has no secrets: pass the private Podcast Index key in.
+defines=()
+[[ -f secrets/podcast_index.json ]] &&
+  defines=(--dart-define-from-file="$PWD/secrets/podcast_index.json")
+(cd "$work/src" && scripts/fdroid_prepare.sh &&
+  flutter build apk --release --flavor fdroid --split-per-abi "${defines[@]}")
 
 mkdir "$work/out"
 for abi in armeabi-v7a arm64-v8a x86_64; do

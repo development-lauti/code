@@ -51,6 +51,9 @@ class SnapshotMedia {
   final String albumId;
   final String coverArtId;
 
+  /// Music server artist; empty for other types.
+  final String artist;
+
   /// Audio of a local/record item. Music server songs are never sent: each
   /// phone downloads them from its own server.
   final SnapshotFile? file;
@@ -69,6 +72,7 @@ class SnapshotMedia {
     this.rssOption = LautiRssOption.none,
     this.albumId = '',
     this.coverArtId = '',
+    this.artist = '',
     this.file,
     this.cover,
   });
@@ -94,6 +98,7 @@ class SnapshotMedia {
         'rssOption': rssOption.name,
         'albumId': albumId,
         'coverArtId': coverArtId,
+        if (artist.isNotEmpty) 'artist': artist,
         if (file != null) 'file': file!.toJson(),
         if (cover != null) 'cover': cover!.toJson(),
       };
@@ -113,6 +118,7 @@ class SnapshotMedia {
             orElse: () => LautiRssOption.none),
         albumId: json['albumId'] as String? ?? '',
         coverArtId: json['coverArtId'] as String? ?? '',
+        artist: json['artist'] as String? ?? '',
         file: SnapshotFile.fromJson(json['file']),
         cover: SnapshotFile.fromJson(json['cover']),
       );
@@ -295,6 +301,7 @@ class SetSnapshot {
           rssOption: m.rssOption,
           albumId: m.albumId,
           coverArtId: m.coverArtId,
+          artist: m.artist,
           file: await describe(audio),
           cover: await describe(cover),
         ));

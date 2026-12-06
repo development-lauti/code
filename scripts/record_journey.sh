@@ -26,6 +26,11 @@ b_test="integration_test/video/${journey}_b_journey_test.dart"
 out="$root/video/recordings/$journey/${LAUTI_VIDEO_LANG:-en}"
 
 cd "$root"
+# Podcast Index key for the podcast sheet's online search (not in the public
+# repo; without it the journeys can't find their podcasts).
+defines=()
+[[ -f $root/secrets/podcast_index.json ]] &&
+  defines=(--dart-define-from-file="$root/secrets/podcast_index.json")
 [[ -f $test_file ]] || { echo "No such journey: $test_file" >&2; exit 1; }
 mkdir -p "$out"
 
@@ -125,7 +130,7 @@ phone_linux() {
     XDG_DATA_HOME="$data" XDG_CONFIG_HOME="$data/config" \
     XDG_CACHE_HOME="$data/cache" \
     LAUTI_VIDEO=1 LAUTI_WINDOW_SIZE=$logical \
-    run_journey dbus-run-session -- flutter test "$test" -d linux) || status=$?
+    run_journey dbus-run-session -- flutter test "$test" -d linux "${defines[@]}") || status=$?
 
   if [[ -f $tmp/rec_pid$sfx ]]; then
     kill -INT "$(cat "$tmp/rec_pid$sfx")" 2>/dev/null || true
@@ -180,7 +185,7 @@ record_android() {
   }
 
   local status=0
-  run_journey flutter test "$test_file" -d "$serial" --flavor play || status=$?
+  run_journey flutter test "$test_file" -d "$serial" --flavor play "${defines[@]}" || status=$?
   a shell pkill -INT screenrecord || true
   sleep 2
   if [[ -f $tmp/rec_out ]]; then

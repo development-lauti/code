@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:lauti/datamodel/lauti.dart';
 import 'package:lauti/datamodel/lauti_audio.dart';
 import 'package:lauti/datamodel/lauti_media.dart';
@@ -34,6 +35,8 @@ class FakeNfc implements Nfc {
 /// Inert audio player: every call is a no-op and nothing is ever playing.
 class FakeLautiAudio implements LautiAudio {
   @override
+  final ValueNotifier<NowPlaying?> nowPlaying = ValueNotifier(null);
+  @override
   Future<void> dispose() async {}
   @override
   void registerOnPlayPause(void Function(bool) cb) {}
@@ -49,6 +52,10 @@ class FakeLautiAudio implements LautiAudio {
   Stream<int?> get currentIndexStream => const Stream<int?>.empty();
   @override
   LautiMedia? get currentMedia => null;
+  @override
+  String? get currentTitle => currentMedia?.name;
+  @override
+  String? get currentArtist => null;
   @override
   Future<void> playPlaylist(LautiPlaylist p,
       {double volume = 1.0,
@@ -72,6 +79,8 @@ class FakeLautiAudio implements LautiAudio {
   Future<void> seekToNext() async {}
   @override
   Future<void> seekRelative(Duration offset) async {}
+  @override
+  Future<void> seek(Duration position) async {}
   @override
   Future<void> playOrPause() async {}
   @override
@@ -100,6 +109,8 @@ class ControllableFakeLautiAudio extends FakeLautiAudio {
     lastFromStart = fromStart;
     lastVolume = volume;
     playing = true;
+    final start = startMedia ?? (p.media.isEmpty ? null : p.media.first);
+    nowPlaying.value = (playlistId: p.playlistId, mediaId: start?.mediaId);
   }
 
   @override
