@@ -52,6 +52,13 @@ class LautiSet {
     return null;
   }
 
+  /// The covers the card rows of this set show, in the order of [cards]
+  /// (most recently attached first), each cover once. For the set's avatar.
+  List<String> get coverArtIds => {
+        for (final card in cards)
+          if (card.playlist.singleAlbumCoverArtId case final id?) id
+      }.toList();
+
   /// When Kids Mode was last started with this set, or null if never.
   DateTime? get lastPlayedAt => _lastPlayedAt;
 
@@ -213,8 +220,8 @@ class LautiSet {
       _lastPlingAt = null;
       return false;
     }
-    final isDoubleTap = _lastPlingAt != null &&
-        now.difference(_lastPlingAt!) < _restartWindow;
+    final isDoubleTap =
+        _lastPlingAt != null && now.difference(_lastPlingAt!) < _restartWindow;
     if (isDoubleTap) {
       _lastPlingAt = null;
       return false;

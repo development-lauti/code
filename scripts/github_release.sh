@@ -8,6 +8,7 @@
 # Run after scripts/export_public.sh and pushing the tag. Needs `gh` logged in
 # with write access to github.com/development-lauti/code.
 #
+# Set LAUTI_JDK to a JDK 17-21 directory if the default Java is newer.
 # Builds in a scratch clone, because scripts/fdroid_prepare.sh edits the tree.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -22,6 +23,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 git clone -q --branch "$tag" "$public" "$work/src"
 cp android/key.properties "$work/src/android/"
+# Gradle 8 needs JDK 17-21; LAUTI_JDK=<jdk dir> overrides a newer default.
+[[ -n ${LAUTI_JDK:-} ]] && echo "org.gradle.java.home=$LAUTI_JDK" >> "$work/src/android/gradle.properties"
 code=$(sed -n 's/^version: .*+//p' "$work/src/pubspec.yaml")
 
 # The public tree has no secrets: pass the private Podcast Index key in.

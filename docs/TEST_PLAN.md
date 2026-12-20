@@ -197,6 +197,7 @@ required (all HTTP mocked, in-memory SQLite). Run on Linux host; keep test runs 
   existing `coverage/lcov.info`. Not wired to CI (there is none in the repo).
 - `// coverage:ignore-file` added to `kiosk_util`, `wakelock_util`, `permission_util` (platform glue). `main.dart` is not
   imported by any test, so it never appears in lcov.
+- `set_overview_screen_test` also covers the set avatar: no, one, shared and more than five covers, and the nested layout of the covers (tiling, halving areas, one layout per set).
 - New: `set_overview_screen_test` (overview list, add/duplicate/cancel, swipe-delete ± Undo, import via a fake `FilePicker`,
   set page menu → move to cards), `home_page_test` (drawer navigation, per-page FAB/menu, inline product tour for each
   progress state, save-as-set, Start Kids Mode hints/overlay), `navidrome_search_dialog_test`, `media_selection_test`.

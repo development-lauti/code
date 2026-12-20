@@ -182,6 +182,29 @@ void main() {
       expect(find.byIcon(Icons.cloud_off), findsNothing);
     });
 
+    testWidgets('Scenario: long hostname is cut before the chevron',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const host = 'a-very-long-music-server-name.my-home-network.example.com';
+      await service.load();
+      await service.save('https://$host/', 'alice', 'secret');
+      final lauti = await givenLauti(tester);
+      await withServer((_) async => _pingOk(), () async {
+        await pumpLauti(tester, LautiExtrasPage(lauti: lauti));
+      });
+
+      expect(tester.takeException(), isNull);
+      final name = tester.getRect(find.text(' $host'));
+      final check = tester.getRect(find.byIcon(Icons.check_circle));
+      final chevron = tester.getRect(find.descendant(
+          of: find.byType(MusicServerListTile),
+          matching: find.byType(RowChevron)));
+      expect(name.right, lessThan(check.left));
+      expect(check.right, lessThanOrEqualTo(chevron.left - kRowChevronGap));
+    });
+
     testWidgets('Scenario: unreachable server shows a cloud-off icon',
         (tester) async {
       await givenServerConfigured();

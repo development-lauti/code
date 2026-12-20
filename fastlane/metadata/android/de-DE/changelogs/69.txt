@@ -1,0 +1,3 @@
+Sets zeigen ihre Cover verschachtelt in einem Bild: das zuletzt gespielte ist am größten, jedes weitere halb so groß.
+Ein langer Servername drückt das Verbindungs-Symbol nicht mehr weg.
+Neue Karten ohne Audio zeigen nicht mehr 00:00.

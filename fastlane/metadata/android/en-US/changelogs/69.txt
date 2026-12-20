@@ -1,0 +1,3 @@
+Sets show their covers nested in one picture: the latest played is biggest, each next half the size.
+A long server name no longer squeezes the connection status icon.
+New cards without audio no longer show 00:00.

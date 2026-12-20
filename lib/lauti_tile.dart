@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'dart:io';
@@ -566,6 +567,164 @@ class _CoverArtAvatarState extends State<CoverArtAvatar> {
   }
 }
 
+/// Avatar of a set: up to [maxSlices] of its covers, nested in a square in
+/// the order of [coverArtIds]: the first takes half of it, the next half of
+/// the rest, and so on, so the areas are 1:2:4:8 from the smallest up (the
+/// last two are equal, see [nestedCoverRects]). Which side each cover sits on
+/// is picked from [id], so every set looks different. A single cover is shown
+/// whole. Covers that can't be fetched are skipped; with none left it is the
+/// tinted pixel-art [CardAvatar] for [id].
+class SetCoverAvatar extends StatefulWidget {
+  static const int maxSlices = 5;
+
+  final String id;
+  final List<String> coverArtIds;
+
+  const SetCoverAvatar(this.id, {super.key, required this.coverArtIds});
+
+  @override
+  State<SetCoverAvatar> createState() => _SetCoverAvatarState();
+}
+
+class _SetCoverAvatarState extends State<SetCoverAvatar> {
+  final Map<String, File> _files = {};
+  int _generation = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    SubsonicCoverCache.instance.revision.addListener(_loadCovers);
+    _loadCovers();
+  }
+
+  @override
+  void didUpdateWidget(SetCoverAvatar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!listEquals(oldWidget.coverArtIds, widget.coverArtIds)) _loadCovers();
+  }
+
+  @override
+  void dispose() {
+    SubsonicCoverCache.instance.revision.removeListener(_loadCovers);
+    super.dispose();
+  }
+
+  /// Fetches covers in order until [SetCoverAvatar.maxSlices] are there,
+  /// showing each as soon as it arrives.
+  Future<void> _loadCovers() async {
+    final generation = ++_generation;
+    final cache = SubsonicCoverCache.instance;
+    final ids = widget.coverArtIds;
+    // Covers already seen this session show on the first frame.
+    for (final id in ids) {
+      final file = cache.knownFile(id);
+      if (file != null) _files[id] = file;
+    }
+    var found = 0;
+    var next = 0;
+    while (found < SetCoverAvatar.maxSlices && next < ids.length) {
+      final batch =
+          ids.skip(next).take(SetCoverAvatar.maxSlices - found).toList();
+      next += batch.length;
+      await Future.wait(batch.map((id) async {
+        final file = await cache.coverFile(id);
+        if (!mounted || generation != _generation) return;
+        if (file != null) found++;
+        setState(() {
+          if (file != null) {
+            _files[id] = file;
+          } else {
+            _files.remove(id);
+          }
+        });
+      }));
+      if (!mounted || generation != _generation) return;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = CardAvatar(widget.id, tinted: true);
+    final files = [
+      for (final id in widget.coverArtIds)
+        if (_files[id] case final file?) file
+    ].take(SetCoverAvatar.maxSlices).toList();
+    if (files.isEmpty) return fallback;
+
+    Widget cover(File file, double width, double height) => Image.file(
+          file,
+          width: width,
+          height: height,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => fallback,
+        );
+    const size = Size(60, 60);
+    final rects = files.length == 1
+        ? const <Rect>[]
+        : nestedCoverRects(files.length, size,
+            Random(_stringToSeed(widget.id)).nextInt(1 << 30));
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(kAvatarRadius),
+      child: files.length == 1
+          ? cover(files.single, size.width, size.height)
+          : SizedBox.fromSize(
+              size: size,
+              child: Stack(
+                children: [
+                  for (var i = 0; i < files.length; i++)
+                    Positioned.fromRect(
+                      rect: rects[i],
+                      child: cover(files[i], rects[i].width, rects[i].height),
+                    ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+/// The layout variant of the set [id], for [nestedCoverRects]: the same for
+/// the same id, scrambled so similar ids don't look alike.
+@visibleForTesting
+int coverLayoutVariant(String id) => Random(_stringToSeed(id)).nextInt(1 << 30);
+
+/// The cells of [count] covers (2 or more) nested in a box of [size], the
+/// first being the biggest. Each cell but the last takes half of the space
+/// left, cutting vertically and horizontally in turn, so the areas are
+/// 1/2, 1/4, 1/8, ..., and the last cell takes what remains (as much as the
+/// one before it). The cells tile the box without gaps. [variant] picks the
+/// direction of the first cut and which side each cell sits on, so equal
+/// [variant]s give equal layouts.
+@visibleForTesting
+List<Rect> nestedCoverRects(int count, Size size, int variant) {
+  assert(count >= 2);
+  var rest = Offset.zero & size;
+  var vertical = variant.isEven;
+  var bits = variant >> 1;
+  final rects = <Rect>[];
+  for (var i = 0; i < count - 1; i++) {
+    final first = bits.isEven;
+    bits >>= 1;
+    final Rect cell;
+    if (vertical) {
+      final half = rest.width / 2;
+      cell = Rect.fromLTWH(
+          first ? rest.left : rest.left + half, rest.top, half, rest.height);
+      rest = Rect.fromLTWH(
+          first ? rest.left + half : rest.left, rest.top, half, rest.height);
+    } else {
+      final half = rest.height / 2;
+      cell = Rect.fromLTWH(
+          rest.left, first ? rest.top : rest.top + half, rest.width, half);
+      rest = Rect.fromLTWH(
+          rest.left, first ? rest.top + half : rest.top, rest.width, half);
+    }
+    rects.add(cell);
+    vertical = !vertical;
+  }
+  return [...rects, rest];
+}
+
 /// Shared row chrome used by cards, sets, and playlist items: an avatar, a
 /// gap, then arbitrary [content], inside a fixed-height bordered box.
 class LautiListRow extends StatelessWidget {
@@ -574,6 +733,9 @@ class LautiListRow extends StatelessWidget {
   /// Music server cover shown instead of the pixel-art avatar, if set.
   final String? coverArtId;
   final bool tinted;
+
+  /// Replaces the avatar built from the three fields above.
+  final Widget? avatar;
   final Widget content;
   final VoidCallback? onTap;
 
@@ -591,6 +753,7 @@ class LautiListRow extends StatelessWidget {
     required this.avatarId,
     this.coverArtId,
     this.tinted = false,
+    this.avatar,
     required this.content,
     this.onTap,
     this.color,
@@ -614,8 +777,9 @@ class LautiListRow extends StatelessWidget {
               Stack(
                 alignment: Alignment.center,
                 children: [
-                  CoverArtAvatar(avatarId,
-                      coverArtId: coverArtId, tinted: tinted),
+                  avatar ??
+                      CoverArtAvatar(avatarId,
+                          coverArtId: coverArtId, tinted: tinted),
                   if (playing) const PlayingIndicator(),
                 ],
               ),

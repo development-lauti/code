@@ -155,7 +155,8 @@ void main() {
       await pumpLauti(tester, LautiCardPage(lauti: lauti));
 
       expect(find.byKey(const ValueKey('card-id-card-1')), findsOneWidget);
-      expect(find.text(' ${shortCardId('card-1')} · 00:00'), findsOneWidget);
+      expect(find.text(' ${shortCardId('card-1')}'), findsOneWidget);
+      expect(find.textContaining('00:00'), findsNothing);
     });
 
     testWidgets(
@@ -233,11 +234,11 @@ void main() {
       expect(find.textContaining('track'), findsNothing);
     });
 
-    testWidgets('Scenario: an empty card shows a zero length', (tester) async {
+    testWidgets('Scenario: an empty card shows no length', (tester) async {
       final lauti = await givenLauti(tester, cards: ['card-1']);
       await pumpLauti(tester, LautiCardPage(lauti: lauti));
 
-      expect(find.text('00:00'), findsOneWidget);
+      expect(find.textContaining('00:00'), findsNothing);
     });
 
     testWidgets('Scenario: a card with a single podcast shows "Podcast"',

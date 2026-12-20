@@ -401,6 +401,8 @@ class _LautiSetOverviewItemWidgetState
           orElse: () => LautiSet(lauti: widget.lauti, setId: widget.setId),
         );
     _set.onModified(_updateUi);
+    // Also announces cover ids filled in while the row is showing.
+    SubsonicCoverCache.instance.revision.addListener(_updateUi);
     _set.load().then((_) => _updateUi());
   }
 
@@ -418,13 +420,15 @@ class _LautiSetOverviewItemWidgetState
         ));
     widget.lauti.setSetPageOpen(false);
     widget.lauti.chooseSet('');
+    // Playlist edits inside the set (and so its covers) don't notify the set.
+    _updateUi();
   }
 
   @override
   Widget build(BuildContext context) {
     return LautiListRow(
       avatarId: widget.setId,
-      tinted: true,
+      avatar: SetCoverAvatar(widget.setId, coverArtIds: _set.coverArtIds),
       onTap: () => _navigateToSet(context),
       content: Expanded(
         child: Column(
@@ -478,6 +482,7 @@ class _LautiSetOverviewItemWidgetState
   @override
   void dispose() {
     _set.deregisterOnModified(_updateUi);
+    SubsonicCoverCache.instance.revision.removeListener(_updateUi);
     super.dispose();
   }
 }

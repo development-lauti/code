@@ -164,7 +164,10 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
     final String details;
     // A card holding just one podcast also shows its latest/random icon.
     IconData? rssOptionIcon;
-    if (trackCount == 1 && hasPodcast) {
+    if (!hasMedia) {
+      // A fresh card has nothing assigned yet; "00:00" would be noise.
+      details = '';
+    } else if (trackCount == 1 && hasPodcast) {
       details = l10n.textRssFeedShort;
       rssOptionIcon = media.first.rssOption.icon;
     } else {
@@ -227,7 +230,9 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
                         const Icon(Icons.cookie_outlined, size: 12),
                         Flexible(
                           child: Text(
-                            ' ${shortCardId(card.cardId)} · $details',
+                            details.isEmpty
+                                ? ' ${shortCardId(card.cardId)}'
+                                : ' ${shortCardId(card.cardId)} · $details',
                             key: ValueKey('card-id-${card.cardId}'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -289,9 +294,11 @@ class CardProperty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(children: [
+    return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(icon, size: 12),
-      Text(' $text'),
+      Flexible(
+        child: Text(' $text', maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
     ]);
   }
 }

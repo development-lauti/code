@@ -86,7 +86,11 @@ class _MusicServerListTileState extends State<MusicServerListTile> {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          CardProperty(_hostname(svc.serverUrl), Icons.dns),
+                          // Shrinks a long hostname, never the status icon.
+                          Flexible(
+                            child: CardProperty(
+                                _hostname(svc.serverUrl), Icons.dns),
+                          ),
                           if (_connectionOk != null) ...[
                             const CardPropertySeparator(),
                             Icon(
