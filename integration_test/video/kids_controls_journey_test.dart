@@ -1,7 +1,7 @@
 // Journey "Kids Mode controls" (website: little-kids and older-kids): on the
 // Cards page (the Bedtime demo cards), a parent picks the audio buttons and
 // the maximum volume, the child plays a card and uses the big buttons. The
-// parent unlocks, switches to "Card list", and the child picks cards on the
+// parent unlocks, switches to "Screen", and the child picks cards on the
 // screen. The video ends in Kids Mode.
 // Recorded by `scripts/record_journey.sh kids_controls`; the Motion Canvas
 // scene is video/src/journeys/kids_controls/.

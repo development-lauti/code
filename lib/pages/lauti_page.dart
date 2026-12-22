@@ -21,6 +21,7 @@ import 'package:lauti/kiosk_util.dart';
 import 'package:lauti/wakelock_util.dart';
 import 'package:lauti/widgets/audio_player_bar.dart';
 import 'package:lauti/widgets/lauti_bottom_sheet.dart';
+import 'package:lauti/widgets/pinned_settings_panel.dart';
 
 class LautiHome extends StatefulWidget {
   final Lauti lauti;
@@ -34,13 +35,14 @@ class _HomeState extends State<LautiHome> {
   bool _isOverlayActive = false;
   int _pageIndex = 0;
   List<Widget> _pages = [];
+  final _settingsOpen = SettingsPanelOpen();
 
   @override
   void initState() {
     super.initState();
     _focusNode.requestFocus(); // Required on Linux
     _pages = <Widget>[
-      LautiCardPage(lauti: widget.lauti),
+      LautiCardPage(lauti: widget.lauti, settingsOpen: _settingsOpen),
       LautiSetPage(lauti: widget.lauti),
       LautiPlayerPage(lauti: widget.lauti),
       LautiExtrasPage(lauti: widget.lauti),
@@ -54,6 +56,12 @@ class _HomeState extends State<LautiHome> {
         _pageIndex = 0;
       });
     });
+  }
+
+  @override
+  void dispose() {
+    _settingsOpen.dispose();
+    super.dispose();
   }
 
   void _onModeChanged(LautiMode mode) {
@@ -235,11 +243,14 @@ class _HomeState extends State<LautiHome> {
             ),
             bottomNavigationBar: AudioPlayerBar(lauti: widget.lauti),
             floatingActionButton: _pageIndex == 0
-                ? FloatingActionButton.extended(
-                    icon: const Icon(Icons.play_arrow),
-                    label: Text(AppLocalizations.of(context)!.startKidsMode),
-                    onPressed: () =>
-                        startKidsMode(context, widget.lauti.currentSet),
+                ? HideWhileSettingsOpen(
+                    open: _settingsOpen,
+                    child: FloatingActionButton.extended(
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(AppLocalizations.of(context)!.startKidsMode),
+                      onPressed: () =>
+                          startKidsMode(context, widget.lauti.currentSet),
+                    ),
                   )
                 : _pageIndex == 1
                     ? SpeedDial(

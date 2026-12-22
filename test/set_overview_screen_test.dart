@@ -15,6 +15,7 @@ import 'package:lauti/navidrome/subsonic_cover_cache.dart';
 // ignore: depend_on_referenced_packages
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
+import 'support/fab_visibility.dart';
 import 'support/harness.dart';
 import 'support/pump_app.dart';
 
@@ -466,6 +467,31 @@ void main() {
       expect(find.text('Bedtime'), findsWidgets);
       expect(find.byType(LautiCardWidget), findsOneWidget);
       expect(find.text('Start Kids Mode'), findsOneWidget);
+    });
+
+    testWidgets('Scenario: the open settings panel hides the floating button',
+        (tester) async {
+      await givenSetPage(tester);
+      final fab = find.text('Start Kids Mode');
+      expectFabVisible(tester, fab, true);
+
+      final header = find.byKey(const ValueKey('kidsModeSettingsHeader'));
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      expectFabVisible(tester, fab, false);
+
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      expectFabVisible(tester, fab, true);
+
+      // Tapping beside the panel closes it too.
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getBottomLeft(
+              find.byKey(const ValueKey('kidsModeSettingsBarrier'))) +
+          const Offset(10, -10));
+      await tester.pumpAndSettle();
+      expectFabVisible(tester, fab, true);
     });
 
     testWidgets('Scenario: the menu offers export and move to cards',

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:lauti/datamodel/lauti.dart';
 import 'package:lauti/datamodel/lauti_set.dart';
+import 'package:lauti/widgets/pinned_settings_panel.dart';
 
 class LautiCardPage extends StatefulWidget {
   final Lauti lauti;
+  final SettingsPanelOpen? settingsOpen;
 
-  const LautiCardPage({super.key, required this.lauti});
+  const LautiCardPage({super.key, required this.lauti, this.settingsOpen});
 
   @override
   State<LautiCardPage> createState() => _LautiCardPageState();
@@ -31,6 +33,7 @@ class _LautiCardPageState extends State<LautiCardPage> {
 
   @override
   Widget build(BuildContext context) {
-    return LautiSetWidget(lautiSet: widget.lauti.currentSet);
+    return LautiSetWidget(
+        lautiSet: widget.lauti.currentSet, settingsOpen: widget.settingsOpen);
   }
 }

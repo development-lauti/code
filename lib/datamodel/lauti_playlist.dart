@@ -309,6 +309,7 @@ class PlaylistWidget extends StatefulWidget {
 
 class _PlaylistWidgetState extends State<PlaylistWidget> {
   final Set<int> _pendingDeleteMediaIds = {};
+  final _settingsOpen = SettingsPanelOpen();
 
   @override
   void didChangeDependencies() {
@@ -351,6 +352,7 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
   void dispose() {
     widget.playlist.offModify(_onModify);
     _saveTitle();
+    _settingsOpen.dispose();
     _titleFocus.dispose();
     _titleController.dispose();
     super.dispose();
@@ -378,7 +380,10 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
           onSubmitted: (_) => _saveTitle(),
         ),
       ),
-      floatingActionButton: LautiSpeedDial(playlist: widget.playlist),
+      floatingActionButton: HideWhileSettingsOpen(
+        open: _settingsOpen,
+        child: LautiSpeedDial(playlist: widget.playlist),
+      ),
       bottomNavigationBar:
           AudioPlayerBar(lauti: widget.playlist.card.set.lauti),
       body: _withTourHint(
@@ -433,7 +438,8 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
         visibleMedia.any((m) => m.type == LautiMediaType.record)) {
       return list;
     }
-    return PlaylistSettingsPanel(playlist: widget.playlist, child: list);
+    return PlaylistSettingsPanel(
+        playlist: widget.playlist, open: _settingsOpen, child: list);
   }
 
   /// While the inline tour is active, shows the next step under the list.
@@ -478,9 +484,10 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
 class PlaylistSettingsPanel extends StatefulWidget {
   final LautiPlaylist playlist;
   final Widget child;
+  final SettingsPanelOpen? open;
 
   const PlaylistSettingsPanel(
-      {super.key, required this.playlist, required this.child});
+      {super.key, required this.playlist, required this.child, this.open});
 
   @override
   State<PlaylistSettingsPanel> createState() => _PlaylistSettingsPanelState();
@@ -572,6 +579,7 @@ class _PlaylistSettingsPanelState extends State<PlaylistSettingsPanel> {
     final l10n = AppLocalizations.of(context)!;
     final playlist = widget.playlist;
     return PinnedSettingsPanel(
+      open: widget.open,
       headerKey: const ValueKey('playlistSettingsHeader'),
       panelKey: const ValueKey('playlistSettingsPanel'),
       barrierKey: const ValueKey('playlistSettingsBarrier'),

@@ -17,6 +17,7 @@ import 'package:lauti/storage/lauti_repository.dart';
 import 'package:lauti/sync/ui/coupling_ui.dart';
 import 'package:lauti/widgets/audio_player_bar.dart';
 import 'package:lauti/widgets/lauti_bottom_sheet.dart';
+import 'package:lauti/widgets/pinned_settings_panel.dart';
 
 class LautiSetOverview {
   final Lauti lauti;
@@ -487,10 +488,25 @@ class _LautiSetOverviewItemWidgetState
   }
 }
 
-class LautiSetPageWidget extends StatelessWidget {
+class LautiSetPageWidget extends StatefulWidget {
   final Lauti lauti;
 
   const LautiSetPageWidget({super.key, required this.lauti});
+
+  @override
+  State<LautiSetPageWidget> createState() => _LautiSetPageWidgetState();
+}
+
+class _LautiSetPageWidgetState extends State<LautiSetPageWidget> {
+  final _settingsOpen = SettingsPanelOpen();
+
+  Lauti get lauti => widget.lauti;
+
+  @override
+  void dispose() {
+    _settingsOpen.dispose();
+    super.dispose();
+  }
 
   Future<void> _moveToCards(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
@@ -538,14 +554,18 @@ class LautiSetPageWidget extends StatelessWidget {
                 ),
               ],
             ),
-            floatingActionButton: FloatingActionButton.extended(
-              icon: const Icon(Icons.play_arrow),
-              label: Text(AppLocalizations.of(context)!.startKidsMode),
-              onPressed: () => startKidsMode(context, lauti.currentSet),
+            floatingActionButton: HideWhileSettingsOpen(
+              open: _settingsOpen,
+              child: FloatingActionButton.extended(
+                icon: const Icon(Icons.play_arrow),
+                label: Text(AppLocalizations.of(context)!.startKidsMode),
+                onPressed: () => startKidsMode(context, lauti.currentSet),
+              ),
             ),
             bottomNavigationBar: AudioPlayerBar(lauti: lauti),
             body: LautiSetWidget(
                 key: ValueKey('LautiSetWidget${lauti.currentSet.setId}'),
+                settingsOpen: _settingsOpen,
                 lautiSet: lauti.currentSet)));
   }
 }

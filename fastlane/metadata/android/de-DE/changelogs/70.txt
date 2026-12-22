@@ -1,0 +1,4 @@
+Der schwebende Button verschwindet jetzt, solange die Einstellungen oben auf der Karten- und Playlist-Seite geöffnet sind.
+Die Kindermodus-Option „Kartenliste“ heißt jetzt „Bildschirm“.
+Die Seite für das Kindermodus-Passwort weist jetzt darauf hin, wenn noch kein eigenes Kindermodus-Passwort festgelegt ist und der Standard gilt.
+Mit der aktuellen Android-Toolchain gebaut (Gradle 9, AGP 9, Kotlin 2.4).

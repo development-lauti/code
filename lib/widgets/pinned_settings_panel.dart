@@ -1,5 +1,50 @@
 import 'package:flutter/material.dart';
 
+/// Whether a page's [PinnedSettingsPanel] is open. The page owns it (and
+/// disposes it) and hands it to the panel and to [HideWhileSettingsOpen].
+class SettingsPanelOpen extends ValueNotifier<bool> {
+  SettingsPanelOpen() : super(false);
+
+  bool _disposed = false;
+
+  /// The panel left the tree, e.g. on a tab switch or when the last item is
+  /// removed. Waits for the frame to end: listeners can't rebuild while the
+  /// tree is being torn down.
+  void _panelRemoved() {
+    if (!value) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_disposed) value = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+}
+
+/// Hides [child] (a page's floating action button) while the settings panel is
+/// open. The child stays mounted, because the playlist's speed dial still has
+/// to receive the result of a file or podcast that is loading.
+class HideWhileSettingsOpen extends StatelessWidget {
+  final SettingsPanelOpen open;
+  final Widget child;
+
+  const HideWhileSettingsOpen(
+      {super.key, required this.open, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: open,
+      child: child,
+      builder: (context, hidden, child) =>
+          Visibility(visible: !hidden, maintainState: true, child: child!),
+    );
+  }
+}
+
 /// Settings pinned above a list ([child]): a header row that shows the
 /// current values and, when tapped, opens [panel] floating over the list
 /// instead of pushing it down. Tapping the list behind the panel closes it.
@@ -15,6 +60,9 @@ class PinnedSettingsPanel extends StatefulWidget {
   /// The choices, shown in the opened panel.
   final Widget panel;
   final Widget child;
+
+  /// Told when the panel opens and closes.
+  final SettingsPanelOpen? open;
   final Key? headerKey;
   final Key? panelKey;
   final Key? barrierKey;
@@ -25,6 +73,7 @@ class PinnedSettingsPanel extends StatefulWidget {
     required this.summary,
     required this.panel,
     required this.child,
+    this.open,
     this.headerKey,
     this.panelKey,
     this.barrierKey,
@@ -37,7 +86,16 @@ class PinnedSettingsPanel extends StatefulWidget {
 class _PinnedSettingsPanelState extends State<PinnedSettingsPanel> {
   bool _open = false;
 
-  void _toggle() => setState(() => _open = !_open);
+  void _toggle() {
+    setState(() => _open = !_open);
+    widget.open?.value = _open;
+  }
+
+  @override
+  void dispose() {
+    widget.open?._panelRemoved();
+    super.dispose();
+  }
 
   Widget _header(BuildContext context) {
     return InkWell(

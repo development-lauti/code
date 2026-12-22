@@ -55,6 +55,7 @@ coverage/
 
 # Build output of the vendored plugin
 third_party/nfc_manager/android/build/
+third_party/nfc_manager/example/android/build/
 third_party/nfc_manager/example/ios/Flutter/Generated.xcconfig
 third_party/nfc_manager/example/ios/Flutter/flutter_export_environment.sh
 

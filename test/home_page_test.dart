@@ -12,6 +12,7 @@ import 'package:lauti/onboarding/onboarding_service.dart';
 import 'package:lauti/pages/lauti_page.dart';
 
 import 'support/builders.dart';
+import 'support/fab_visibility.dart';
 import 'support/harness.dart';
 import 'support/pump_app.dart';
 
@@ -230,7 +231,7 @@ void main() {
       await tester.tap(header);
       await tester.pumpAndSettle();
       expect(panel, findsOneWidget);
-      expect(find.text('Kids pick cards on the screen and get the audio buttons'),
+      expect(find.text('Kids pick cards from a list and get the audio buttons'),
           findsOneWidget);
       expect(tester.getTopLeft(find.byType(LautiCardWidget)).dy, cardTop,
           reason: 'the panel floats over the cards');
@@ -264,7 +265,7 @@ void main() {
           const Offset(10, -10));
       await tester.pumpAndSettle();
       expect(panel, findsNothing);
-      expect(find.text('Card list'), findsOneWidget);
+      expect(find.text('Screen'), findsOneWidget);
       expect(find.textContaining(RegExp(r'^(50|60) %$')), findsOneWidget);
       expect(tester.getSize(volumeLabel).width, volumeWidth,
           reason: "the volume part keeps its width, so the row doesn't shift");
@@ -273,6 +274,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Save this set as…'), findsOneWidget);
       expect(find.byType(Slider), findsNothing);
+    });
+
+    testWidgets('Scenario: the open settings panel hides the floating button',
+        (tester) async {
+      await givenHome(tester, cards: ['card-1']);
+      final fab = find.text('Start Kids Mode');
+      expectFabVisible(tester, fab, true);
+
+      final header = find.byKey(const ValueKey('kidsModeSettingsHeader'));
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      expectFabVisible(tester, fab, false);
+
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      expectFabVisible(tester, fab, true);
+
+      // Tapping beside the panel closes it too.
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getBottomLeft(
+              find.byKey(const ValueKey('kidsModeSettingsBarrier'))) +
+          const Offset(10, -10));
+      await tester.pumpAndSettle();
+      expectFabVisible(tester, fab, true);
+    });
+
+    testWidgets('Scenario: the button is back after leaving with an open panel',
+        (tester) async {
+      await givenHome(tester, cards: ['card-1']);
+      await tester.tap(find.byKey(const ValueKey('kidsModeSettingsHeader')));
+      await tester.pumpAndSettle();
+
+      await goTo(tester, 'Settings');
+      await goTo(tester, 'Cards');
+      expect(find.byKey(const ValueKey('kidsModeSettingsPanel')), findsNothing);
+      expectFabVisible(tester, find.text('Start Kids Mode'), true);
     });
 
     testWidgets('Scenario: an empty set hides the Kids Mode settings',

@@ -144,6 +144,18 @@ class _PasswordSettingsBodyState extends State<PasswordSettingsBody> {
       body: LautiEmptyState(
         imageAsset: 'assets/images/SetPassword.png',
         message: l10n.descriptionPassword,
+        // The buttons show 1-2-3-4, which looks like a chosen code.
+        header: isEditing || widget.lauti.passwordService.isPasswordUserDefined
+            ? null
+            : Padding(
+                key: const ValueKey('passwordDefaultNote'),
+                padding: const EdgeInsets.all(16),
+                child: LautiStatusBanner(
+                  icon: Icons.info_outline,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  label: l10n.textPasswordDefaultNote,
+                ),
+              ),
         child: PasswordButtonWidget(lauti: widget.lauti),
       ),
       bottomNavigationBar: AudioPlayerBar(lauti: widget.lauti),
@@ -163,7 +175,8 @@ enum PasswordMode { edit, display, kids }
 class PasswordButtonWidget extends StatefulWidget {
   final Color? backgroundColor;
   final Lauti lauti;
-  const PasswordButtonWidget({super.key, this.backgroundColor, required this.lauti});
+  const PasswordButtonWidget(
+      {super.key, this.backgroundColor, required this.lauti});
 
   @override
   State<PasswordButtonWidget> createState() => _PasswordButtonWidgetState();

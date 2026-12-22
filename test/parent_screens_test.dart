@@ -14,6 +14,7 @@ import 'package:lauti/lauti_tile.dart';
 import 'package:lauti/pages/lauti_card_page.dart';
 
 import 'support/builders.dart';
+import 'support/fab_visibility.dart';
 import 'support/fakes.dart';
 import 'support/harness.dart';
 import 'support/pump_app.dart';
@@ -270,7 +271,8 @@ void main() {
       expect(find.byIcon(Icons.casino), findsOneWidget);
     });
 
-    testWidgets('Scenario: a podcast mixed with other media shows no option icon',
+    testWidgets(
+        'Scenario: a podcast mixed with other media shows no option icon',
         (tester) async {
       final lauti = await givenLauti(tester, cards: ['card-1']);
       await real(tester, () {
@@ -448,7 +450,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('Scenario: podcast rows show whether they play latest or random',
+    testWidgets(
+        'Scenario: podcast rows show whether they play latest or random',
         (tester) async {
       await givenEditor(tester, seed: (p) {
         p.createMedia()
@@ -632,10 +635,8 @@ void main() {
       expect(indicatorIn('Alpha'), findsNothing);
 
       // The next track starts.
-      audio.nowPlaying.value = (
-        playlistId: playlist.playlistId,
-        mediaId: playlist.media[0].mediaId
-      );
+      audio.nowPlaying.value =
+          (playlistId: playlist.playlistId, mediaId: playlist.media[0].mediaId);
       await tester.pumpAndSettle();
       expect(indicatorIn('Alpha'), findsOneWidget);
       expect(indicatorIn('Beta'), findsNothing);
@@ -723,6 +724,46 @@ void main() {
       expect(find.byIcon(Icons.more_vert), findsNothing);
       expect(
           find.byKey(const ValueKey('playlistSettingsHeader')), findsOneWidget);
+    });
+
+    testWidgets('Scenario: the open settings panel hides the floating button',
+        (tester) async {
+      await givenEditor(tester, seed: (p) => aLocalMedia(p));
+      final fab = find.byIcon(Icons.add);
+      expectFabVisible(tester, fab, true);
+
+      final header = find.byKey(const ValueKey('playlistSettingsHeader'));
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      expectFabVisible(tester, fab, false);
+
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      expectFabVisible(tester, fab, true);
+
+      // Tapping beside the panel closes it too.
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getBottomLeft(
+              find.byKey(const ValueKey('playlistSettingsBarrier'))) +
+          const Offset(10, -10));
+      await tester.pumpAndSettle();
+      expectFabVisible(tester, fab, true);
+    });
+
+    testWidgets('Scenario: the button is back when the open panel goes away',
+        (tester) async {
+      final playlist = await givenEditor(tester, seed: (p) => aLocalMedia(p));
+      await tester.tap(find.byKey(const ValueKey('playlistSettingsHeader')));
+      await tester.pumpAndSettle();
+      expectFabVisible(tester, find.byIcon(Icons.add), false);
+
+      // E.g. a sync removes the last item.
+      await real(tester, () => playlist.deleteMedia(playlist.media.first));
+      await tester.pumpAndSettle();
+      expect(
+          find.byKey(const ValueKey('playlistSettingsHeader')), findsNothing);
+      expectFabVisible(tester, find.byIcon(Icons.add), true);
     });
 
     testWidgets('Scenario: an empty playlist hides the playback panel',

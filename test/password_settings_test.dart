@@ -134,6 +134,31 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('Scenario: a note says that the default code is in effect',
+        (tester) async {
+      final note = find.byKey(const ValueKey('passwordDefaultNote'));
+      final lauti = Lauti();
+      await pumpLauti(tester, PasswordSettingsBody(lauti: lauti));
+      expect(note, findsOneWidget);
+      final buttons = tester.getRect(button(0));
+
+      await tester.tap(find.text(l10n(tester).buttonTextEdit));
+      await tester.pumpAndSettle();
+      expect(note, findsNothing);
+      expect(tester.getRect(button(0)).center.dy, buttons.center.dy,
+          reason: 'the buttons stay in place');
+
+      await tester.tap(find.text(l10n(tester).buttonTextCancel));
+      await tester.pumpAndSettle();
+      expect(note, findsOneWidget);
+
+      await tester.tap(find.text(l10n(tester).buttonTextEdit));
+      await tester.pumpAndSettle();
+      await tapAll(tester, [3, 1, 0, 2]);
+      await tester.pumpAndSettle();
+      expect(note, findsNothing);
+    });
+
     testWidgets('Scenario: a saved code survives an app restart',
         (tester) async {
       final lauti = Lauti();

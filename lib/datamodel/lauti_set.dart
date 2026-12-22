@@ -278,8 +278,9 @@ class LautiSet {
 
 class LautiSetWidget extends StatefulWidget {
   final LautiSet lautiSet;
+  final SettingsPanelOpen? settingsOpen;
 
-  const LautiSetWidget({super.key, required this.lautiSet});
+  const LautiSetWidget({super.key, required this.lautiSet, this.settingsOpen});
 
   @override
   State<LautiSetWidget> createState() => _LautiSetWidgetState();
@@ -397,6 +398,7 @@ class _LautiSetWidgetState extends State<LautiSetWidget> {
                 )
               : KidsModeSettingsPanel(
                   lautiSet: widget.lautiSet,
+                  open: widget.settingsOpen,
                   child: content,
                 ),
         ),
@@ -468,9 +470,10 @@ void startKidsMode(BuildContext context, LautiSet lautiSet) {
 class KidsModeSettingsPanel extends StatefulWidget {
   final LautiSet lautiSet;
   final Widget child;
+  final SettingsPanelOpen? open;
 
   const KidsModeSettingsPanel(
-      {super.key, required this.lautiSet, required this.child});
+      {super.key, required this.lautiSet, required this.child, this.open});
 
   @override
   State<KidsModeSettingsPanel> createState() => _KidsModeSettingsPanelState();
@@ -567,6 +570,7 @@ class _KidsModeSettingsPanelState extends State<KidsModeSettingsPanel> {
     final set = widget.lautiSet;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return PinnedSettingsPanel(
+      open: widget.open,
       headerKey: const ValueKey('kidsModeSettingsHeader'),
       panelKey: const ValueKey('kidsModeSettingsPanel'),
       barrierKey: const ValueKey('kidsModeSettingsBarrier'),

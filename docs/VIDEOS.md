@@ -19,7 +19,7 @@ One video per guide on the website (`lauti-pages/content/<lang>/`); little-kids 
 | Journey | Website guide | What it shows |
 |---|---|---|
 | `kids_mode` | home page | New user: scan two cards, add audio, set the parent code and Kiosk Mode in Settings, Kids Mode, leave with the code |
-| `kids_controls` | little-kids, older-kids | Kids Mode panel (audio buttons, max volume), audio buttons in Kids Mode; unlock, switch to "Card list", the child picks cards on the screen. Ends in Kids Mode |
+| `kids_controls` | little-kids, older-kids | Kids Mode panel (audio buttons, max volume), audio buttons in Kids Mode; unlock, switch to "Screen", the child picks cards on the screen. Ends in Kids Mode |
 | `own_audio` | own-audio | Connect Navidrome's public demo server (`demo`/`demo`), then a new card gets a local file, a podcast (random episode) and a server song; reorder, shuffle. No Kids Mode |
 | `several_phones` | several-phones | Two phones side by side: couple, allow, add a card, fetch the change; then share the set as a file and import it on phone 2 (`LautiExporter.shareFile` is replaced, no share sheet) |
 

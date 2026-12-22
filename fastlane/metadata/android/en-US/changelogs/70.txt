@@ -1,0 +1,4 @@
+The floating button now hides while the settings at the top of the cards and playlist pages are open.
+The Kids Mode option "Card list" is now called "Screen".
+The Kids Mode password page now points out when you have not set your own Kids Mode password yet and the default applies.
+Built with the current Android toolchain (Gradle 9, AGP 9, Kotlin 2.4).

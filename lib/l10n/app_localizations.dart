@@ -80,8 +80,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -89,9 +88,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -339,7 +336,7 @@ abstract class AppLocalizations {
   /// No description provided for @kidsModeControlsList.
   ///
   /// In en, this message translates to:
-  /// **'Card list'**
+  /// **'Screen'**
   String get kidsModeControlsList;
 
   /// No description provided for @kidsModeControlsNoneDescription.
@@ -357,7 +354,7 @@ abstract class AppLocalizations {
   /// No description provided for @kidsModeControlsListDescription.
   ///
   /// In en, this message translates to:
-  /// **'Kids pick cards on the screen and get the audio buttons'**
+  /// **'Kids pick cards from a list and get the audio buttons'**
   String get kidsModeControlsListDescription;
 
   /// No description provided for @titlePassword.
@@ -809,6 +806,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not configured'**
   String get textPasswordNotConfigured;
+
+  /// No description provided for @textPasswordDefaultNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t set your own password yet. The default applies: the four buttons from left to right.'**
+  String get textPasswordDefaultNote;
 
   /// No description provided for @extrasGroupSupport.
   ///

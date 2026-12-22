@@ -137,7 +137,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get kidsModeControlsButtons => 'Boutons audio';
 
   @override
-  String get kidsModeControlsList => 'Liste des cartes';
+  String get kidsModeControlsList => 'Écran';
 
   @override
   String get kidsModeControlsNoneDescription => 'Aucune commande à l\'écran';
@@ -148,7 +148,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get kidsModeControlsListDescription =>
-      'Les enfants choisissent les cartes à l\'écran et ont les boutons audio';
+      'Les enfants choisissent les cartes dans une liste et ont les boutons audio';
 
   @override
   String get titlePassword => 'Mot de passe du mode enfant';
@@ -396,6 +396,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get textPasswordNotConfigured => 'Non configuré';
+
+  @override
+  String get textPasswordDefaultNote =>
+      'Tu n\'as pas encore défini ton propre mot de passe. Celui par défaut s\'applique : les quatre boutons de gauche à droite.';
 
   @override
   String get extrasGroupSupport => 'Soutien';

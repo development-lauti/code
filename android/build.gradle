@@ -9,10 +9,23 @@ rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
+// Old plugins (audioplayers_android 4.x) compile against SDK 33, which AGP 9
+// rejects because AndroidX needs 34+. Compiling against a newer SDK doesn't
+// change their runtime behaviour.
 subprojects {
-    project.evaluationDependsOn(":app")
+    afterEvaluate { p ->
+        def android = p.extensions.findByName("android")
+        if (android != null && p.name != "app" && (android.compileSdk ?: 0) < 36) {
+            android.compileSdk = 36
+        }
+    }
 }
 
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
+
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+

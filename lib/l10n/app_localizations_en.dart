@@ -136,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kidsModeControlsButtons => 'Audio buttons';
 
   @override
-  String get kidsModeControlsList => 'Card list';
+  String get kidsModeControlsList => 'Screen';
 
   @override
   String get kidsModeControlsNoneDescription => 'No controls on the screen';
@@ -147,7 +147,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kidsModeControlsListDescription =>
-      'Kids pick cards on the screen and get the audio buttons';
+      'Kids pick cards from a list and get the audio buttons';
 
   @override
   String get titlePassword => 'Kids Mode Password';
@@ -392,6 +392,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get textPasswordNotConfigured => 'Not configured';
+
+  @override
+  String get textPasswordDefaultNote =>
+      'You haven\'t set your own password yet. The default applies: the four buttons from left to right.';
 
   @override
   String get extrasGroupSupport => 'Support';
