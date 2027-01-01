@@ -534,6 +534,7 @@ class _LautiSetPageWidgetState extends State<LautiSetPageWidget> {
               title: CoupledTitle(
                   setId: lauti.currentSet.setId, title: lauti.currentSet.setId),
               actions: [
+                AddVirtualCardButton(lauti: lauti),
                 IconButton(
                   icon: const Icon(Icons.more_vert),
                   onPressed: () {

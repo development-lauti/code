@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:lauti/datamodel/enums.dart';
 import 'package:lauti/datamodel/lauti_audio.dart';
 import 'package:lauti/datamodel/lauti_playlist.dart';
@@ -13,7 +13,8 @@ import 'package:nfc_manager/nfc_manager_android.dart';
 
 class HistoryEntry {
   final String playlistName;
-  final String cardId;
+  String _cardId;
+  String get cardId => _cardId;
   final String setId;
   final int playlistId;
   final LautiPlaylist? playlist;
@@ -25,13 +26,13 @@ class HistoryEntry {
 
   HistoryEntry._({
     required this.playlistName,
-    required this.cardId,
+    required String cardId,
     required this.setId,
     required this.playlistId,
     this.playlist,
     required this.playedAt,
     this.contentSignature = '',
-  });
+  }) : _cardId = cardId;
 
   factory HistoryEntry.fromPlaylist(LautiPlaylist playlist) {
     return HistoryEntry._(
@@ -86,6 +87,17 @@ class History {
       contentSignature: entry.contentSignature,
     ));
     await LautiRepository.instance.pruneHistory(_maxEntries);
+  }
+
+  /// The card [oldCardId] of [setId] is now [newCardId] (see
+  /// [LautiRepository.relinkCard], which updates the stored rows).
+  void relinkCard(String setId, String oldCardId, String newCardId) {
+    for (final entry in _entries) {
+      if (entry.setId == setId && entry.cardId == oldCardId) {
+        entry._cardId = newCardId;
+      }
+    }
+    _notifyListeners();
   }
 
   Future<void> loadFromDb() async {
@@ -210,6 +222,15 @@ class Lauti {
   void setSetPageOpen(bool open) => _setPageOpen = open;
 
   void _onCardAttached(String cardId) {
+    // A virtual card waiting for its tag gets it wherever its page was opened
+    // from (also the history, whose cards may be from any set).
+    if (_mode == LautiMode.parent) {
+      final linking = _sets.where((s) => s.isLinking).firstOrNull;
+      if (linking != null) {
+        linking.onCardAttached(cardId);
+        return;
+      }
+    }
     if (_mode == LautiMode.parent && !_cardsTabVisible && !_setPageOpen) {
       return;
     }
@@ -369,6 +390,18 @@ class NfcLinuxImpl implements Nfc {
 
   @override
   Future<bool> isAvailable() async => true;
+
+  /// Development keys: E and R attach two fixed tags, T a new one.
+  static void onKeyEvent(KeyEvent event) {
+    if (event is! KeyDownEvent) return;
+    final cardId = switch (event.logicalKey) {
+      LogicalKeyboardKey.keyE => 'E',
+      LogicalKeyboardKey.keyR => 'R',
+      LogicalKeyboardKey.keyT => DateTime.now().toString(),
+      _ => null,
+    };
+    if (cardId != null) _instance.simulateCardAttached(cardId);
+  }
 
   void simulateCardAttached(String cardId) {
     if (_callback != null) {

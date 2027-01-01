@@ -1,0 +1,2 @@
+New: virtual cards. Tap + to add a card without an NFC tag. On the card's page you can link a tag later, or remove it again.
+The card list in Kids Mode is now in alphabetical order.

@@ -315,6 +315,30 @@ class LautiRepository {
     _changed();
   }
 
+  /// Replaces the row of the card [oldCardId] with [card], the same card under
+  /// its new id (an NFC tag was linked or removed). Its playlist and its
+  /// plays in the history follow.
+  Future<void> relinkCard(String oldCardId, CardRecord card) async {
+    await (await _db).transaction((txn) async {
+      final ofOldCard = (
+        where: 'card_id = ? AND set_id = ?',
+        whereArgs: [oldCardId, card.setId],
+      );
+      await txn.delete('lauti_cards',
+          where: ofOldCard.where, whereArgs: ofOldCard.whereArgs);
+      await txn.insert('lauti_cards', _cardToMap(card),
+          conflictAlgorithm: ConflictAlgorithm.replace);
+      await txn.update(
+          'lauti_playlists',
+          {'card_id': card.cardId, 'is_virtual': card.isVirtual ? 1 : 0},
+          where: ofOldCard.where,
+          whereArgs: ofOldCard.whereArgs);
+      await txn.update('lauti_history', {'card_id': card.cardId},
+          where: ofOldCard.where, whereArgs: ofOldCard.whereArgs);
+    });
+    _changed();
+  }
+
   CardRecord _cardFromMap(Map<String, dynamic> m) => CardRecord(
         cardId: m['card_id'] as String,
         setId: m['set_id'] as String,

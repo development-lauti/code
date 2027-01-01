@@ -75,9 +75,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get kidsModeVolumeCaption => 'Volumen';
 
   @override
-  String get playlistSettingsTitle => 'Reproducción';
-
-  @override
   String get playlistOrderCaption => 'Orden';
 
   @override
@@ -262,7 +259,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get msgNoCardsInSet =>
-      'No tienes ninguna tarjeta en este set. Acerca una etiqueta NFC a la parte superior de tu teléfono para escanearla. Una vez escaneada, aparecerá aquí como tarjeta.';
+      'No tienes ninguna tarjeta en este set. Acerca una etiqueta NFC a la parte superior de tu teléfono para escanearla. Una vez escaneada, aparecerá aquí como tarjeta. ¿No tienes ninguna etiqueta a mano? Toca + arriba para añadir una tarjeta virtual.';
 
   @override
   String get msgNoPasswordMaintained =>
@@ -438,7 +435,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get textNfcNotAvailable =>
-      'Este dispositivo no tiene lector NFC, por lo que no se pueden escanear las tarjetas.';
+      'El NFC no está disponible en este dispositivo, por lo que no se pueden escanear las tarjetas. Toca + arriba para añadir tarjetas virtuales.';
 
   @override
   String get textMusicServerNotConfigured => 'No configurado';
@@ -531,7 +528,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tourStepAssignAudio =>
-      '¡Tarjeta detectada! Toca la tarjeta para abrirla, añade un archivo de audio y vuelve aquí.';
+      '¡Tarjeta añadida! Toca la tarjeta para abrirla, añade un archivo de audio y vuelve aquí.';
 
   @override
   String get tourStepStartKidsMode =>
@@ -748,4 +745,79 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get textShowCardIdDescription =>
       'Muestra un ID corto bajo cada tarjeta en la lista.';
+
+  @override
+  String get tooltipAddVirtualCard => 'Añadir una tarjeta virtual';
+
+  @override
+  String get textVirtualCard => 'Virtual';
+
+  @override
+  String get textLinkCardWaiting => 'Acerca una etiqueta NFC al teléfono';
+
+  @override
+  String get snackbarCardLinked => 'Tarjeta vinculada a la etiqueta NFC';
+
+  @override
+  String textTagInUse(String name) {
+    return 'Esta etiqueta NFC ya pertenece a «$name». Prueba con otra.';
+  }
+
+  @override
+  String get kidsModeVirtualOnlyTitle => '¿Cambiar los controles a «Pantalla»?';
+
+  @override
+  String get kidsModeVirtualOnlyBody =>
+      'En este set solo tienen audio tarjetas virtuales. En el modo infantil solo se pueden reproducir desde la lista de tarjetas, que necesita los controles «Pantalla».';
+
+  @override
+  String get kidsModeVirtualOnlyConfirm => 'Cambiar e iniciar';
+
+  @override
+  String get textLinkCardTitle => 'Vincular a una etiqueta NFC';
+
+  @override
+  String get textLinkCardKeeps =>
+      'La etiqueta reproducirá entonces esta tarjeta. Su audio no cambia.';
+
+  @override
+  String get snackbarLinkNeedsNfc =>
+      'Para vincular hace falta NFC. Actívalo en los ajustes de tu teléfono, si lo tiene.';
+
+  @override
+  String get textUnlinkCardTitle => '¿Quitar la etiqueta NFC?';
+
+  @override
+  String get textUnlinkCardBody =>
+      'La etiqueta ya no reproducirá esta tarjeta. La tarjeta se queda como tarjeta virtual con todo su audio, y puedes volver a vincular una etiqueta cuando quieras.';
+
+  @override
+  String get buttonUnlinkCard => 'Quitar';
+
+  @override
+  String get snackbarCardUnlinked =>
+      'Etiqueta NFC quitada, la tarjeta ahora es virtual';
+
+  @override
+  String get textCardIsVirtual => 'Tarjeta virtual';
+
+  @override
+  String get textCardHasTag => 'Tarjeta NFC';
+
+  @override
+  String get cardSettingsTitle => 'Tarjeta';
+
+  @override
+  String get cardTypeCaption => 'Tipo';
+
+  @override
+  String get cardTypeNfcShort => 'NFC';
+
+  @override
+  String get cardTypeNfcDescription =>
+      'Suena al acercar su etiqueta al teléfono';
+
+  @override
+  String get cardTypeVirtualDescription =>
+      'Sin etiqueta; los niños la eligen en la lista de la pantalla';
 }

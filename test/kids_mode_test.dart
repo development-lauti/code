@@ -338,6 +338,40 @@ void main() {
       expect(find.byType(BackButton), findsNothing);
     });
 
+    testWidgets('Scenario: cards are listed in alphabetical order',
+        (tester) async {
+      // Tall enough for the lazy list to build every row.
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (_, set) = await givenKidsMode(tester,
+          controls: KidsModeControls.list,
+          extraCards: ['card-2', 'card-3', 'card-4', 'card-5']);
+      const names = {
+        'card-1': 'Zebra',
+        'card-2': 'Folge 10',
+        'card-3': 'folge 2',
+        'card-4': 'Äpfel',
+        'card-5': 'Bär',
+      };
+      await real(tester, () {
+        for (final c in set.cards) {
+          c.playlist.name = names[c.cardId]!;
+        }
+      });
+      // Playing another card rebuilds the list.
+      await tap(tester, row('card-2'));
+      await tester.pumpAndSettle();
+
+      final shown = names.keys.toList()
+        ..sort((a, b) => tester
+            .getTopLeft(row(a))
+            .dy
+            .compareTo(tester.getTopLeft(row(b)).dy));
+      expect([for (final id in shown) names[id]],
+          ['Äpfel', 'Bär', 'folge 2', 'Folge 10', 'Zebra']);
+    });
+
     testWidgets("Scenario: the list order doesn't change while playing",
         (tester) async {
       await givenKidsMode(tester,

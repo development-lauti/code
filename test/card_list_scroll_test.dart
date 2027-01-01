@@ -43,12 +43,20 @@ void main() {
     expect(position(tester).pixels, greaterThan(0));
   }
 
+  /// Attaching saves to the database, which needs real time: under the fake
+  /// clock its timer could still be pending when the test ends.
+  Future<void> attach(WidgetTester tester, Lauti lauti, String cardId) =>
+      tester.runAsync(() async {
+        lauti.testCardAttached(cardId);
+        await settleDb();
+      });
+
   testWidgets('attaching a known card scrolls the list to the top',
       (tester) async {
     final (lauti, set) = await pumpCards(tester);
     await scrollDown(tester);
 
-    lauti.testCardAttached('card-0');
+    await attach(tester, lauti, 'card-0');
     await tester.pumpAndSettle();
 
     expect(position(tester).pixels, 0);
@@ -60,7 +68,7 @@ void main() {
     final (lauti, set) = await pumpCards(tester);
     await scrollDown(tester);
 
-    lauti.testCardAttached('brand-new');
+    await attach(tester, lauti, 'brand-new');
     await tester.pumpAndSettle();
 
     expect(position(tester).pixels, 0);
@@ -73,7 +81,7 @@ void main() {
     final before = position(tester).pixels;
 
     lauti.setMode(LautiMode.kid);
-    lauti.testCardAttached('card-0');
+    await attach(tester, lauti, 'card-0');
     await tester.pumpAndSettle();
 
     expect(position(tester).pixels, before);

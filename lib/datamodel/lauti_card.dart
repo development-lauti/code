@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:core';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:lauti/card_id_settings.dart';
@@ -14,18 +15,43 @@ import 'package:lauti/storage/lauti_repository.dart';
 
 class LautiCard {
   final LautiSet set;
-  final String cardId;
-  final bool isVirtual;
+  String _cardId;
+  bool _isVirtual;
   LautiPlaylist? _playlist;
   DateTime _lastAttached;
   int _cardAttachCounter = 0;
   bool _isPersistedToDb = false;
 
-  LautiCard({required this.set, required this.cardId, this.isVirtual = false})
-      : _lastAttached = DateTime.now();
+  /// The UID of the card's NFC tag, or a random id while it [isVirtual].
+  String get cardId => _cardId;
 
-  factory LautiCard.create({required LautiSet set, required String cardId}) {
-    final card = LautiCard(set: set, cardId: cardId);
+  /// Whether the card has no NFC tag. [linkToTag] makes it a physical card,
+  /// [unlinkFromTag] a virtual one again.
+  bool get isVirtual => _isVirtual;
+
+  LautiCard({required this.set, required String cardId, bool isVirtual = false})
+      : _cardId = cardId,
+        _isVirtual = isVirtual,
+        _lastAttached = DateTime.now();
+
+  /// A new card without a tag.
+  factory LautiCard.createVirtual({required LautiSet set}) =>
+      LautiCard.create(set: set, cardId: _newVirtualId(), isVirtual: true);
+
+  /// Random, so virtual cards of different phones don't clash when their sets
+  /// are coupled.
+  static String _newVirtualId() {
+    final random = Random.secure();
+    final id = [
+      for (var i = 0; i < 8; i++)
+        random.nextInt(256).toRadixString(16).padLeft(2, '0')
+    ].join();
+    return 'virtual-$id';
+  }
+
+  factory LautiCard.create(
+      {required LautiSet set, required String cardId, bool isVirtual = false}) {
+    final card = LautiCard(set: set, cardId: cardId, isVirtual: isVirtual);
     card._lastAttached = DateTime.now();
     card._playlist = LautiPlaylist(
       card: card,
@@ -56,6 +82,29 @@ class LautiCard {
       playlistId: DateTime.now().millisecondsSinceEpoch,
     );
     return _playlist!;
+  }
+
+  /// The playlist's name or else its first item's; empty for an unnamed card
+  /// without media.
+  String get displayName => playlist.name.isNotEmpty
+      ? playlist.name
+      : playlist.media.firstOrNull?.name ?? '';
+
+  /// Turns this virtual card into the physical card with the tag [tagId],
+  /// attached just now. The playlist stays as it is.
+  Future<void> linkToTag(String tagId) {
+    _lastAttached = DateTime.now();
+    return _changeId(tagId, isVirtual: false);
+  }
+
+  /// Turns this physical card into a virtual one. The playlist stays as it is.
+  Future<void> unlinkFromTag() => _changeId(_newVirtualId(), isVirtual: true);
+
+  Future<void> _changeId(String cardId, {required bool isVirtual}) {
+    final oldCardId = _cardId;
+    _cardId = cardId;
+    _isVirtual = isVirtual;
+    return LautiRepository.instance.relinkCard(oldCardId, _toRecord());
   }
 
   int get cardAttachCounter => _cardAttachCounter;
@@ -203,6 +252,14 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
         Icon(rssOptionIcon, size: 12),
       ],
     ];
+    List<Widget> virtualMarker(bool moreFollows) => [
+          if (card.isVirtual) ...[
+            const Icon(Icons.smartphone, size: 12),
+            Text(' ${l10n.textVirtualCard}',
+                key: const ValueKey('card-virtual')),
+            if (moreFollows) const Text(' · '),
+          ],
+        ];
     return LautiListRow(
       avatarId: card.cardId,
       playing: playing,
@@ -227,6 +284,7 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
               builder: (context, showId, _) => showId
                   ? Row(
                       children: [
+                        ...virtualMarker(true),
                         const Icon(Icons.cookie_outlined, size: 12),
                         Flexible(
                           child: Text(
@@ -243,6 +301,7 @@ class _LautiCardWidgetState extends State<LautiCardWidget> {
                     )
                   : Row(
                       children: [
+                        ...virtualMarker(details.isNotEmpty),
                         Flexible(
                           child: Text(details,
                               maxLines: 1, overflow: TextOverflow.ellipsis),

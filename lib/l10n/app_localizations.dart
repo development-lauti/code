@@ -219,12 +219,6 @@ abstract class AppLocalizations {
   /// **'Volume'**
   String get kidsModeVolumeCaption;
 
-  /// No description provided for @playlistSettingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Playback'**
-  String get playlistSettingsTitle;
-
   /// No description provided for @playlistOrderCaption.
   ///
   /// In en, this message translates to:
@@ -570,7 +564,7 @@ abstract class AppLocalizations {
   /// No description provided for @msgNoCardsInSet.
   ///
   /// In en, this message translates to:
-  /// **'You don\'t have any cards in this set. Hold an NFC tag near the top of your phone to scan it. Once scanned, the tag will show up as a card here.'**
+  /// **'You don\'t have any cards in this set. Hold an NFC tag near the top of your phone to scan it. Once scanned, the tag will show up as a card here. No tag at hand? Tap + at the top to add a virtual card.'**
   String get msgNoCardsInSet;
 
   /// No description provided for @msgNoPasswordMaintained.
@@ -882,7 +876,7 @@ abstract class AppLocalizations {
   /// No description provided for @textNfcNotAvailable.
   ///
   /// In en, this message translates to:
-  /// **'This device has no NFC reader, so cards can\'t be scanned.'**
+  /// **'NFC isn\'t available on this device, so cards can\'t be scanned. Tap + at the top to add virtual cards.'**
   String get textNfcNotAvailable;
 
   /// No description provided for @textMusicServerNotConfigured.
@@ -1044,7 +1038,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourStepAssignAudio.
   ///
   /// In en, this message translates to:
-  /// **'Card detected! Tap the card to open it, add an audio file, then come back here.'**
+  /// **'Card added! Tap the card to open it, add an audio file, then come back here.'**
   String get tourStepAssignAudio;
 
   /// No description provided for @tourStepStartKidsMode.
@@ -1346,6 +1340,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shows a short ID under each card in the card list.'**
   String get textShowCardIdDescription;
+
+  /// No description provided for @tooltipAddVirtualCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a virtual card'**
+  String get tooltipAddVirtualCard;
+
+  /// No description provided for @textVirtualCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual'**
+  String get textVirtualCard;
+
+  /// No description provided for @textLinkCardWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold an NFC tag to the phone'**
+  String get textLinkCardWaiting;
+
+  /// No description provided for @snackbarCardLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Card linked with the NFC tag'**
+  String get snackbarCardLinked;
+
+  /// No description provided for @textTagInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This NFC tag already belongs to “{name}”. Try another one.'**
+  String textTagInUse(String name);
+
+  /// No description provided for @kidsModeVirtualOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch controls to “Screen”?'**
+  String get kidsModeVirtualOnlyTitle;
+
+  /// No description provided for @kidsModeVirtualOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only virtual cards have audio in this set. In Kids Mode, they can only be played from the card list, which needs the “Screen” controls.'**
+  String get kidsModeVirtualOnlyBody;
+
+  /// No description provided for @kidsModeVirtualOnlyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch and start'**
+  String get kidsModeVirtualOnlyConfirm;
+
+  /// No description provided for @textLinkCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to an NFC tag'**
+  String get textLinkCardTitle;
+
+  /// No description provided for @textLinkCardKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'The tag will then play this card. Its audio stays as it is.'**
+  String get textLinkCardKeeps;
+
+  /// No description provided for @snackbarLinkNeedsNfc.
+  ///
+  /// In en, this message translates to:
+  /// **'Linking needs NFC. Turn it on in your phone\'s settings, if it has NFC.'**
+  String get snackbarLinkNeedsNfc;
+
+  /// No description provided for @textUnlinkCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the NFC tag?'**
+  String get textUnlinkCardTitle;
+
+  /// No description provided for @textUnlinkCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The tag will no longer play this card. The card stays as a virtual card with all its audio, and you can link a tag again at any time.'**
+  String get textUnlinkCardBody;
+
+  /// No description provided for @buttonUnlinkCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get buttonUnlinkCard;
+
+  /// No description provided for @snackbarCardUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'NFC tag removed, the card is now virtual'**
+  String get snackbarCardUnlinked;
+
+  /// No description provided for @textCardIsVirtual.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual card'**
+  String get textCardIsVirtual;
+
+  /// No description provided for @textCardHasTag.
+  ///
+  /// In en, this message translates to:
+  /// **'NFC card'**
+  String get textCardHasTag;
+
+  /// No description provided for @cardSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get cardSettingsTitle;
+
+  /// No description provided for @cardTypeCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get cardTypeCaption;
+
+  /// No description provided for @cardTypeNfcShort.
+  ///
+  /// In en, this message translates to:
+  /// **'NFC'**
+  String get cardTypeNfcShort;
+
+  /// No description provided for @cardTypeNfcDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays when its tag is held to the phone'**
+  String get cardTypeNfcDescription;
+
+  /// No description provided for @cardTypeVirtualDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Has no tag; kids pick it from the list on the screen'**
+  String get cardTypeVirtualDescription;
 }
 
 class _AppLocalizationsDelegate

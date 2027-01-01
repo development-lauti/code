@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart' show compareNatural;
 import 'package:flutter/material.dart';
 import 'package:lauti/datamodel/enums.dart';
 import 'package:lauti/datamodel/lauti.dart';
@@ -32,13 +33,6 @@ class _KidsModeCardState extends State<KidsModeCard> {
   final LautiRecorder _recorder = LautiRecorderFactory.create();
   _RecordState _recordState = _RecordState.idle;
   String? _recordingCardId;
-
-  /// Card order of the card list, frozen when Kids Mode opens: playing a
-  /// card re-sorts the set by last attach, which would make the row a child
-  /// just tapped jump to the top.
-  late final List<String> _cardOrder = [
-    for (final c in widget.lauti.currentSet.cards) c.cardId
-  ];
 
   @override
   void initState() {
@@ -211,16 +205,19 @@ class _KidsModeCardState extends State<KidsModeCard> {
     );
   }
 
-  /// Cards offered in the card list: those with something to play, in
-  /// [_cardOrder].
+  /// Cards offered in the card list: those with something to play, sorted by
+  /// the name shown. The set itself is sorted by last attach, which would make
+  /// the row a child just tapped jump to the top.
   List<LautiCard> get _listedCards {
-    final cards = widget.lauti.currentSet.cards;
-    final byId = {for (final c in cards) c.cardId: c};
-    return [
-      for (final id in _cardOrder)
-        if (byId[id] != null) byId[id]!,
-      ...cards.where((c) => !_cardOrder.contains(c.cardId)),
-    ].where((c) => c.playlist.media.isNotEmpty).toList();
+    final entries = [
+      for (final c in widget.lauti.currentSet.cards)
+        if (c.playlist.media.isNotEmpty) (key: _sortKey(c.displayName), card: c)
+    ];
+    entries.sort((a, b) {
+      final byTitle = compareNatural(a.key, b.key);
+      return byTitle != 0 ? byTitle : a.card.cardId.compareTo(b.card.cardId);
+    });
+    return [for (final e in entries) e.card];
   }
 
   Widget _passwordHint(BuildContext context) => Padding(
@@ -362,6 +359,34 @@ class _KidsModeCardState extends State<KidsModeCard> {
   }
 }
 
+const _baseLetters = {
+  'a': 'àáâãäå',
+  'ae': 'æ',
+  'c': 'ç',
+  'e': 'èéêë',
+  'i': 'ìíîï',
+  'n': 'ñ',
+  'o': 'òóôõöø',
+  'oe': 'œ',
+  'ss': 'ß',
+  'u': 'ùúûü',
+  'y': 'ýÿ',
+};
+
+final _foldedLetters = {
+  for (final e in _baseLetters.entries)
+    for (final letter in e.value.split('')) letter: e.key
+};
+
+/// [title] without case and accents, so "Äpfel" sorts next to "apfel" and not
+/// after "Zebra".
+String _sortKey(String title) => title
+    .trim()
+    .toLowerCase()
+    .split('')
+    .map((c) => _foldedLetters[c] ?? c)
+    .join();
+
 /// A card in the Kids Mode card list: cover and name only, nothing to edit
 /// or open. Tapping plays it like attaching its tag.
 class _KidsCardRow extends StatelessWidget {
@@ -371,11 +396,6 @@ class _KidsCardRow extends StatelessWidget {
 
   const _KidsCardRow(
       {required this.card, required this.isPlaying, required this.onTap});
-
-  String get _title {
-    if (card.playlist.name.isNotEmpty) return card.playlist.name;
-    return card.playlist.media.first.name;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -396,7 +416,7 @@ class _KidsCardRow extends StatelessWidget {
         onTap: onTap,
         content: Expanded(
           child: Text(
-            _title,
+            card.displayName,
             style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 16,

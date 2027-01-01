@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:lauti/card_settings.dart';
 import 'package:lauti/datamodel/enums.dart';
@@ -139,7 +138,8 @@ class _HomeState extends State<LautiHome> {
                 ),
               ),
               actions: [
-                if (_pageIndex == 0)
+                if (_pageIndex == 0) ...[
+                  AddVirtualCardButton(lauti: widget.lauti),
                   IconButton(
                     icon: const Icon(Icons.more_vert),
                     onPressed: () => showMenuSheet(
@@ -166,6 +166,7 @@ class _HomeState extends State<LautiHome> {
                       ],
                     ),
                   ),
+                ],
               ],
             ),
             drawer: Drawer(
@@ -332,22 +333,7 @@ class _LautiStackedModeWidgetState extends State<LautiStackedModeWidget> {
     return KeyboardListener(
         focusNode: _focusNode,
         autofocus: true,
-        onKeyEvent: (KeyEvent event) {
-          if (event is KeyDownEvent) {
-            switch (event.logicalKey) {
-              case LogicalKeyboardKey.keyE:
-                NfcLinuxImpl().simulateCardAttached('E');
-                break;
-              case LogicalKeyboardKey.keyR:
-                NfcLinuxImpl().simulateCardAttached('R');
-                break;
-              case LogicalKeyboardKey.keyT:
-                NfcLinuxImpl().simulateCardAttached(DateTime.now().toString());
-                break;
-              default:
-            }
-          }
-        },
+        onKeyEvent: NfcLinuxImpl.onKeyEvent,
         child: Stack(
           children: [
             widget.body,

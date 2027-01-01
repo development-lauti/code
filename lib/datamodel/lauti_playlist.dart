@@ -20,6 +20,7 @@ import 'package:lauti/navidrome/subsonic_cache.dart';
 import 'package:lauti/permission_util.dart';
 import 'package:lauti/storage/lauti_repository.dart';
 import 'package:lauti/widgets/audio_player_bar.dart';
+import 'package:lauti/widgets/nfc_link.dart';
 import 'package:lauti/widgets/pinned_settings_panel.dart';
 
 class LautiPlaylist {
@@ -434,12 +435,12 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
   /// nothing to play, and for a Record slot: order, repeat and resume mean
   /// nothing for a single voice message.
   Widget _withSettings(List<LautiMedia> visibleMedia, Widget list) {
-    if (visibleMedia.isEmpty ||
-        visibleMedia.any((m) => m.type == LautiMediaType.record)) {
-      return list;
-    }
     return PlaylistSettingsPanel(
-        playlist: widget.playlist, open: _settingsOpen, child: list);
+        playlist: widget.playlist,
+        showPlayback: visibleMedia.isNotEmpty &&
+            !visibleMedia.any((m) => m.type == LautiMediaType.record),
+        open: _settingsOpen,
+        child: list);
   }
 
   /// While the inline tour is active, shows the next step under the list.
@@ -478,16 +479,24 @@ class _PlaylistWidgetState extends State<PlaylistWidget> {
   }
 }
 
-/// Playback settings of [playlist], pinned above its items ([child]), like
-/// the Kids Mode settings above a set's cards: the order, whether it repeats,
-/// and whether it continues where it stopped.
+/// Settings of [playlist] and its card, pinned above the items ([child]), like
+/// the Kids Mode settings above a set's cards: whether the card has an NFC tag
+/// or is virtual, the order, whether it repeats, and whether it continues
+/// where it stopped.
 class PlaylistSettingsPanel extends StatefulWidget {
   final LautiPlaylist playlist;
   final Widget child;
   final SettingsPanelOpen? open;
 
+  /// Whether there is anything order, repeat and resume apply to.
+  final bool showPlayback;
+
   const PlaylistSettingsPanel(
-      {super.key, required this.playlist, required this.child, this.open});
+      {super.key,
+      required this.playlist,
+      required this.child,
+      this.open,
+      this.showPlayback = true});
 
   @override
   State<PlaylistSettingsPanel> createState() => _PlaylistSettingsPanelState();
@@ -509,6 +518,48 @@ class _PlaylistSettingsPanelState extends State<PlaylistSettingsPanel> {
   void _update() {
     if (mounted) setState(() {});
   }
+
+  LautiCard get _card => widget.playlist.card;
+
+  static IconData _typeIcon(bool virtual) =>
+      virtual ? Icons.smartphone : Icons.nfc;
+
+  static String _typeShortLabel(AppLocalizations l10n, bool virtual) =>
+      virtual ? l10n.textVirtualCard : l10n.cardTypeNfcShort;
+
+  /// Choosing the other type asks for a tag or whether to remove it; the
+  /// choice only moves once that is done.
+  Future<void> _changeType(bool virtual) async {
+    if (virtual == _card.isVirtual) return;
+    await (virtual
+        ? unlinkCardFromTag(context, _card)
+        : linkCardToTag(context, _card));
+    _update();
+  }
+
+  Widget _typeChoices(AppLocalizations l10n) => RadioGroup<bool>(
+        groupValue: _card.isVirtual,
+        onChanged: (virtual) {
+          if (virtual != null) unawaited(_changeType(virtual));
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final virtual in [false, true])
+              RadioListTile<bool>(
+                key: ValueKey(virtual ? 'cardType-virtual' : 'cardType-nfc'),
+                value: virtual,
+                dense: true,
+                secondary: Icon(_typeIcon(virtual)),
+                title: Text(
+                    virtual ? l10n.textCardIsVirtual : l10n.textCardHasTag),
+                subtitle: Text(virtual
+                    ? l10n.cardTypeVirtualDescription
+                    : l10n.cardTypeNfcDescription),
+              ),
+          ],
+        ),
+      );
 
   static String _sortLabel(AppLocalizations l10n, PlaylistSort s) =>
       switch (s) {
@@ -578,20 +629,37 @@ class _PlaylistSettingsPanelState extends State<PlaylistSettingsPanel> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final playlist = widget.playlist;
+    // Opened from the history, the card may have been deleted or replaced by
+    // a sync in the meantime; then there is nothing to link.
+    final hasType = _card.set.cards.contains(_card);
+    if (!hasType && !widget.showPlayback) return widget.child;
     return PinnedSettingsPanel(
       open: widget.open,
       headerKey: const ValueKey('playlistSettingsHeader'),
       panelKey: const ValueKey('playlistSettingsPanel'),
       barrierKey: const ValueKey('playlistSettingsBarrier'),
-      title: l10n.playlistSettingsTitle,
+      title: l10n.cardSettingsTitle,
       // A heading over each value, like the Kids Mode header, with short
-      // words so all three fit on a phone. Repeat sits in the middle (two
-      // equal sides), left-aligned.
+      // words so all four fit on a phone. On narrow ones the labels of type
+      // and order are cut off first.
       summary: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
+          if (hasType)
+            Flexible(
+              child: SettingsPanelValue(
+                key: const ValueKey('playlistSummaryType'),
+                caption: l10n.cardTypeCaption,
+                icon: _typeIcon(_card.isVirtual),
+                label: _typeShortLabel(l10n, _card.isVirtual),
+                labelOptions: [
+                  for (final v in [false, true]) _typeShortLabel(l10n, v)
+                ],
+              ),
+            ),
+          if (widget.showPlayback) ...[
+            if (hasType) const SizedBox(width: 8),
+            Flexible(
               child: SettingsPanelValue(
                 key: const ValueKey('playlistSummarySort'),
                 caption: l10n.playlistOrderCaption,
@@ -602,87 +670,89 @@ class _PlaylistSettingsPanelState extends State<PlaylistSettingsPanel> {
                 ],
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          SettingsPanelValue(
-            key: const ValueKey('playlistSummaryRepeat'),
-            caption: l10n.playlistRepeatCaption,
-            icon: _repeatIcon(playlist.repeat),
-            label: _onOff(l10n, playlist.repeat == PlaylistRepeat.repeat),
-            labelOptions: [l10n.playlistValueOn, l10n.playlistValueOff],
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: SettingsPanelValue(
-                key: const ValueKey('playlistSummaryResume'),
-                caption: l10n.playlistResumeCaption,
-                alignment: CrossAxisAlignment.end,
-                icon: _resumeIcon(playlist.resumeEnabled),
-                label: _onOff(l10n, playlist.resumeEnabled),
-                labelOptions: [l10n.playlistValueOn, l10n.playlistValueOff],
-              ),
+            const SizedBox(width: 8),
+            SettingsPanelValue(
+              key: const ValueKey('playlistSummaryRepeat'),
+              caption: l10n.playlistRepeatCaption,
+              icon: _repeatIcon(playlist.repeat),
+              label: _onOff(l10n, playlist.repeat == PlaylistRepeat.repeat),
+              labelOptions: [l10n.playlistValueOn, l10n.playlistValueOff],
             ),
-          ),
+            const SizedBox(width: 8),
+            SettingsPanelValue(
+              key: const ValueKey('playlistSummaryResume'),
+              caption: l10n.playlistResumeCaption,
+              icon: _resumeIcon(playlist.resumeEnabled),
+              label: _onOff(l10n, playlist.resumeEnabled),
+              labelOptions: [l10n.playlistValueOn, l10n.playlistValueOff],
+            ),
+          ],
         ],
       ),
       panel: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _sectionHeading(context, l10n.playlistOrderCaption),
-          RadioGroup<PlaylistSort>(
-            groupValue: playlist.sort,
-            onChanged: (value) {
-              if (value != null) playlist.sort = value;
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final s in PlaylistSort.values)
-                  RadioListTile<PlaylistSort>(
-                    key: ValueKey('playlistSort-${s.name}'),
-                    value: s,
-                    dense: true,
-                    secondary: Icon(_sortIcon(s)),
-                    title: Text(_sortLabel(l10n, s)),
-                    subtitle: Text(_sortDescription(l10n, s)),
-                  ),
-              ],
+          if (hasType) ...[
+            _sectionHeading(context, l10n.cardTypeCaption),
+            _typeChoices(l10n),
+          ],
+          if (hasType && widget.showPlayback)
+            const Divider(height: 1, indent: 16, endIndent: 16),
+          if (widget.showPlayback) ...[
+            _sectionHeading(context, l10n.playlistOrderCaption),
+            RadioGroup<PlaylistSort>(
+              groupValue: playlist.sort,
+              onChanged: (value) {
+                if (value != null) playlist.sort = value;
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final s in PlaylistSort.values)
+                    RadioListTile<PlaylistSort>(
+                      key: ValueKey('playlistSort-${s.name}'),
+                      value: s,
+                      dense: true,
+                      secondary: Icon(_sortIcon(s)),
+                      title: Text(_sortLabel(l10n, s)),
+                      subtitle: Text(_sortDescription(l10n, s)),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const Divider(height: 1, indent: 16, endIndent: 16),
-          _sectionHeading(context, l10n.playlistRepeatCaption),
-          RadioGroup<PlaylistRepeat>(
-            groupValue: playlist.repeat,
-            onChanged: (value) {
-              if (value != null) playlist.repeat = value;
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final r in PlaylistRepeat.values)
-                  RadioListTile<PlaylistRepeat>(
-                    key: ValueKey('playlistRepeat-${r.name}'),
-                    value: r,
-                    dense: true,
-                    secondary: Icon(_repeatIcon(r)),
-                    title: Text(_repeatLabel(l10n, r)),
-                    subtitle: Text(_repeatDescription(l10n, r)),
-                  ),
-              ],
+            const Divider(height: 1, indent: 16, endIndent: 16),
+            _sectionHeading(context, l10n.playlistRepeatCaption),
+            RadioGroup<PlaylistRepeat>(
+              groupValue: playlist.repeat,
+              onChanged: (value) {
+                if (value != null) playlist.repeat = value;
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final r in PlaylistRepeat.values)
+                    RadioListTile<PlaylistRepeat>(
+                      key: ValueKey('playlistRepeat-${r.name}'),
+                      value: r,
+                      dense: true,
+                      secondary: Icon(_repeatIcon(r)),
+                      title: Text(_repeatLabel(l10n, r)),
+                      subtitle: Text(_repeatDescription(l10n, r)),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const Divider(height: 1, indent: 16, endIndent: 16),
-          SwitchListTile(
-            key: const ValueKey('playlistResumeSwitch'),
-            dense: true,
-            secondary: Icon(_resumeIcon(playlist.resumeEnabled)),
-            title: Text(l10n.playlistResumeTitle),
-            subtitle: Text(l10n.playlistResumeDescription),
-            value: playlist.resumeEnabled,
-            onChanged: (value) => playlist.resumeEnabled = value,
-          ),
+            const Divider(height: 1, indent: 16, endIndent: 16),
+            SwitchListTile(
+              key: const ValueKey('playlistResumeSwitch'),
+              dense: true,
+              secondary: Icon(_resumeIcon(playlist.resumeEnabled)),
+              title: Text(l10n.playlistResumeTitle),
+              subtitle: Text(l10n.playlistResumeDescription),
+              value: playlist.resumeEnabled,
+              onChanged: (value) => playlist.resumeEnabled = value,
+            ),
+          ],
         ],
       ),
       child: widget.child,

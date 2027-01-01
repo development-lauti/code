@@ -321,8 +321,7 @@ void main() {
       await pumpLauti(tester, LautiCardPage(lauti: lauti));
 
       expect(
-          find.text(
-              "This device has no NFC reader, so cards can't be scanned."),
+          find.textContaining("NFC isn't available on this device"),
           findsOneWidget);
     });
 
@@ -751,7 +750,7 @@ void main() {
       expectFabVisible(tester, fab, true);
     });
 
-    testWidgets('Scenario: the button is back when the open panel goes away',
+    testWidgets('Scenario: the open panel survives the last item going away',
         (tester) async {
       final playlist = await givenEditor(tester, seed: (p) => aLocalMedia(p));
       await tester.tap(find.byKey(const ValueKey('playlistSettingsHeader')));
@@ -761,23 +760,25 @@ void main() {
       // E.g. a sync removes the last item.
       await real(tester, () => playlist.deleteMedia(playlist.media.first));
       await tester.pumpAndSettle();
-      expect(
-          find.byKey(const ValueKey('playlistSettingsHeader')), findsNothing);
+      // The panel stays for the card type, without the playback settings.
+      expect(find.byKey(const ValueKey('playlistSummarySort')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('playlistSettingsHeader')));
+      await tester.pumpAndSettle();
       expectFabVisible(tester, find.byIcon(Icons.add), true);
     });
 
-    testWidgets('Scenario: an empty playlist hides the playback panel',
+    testWidgets('Scenario: an empty playlist hides the playback settings',
         (tester) async {
       await givenEditor(tester);
-      expect(
-          find.byKey(const ValueKey('playlistSettingsHeader')), findsNothing);
+      expect(find.byKey(const ValueKey('playlistSummaryType')), findsOneWidget);
+      expect(find.byKey(const ValueKey('playlistSummarySort')), findsNothing);
     });
 
-    testWidgets('Scenario: a Record slot hides the playback panel',
+    testWidgets('Scenario: a Record slot hides the playback settings',
         (tester) async {
       await givenEditor(tester, seed: (p) => aRecordPlaceholder(p));
-      expect(
-          find.byKey(const ValueKey('playlistSettingsHeader')), findsNothing);
+      expect(find.byKey(const ValueKey('playlistSummaryType')), findsOneWidget);
+      expect(find.byKey(const ValueKey('playlistSummarySort')), findsNothing);
     });
 
     testWidgets('Scenario: the playback panel sets order, repeat and resume',
@@ -800,12 +801,6 @@ void main() {
       expect(summaryText('playlistSummaryResume', 'Off'), findsOneWidget);
       expect(summaryIcon('playlistSummaryResume', Icons.bookmark_border),
           findsOneWidget);
-      // Repeat sits in the middle of the header.
-      final header =
-          tester.getRect(find.byKey(const ValueKey('playlistSettingsHeader')));
-      final repeat =
-          tester.getRect(find.byKey(const ValueKey('playlistSummaryRepeat')));
-      expect(repeat.center.dx, closeTo(header.center.dx, 12));
       Rect iconRect(String key, IconData icon) =>
           tester.getRect(summaryIcon(key, icon));
       final repeatIconOff =
@@ -822,9 +817,11 @@ void main() {
       expect(inPanel('Order'), findsOneWidget);
       expect(inPanel('Repeat'), findsWidgets); // heading and the option
       expect(inPanel('Resume'), findsOneWidget);
-      await real(tester,
-          () => tester.tap(find.byKey(const ValueKey('playlistSort-shuffle'))));
       // The panel scrolls when it doesn't fit the screen.
+      final shuffle = find.byKey(const ValueKey('playlistSort-shuffle'));
+      await tester.ensureVisible(shuffle);
+      await tester.pumpAndSettle();
+      await real(tester, () => tester.tap(shuffle));
       final repeatTile = find.byKey(const ValueKey('playlistRepeat-repeat'));
       await tester.ensureVisible(repeatTile);
       await tester.pumpAndSettle();

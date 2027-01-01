@@ -13,6 +13,7 @@ import 'package:lauti/onboarding/onboarding_service.dart';
 import 'package:lauti/stats/stats_service.dart';
 import 'package:lauti/storage/lauti_repository.dart';
 import 'package:lauti/sync/ui/coupling_ui.dart';
+import 'package:lauti/widgets/lauti_bottom_sheet.dart';
 import 'package:lauti/widgets/pinned_settings_panel.dart';
 
 class LautiSet {
@@ -22,6 +23,8 @@ class LautiSet {
   List<LautiCard> cards = [];
   final List<Function()> _onModified = [];
   final List<void Function()> _onCardDigested = [];
+  String? _linkingCardId;
+  void Function(LautiCard? usedBy)? _onLinkAttempt;
   final Lauti lauti;
   bool _isLoaded = false;
   String? _currentlyPlayingCardId;
@@ -86,6 +89,8 @@ class LautiSet {
   void onCardAttached(String cardId) {
     if (lauti.mode == LautiMode.kid) {
       _playMedia(cardId);
+    } else if (_linkingCard case final card?) {
+      _linkCard(card, cardId);
     } else {
       _digestCard(cardId);
     }
@@ -249,8 +254,70 @@ class LautiSet {
       return;
     }
 
-    // New card
-    LautiCard card = LautiCard.create(set: this, cardId: cardId);
+    _addCard(LautiCard.create(set: this, cardId: cardId));
+  }
+
+  /// Adds an empty card that has no NFC tag (yet, see [startLinking]).
+  void addVirtualCard() => _addCard(LautiCard.createVirtual(set: this));
+
+  /// Whether a virtual card of this set waits for its tag. The next tag
+  /// attached in parent mode is then linked to it instead of adding a card.
+  bool get isLinking => _linkingCard != null;
+
+  LautiCard? get _linkingCard => _linkingCardId == null
+      ? null
+      : cards
+          .where((c) => c.isVirtual && c.cardId == _linkingCardId)
+          .firstOrNull;
+
+  /// Waits for a tag for the virtual card [cardId] until it is linked or
+  /// [stopLinking] is called. [onAttempt] is called for every tag: with null
+  /// once the card is linked, or with the card of this set that already uses
+  /// the tag (then the virtual card keeps waiting).
+  void startLinking(String cardId, void Function(LautiCard? usedBy) onAttempt) {
+    _linkingCardId = cardId;
+    _onLinkAttempt = onAttempt;
+  }
+
+  void stopLinking() {
+    _linkingCardId = null;
+    _onLinkAttempt = null;
+  }
+
+  void _linkCard(LautiCard card, String tagId) {
+    final onAttempt = _onLinkAttempt;
+    final usedBy = cards.where((c) => c.cardId == tagId).firstOrNull;
+    if (usedBy == null) {
+      stopLinking();
+      _relink(card, () => card.linkToTag(tagId));
+      cards.sort((a, b) => -a.lastAttached.compareTo(b.lastAttached));
+      _raiseOnModified();
+      _raiseOnCardDigested();
+    }
+    onAttempt?.call(usedBy);
+  }
+
+  /// Removes the tag from the card [cardId], which becomes virtual. The tag
+  /// is free again: attaching it adds a new card.
+  void unlinkCard(String cardId) {
+    final card = cards.where((c) => c.cardId == cardId).firstOrNull;
+    if (card == null || card.isVirtual) return;
+    _relink(card, card.unlinkFromTag);
+    _raiseOnModified();
+  }
+
+  /// Runs [change], which gives [card] another id, and updates what refers
+  /// to the card by its id.
+  void _relink(LautiCard card, Future<void> Function() change) {
+    final oldCardId = card.cardId;
+    unawaited(change());
+    lauti.history.relinkCard(setId, oldCardId, card.cardId);
+    if (_currentlyPlayingCardId == oldCardId) {
+      _currentlyPlayingCardId = card.cardId;
+    }
+  }
+
+  void _addCard(LautiCard card) {
     cards.insert(0, card);
     cards.sort((a, b) => -a.lastAttached.compareTo(b.lastAttached));
     unawaited(_saveNewCard(card));
@@ -444,19 +511,48 @@ class _LautiSetWidgetState extends State<LautiSetWidget> {
   }
 }
 
+/// App bar button that adds a virtual card to the set being shown.
+class AddVirtualCardButton extends StatelessWidget {
+  final Lauti lauti;
+  const AddVirtualCardButton({super.key, required this.lauti});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        key: const ValueKey('add-virtual-card'),
+        icon: const Icon(Icons.add),
+        tooltip: AppLocalizations.of(context)!.tooltipAddVirtualCard,
+        onPressed: () => lauti.currentSet.addVirtualCard(),
+      );
+}
+
 /// Validates preconditions and switches [lautiSet]'s [Lauti] into Kids Mode.
 /// Shared by the Start Kids Mode FAB on every page that displays a set.
-void startKidsMode(BuildContext context, LautiSet lautiSet) {
+Future<void> startKidsMode(BuildContext context, LautiSet lautiSet) async {
   if (lautiSet.cards.isEmpty) {
     Message(AppLocalizations.of(context)!.msgNoCardsInSet)
         .showSnackBar(context);
     return;
   }
-  final hasAnyMedia = lautiSet.cards.any((c) => c.playlist.media.isNotEmpty);
-  if (!hasAnyMedia) {
+  final playable =
+      lautiSet.cards.where((c) => c.playlist.media.isNotEmpty).toList();
+  if (playable.isEmpty) {
     Message(AppLocalizations.of(context)!.msgNoMediaInSet)
         .showSnackBar(context);
     return;
+  }
+  // Virtual cards can only be started from the card list, so without it the
+  // child would have nothing to play.
+  if (lautiSet.kidsModeControls != KidsModeControls.list &&
+      playable.every((c) => c.isVirtual)) {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showConfirmSheet(
+      context,
+      title: l10n.kidsModeVirtualOnlyTitle,
+      body: l10n.kidsModeVirtualOnlyBody,
+      confirmLabel: l10n.kidsModeVirtualOnlyConfirm,
+    );
+    if (!confirmed) return;
+    lautiSet.kidsModeControls = KidsModeControls.list;
   }
   unawaited(OnboardingService.instance.markKidsModeStarted());
   lautiSet.markKidsModeStarted();

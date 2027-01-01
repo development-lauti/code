@@ -146,7 +146,7 @@ void main() {
         (tester) async {
       await givenHome(tester, cards: ['card-1']);
 
-      expect(find.textContaining('Card detected'), findsOneWidget);
+      expect(find.textContaining('Card added'), findsOneWidget);
       expect(find.byKey(const ValueKey('tour-step-area')), findsOneWidget);
     });
 

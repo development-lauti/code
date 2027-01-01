@@ -1,0 +1,2 @@
+Neu: virtuelle Karten. Mit + eine Karte ohne NFC-Tag hinzufügen. Den NFC-Tag kannst du später auf der Seite der Karte verknüpfen und auch wieder entfernen.
+Die Kartenliste im Kindermodus ist jetzt alphabetisch sortiert.

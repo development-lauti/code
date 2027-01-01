@@ -248,7 +248,7 @@ required (all HTTP mocked, in-memory SQLite). Run on Linux host; keep test runs 
   - Layout: password, then list, then controls; the controls are upright.
   - Always dark.
   - A tap plays the card like attaching it, with the set's volume, counter and `currentlyPlayingCard`, and opens nothing.
-  - The order is stable while playing.
+  - Alphabetical order (ignoring case and accents, numbers by value), stable while playing.
   - A swipe does nothing.
   - The transport buttons work.
 - `home_page_test`: the pinned `KidsModeSettingsPanel` (hidden on an empty set). The collapsed summary shows the choice and the volume. When opened, the panel floats over the cards (they don't move), switches between all three choices and changes `maxVolume`. Tapping beside it closes it. The ⋮ menu has no slider anymore. `export_import_test` round-trips the list choice.
@@ -262,3 +262,9 @@ required (all HTTP mocked, in-memory SQLite). Run on Linux host; keep test runs 
 - `lauti_set_test`: a Kids Mode double-tap restart plays `fromStart`; a normal attach doesn't.
 - `export_import_test` and `sync/playlist_settings_snapshot_test`: both round-trip repeat and resume; defaults keep the old snapshot signature.
 - Not unit-tested: the resume bookkeeping inside `LautiAudio` (needs a real `AudioPlayer`); check it by hand on a device.
+
+## Virtual cards notes
+- New `virtual_cards_test.dart`: adding and reloading, linking (playlist, counter and history kept; used tag refused;
+  cancelled), removing a tag, the plus button and mark, the link sheet, no NFC, and the Kids Mode sheet for sets with
+  only virtual cards.
+- The waves in `NfcWaves` never settle: while the link sheet is open, use `pump(duration)` instead of `pumpAndSettle()`.

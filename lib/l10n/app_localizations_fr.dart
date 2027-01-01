@@ -75,9 +75,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get kidsModeVolumeCaption => 'Volume';
 
   @override
-  String get playlistSettingsTitle => 'Lecture';
-
-  @override
   String get playlistOrderCaption => 'Ordre';
 
   @override
@@ -262,7 +259,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get msgNoCardsInSet =>
-      'Tu n\'as aucune carte dans ce set. Approche un tag NFC du haut de ton téléphone pour le scanner. Une fois scanné, le tag apparaîtra ici comme une carte.';
+      'Tu n\'as aucune carte dans ce set. Approche un tag NFC du haut de ton téléphone pour le scanner. Une fois scanné, le tag apparaîtra ici comme une carte. Pas de tag sous la main ? Touche + en haut pour ajouter une carte virtuelle.';
 
   @override
   String get msgNoPasswordMaintained =>
@@ -438,7 +435,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get textNfcNotAvailable =>
-      'Cet appareil n\'a pas de lecteur NFC, les cartes ne peuvent pas être scannées.';
+      'Le NFC n\'est pas disponible sur cet appareil, les cartes ne peuvent pas être scannées. Touche + en haut pour ajouter des cartes virtuelles.';
 
   @override
   String get textMusicServerNotConfigured => 'Non configuré';
@@ -531,7 +528,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tourStepAssignAudio =>
-      'Carte détectée ! Touche la carte pour l\'ouvrir, ajoute un fichier audio, puis reviens ici.';
+      'Carte ajoutée ! Touche la carte pour l\'ouvrir, ajoute un fichier audio, puis reviens ici.';
 
   @override
   String get tourStepStartKidsMode =>
@@ -749,4 +746,79 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get textShowCardIdDescription =>
       'Affiche un ID court sous chaque carte dans la liste.';
+
+  @override
+  String get tooltipAddVirtualCard => 'Ajouter une carte virtuelle';
+
+  @override
+  String get textVirtualCard => 'Virtuelle';
+
+  @override
+  String get textLinkCardWaiting => 'Approche un tag NFC du téléphone';
+
+  @override
+  String get snackbarCardLinked => 'Carte associée au tag NFC';
+
+  @override
+  String textTagInUse(String name) {
+    return 'Ce tag NFC appartient déjà à « $name ». Essaie-en un autre.';
+  }
+
+  @override
+  String get kidsModeVirtualOnlyTitle => 'Passer les commandes sur « Écran » ?';
+
+  @override
+  String get kidsModeVirtualOnlyBody =>
+      'Dans ce set, seules des cartes virtuelles ont du son. En mode enfant, elles ne peuvent être lancées que depuis la liste des cartes, avec les commandes « Écran ».';
+
+  @override
+  String get kidsModeVirtualOnlyConfirm => 'Changer et démarrer';
+
+  @override
+  String get textLinkCardTitle => 'Associer à un tag NFC';
+
+  @override
+  String get textLinkCardKeeps =>
+      'Le tag lancera alors cette carte. Son contenu audio ne change pas.';
+
+  @override
+  String get snackbarLinkNeedsNfc =>
+      'Il faut le NFC pour associer un tag. Active-le dans les réglages de ton téléphone, s\'il en est équipé.';
+
+  @override
+  String get textUnlinkCardTitle => 'Retirer le tag NFC ?';
+
+  @override
+  String get textUnlinkCardBody =>
+      'Le tag ne lancera plus cette carte. Elle reste une carte virtuelle avec tout son contenu audio, et tu peux lui associer un tag à tout moment.';
+
+  @override
+  String get buttonUnlinkCard => 'Retirer';
+
+  @override
+  String get snackbarCardUnlinked =>
+      'Tag NFC retiré, la carte est maintenant virtuelle';
+
+  @override
+  String get textCardIsVirtual => 'Carte virtuelle';
+
+  @override
+  String get textCardHasTag => 'Carte NFC';
+
+  @override
+  String get cardSettingsTitle => 'Carte';
+
+  @override
+  String get cardTypeCaption => 'Type';
+
+  @override
+  String get cardTypeNfcShort => 'NFC';
+
+  @override
+  String get cardTypeNfcDescription =>
+      'Lancée quand son tag est approché du téléphone';
+
+  @override
+  String get cardTypeVirtualDescription =>
+      'Sans tag ; les enfants la choisissent dans la liste à l\'écran';
 }
