@@ -1,6 +1,6 @@
 # Coverage
 
-**Current (1.0.3+62): 85.0 % (5205 / 6126 lines)** — run `scripts/coverage.sh` (threshold 80 %, excludes generated code,
+**Current (1.0.12+71): 86.1 % (6017 / 6992 lines)** — run `scripts/coverage.sh` (threshold 80 %, excludes generated code,
 l10n, third_party and `coverage:ignore-file` platform glue). Per-file numbers and known gaps: `docs/TEST_PLAN.md` → Step 6 notes.
 The table below is the historical Step 0 baseline.
 

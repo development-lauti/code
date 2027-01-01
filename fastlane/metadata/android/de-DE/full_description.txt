@@ -1,29 +1,37 @@
-Lauti verwandelt jede NFC-Karte in eine Play-Taste für die Lieblingsgeschichten, Musik und Podcasts deines Kindes. Kein Bildschirm, keine Menüs, keine Werbung – einfach Karte auflegen und zuhören.
+Lauti verwandelt jede NFC-Karte in eine Play-Taste für die Lieblingsgeschichten, Musik und Podcasts deines Kindes. Einfach Karte ans Handy halten und zuhören. Keine Werbung, kein Konto, kein Tracking.
 
 SO FUNKTIONIERT'S
-Verknüpfe eine physische NFC-Karte oder ein NFC-Tag mit einer Wiedergabeliste. Im Kindermodus startet die Wiedergabe sofort, sobald eine verknüpfte Karte aufgelegt wird – ganz ohne weitere Bedienung. Eltern verwalten Karten, Wiedergabelisten und Einstellungen im normalen App-Bereich, geschützt durch ein einfaches 4-Tasten-Passwort.
+Verknüpfe eine NFC-Karte oder einen NFC-Sticker mit deinem eigenen Audio. Im Kindermodus spielt eine verknüpfte Karte los, sobald sie das Handy berührt. Karten und Einstellungen verwaltest du im normalen App-Bereich, geschützt durch ein einfaches 4-Tasten-Passwort.
 
-BILDSCHIRMFREIES HÖREN
-Im Mittelpunkt von Lauti steht der Kindermodus: eine Vollbild-Sperre ohne Ablenkung, auf der nur das Nötigste sichtbar ist. Kinder können selbstständig ihre eigenen Hörinhalte auswählen und abspielen, ohne unbeaufsichtigten Zugriff auf ein Smartphone oder Tablet zu haben.
+EIN KINDERMODUS, DER MITWÄCHST
+Wähle für jedes Set die passende Bedienung:
+- NFC-Karten – nichts zum Herumspielen am Bildschirm, nur Karten starten die Wiedergabe
+- Audiotasten – große Tasten zum Pausieren und Weiterspringen
+- Bildschirm – größere Kinder wählen ihre Karten aus einer einfachen Liste
 
-FLEXIBLE AUDIOQUELLEN
-- Lokale Dateien – füge Audiodateien hinzu, die bereits auf deinem Gerät gespeichert sind
-- RSS-/Podcast-Feeds – die neueste oder eine zufällige Folge wird automatisch abgespielt
-- Musikserver – verbinde dich mit deinem eigenen Subsonic-kompatiblen Server (Navidrome, Airsonic, Gonic u. a.) und streame deine persönliche Musikbibliothek
-- Rekorder – nimm eigene Sprachnachrichten auf, etwa einen Gutenachtgruß oder eine Geschichte, direkt im Kindermodus (wenn von den Eltern aktiviert); die Karte spielt die Aufnahme danach ab
+KEIN NFC? KEIN PROBLEM
+Füge virtuelle Karten hinzu, die kein NFC brauchen. Dein Kind startet sie am Bildschirm, und du kannst sie später mit einem NFC-Tag verknüpfen.
 
-ORGANISATION MIT SETS
-Fasse Karten in thematischen Sets zusammen – „Gute-Nacht-Geschichten“, „Autofahrten“, „Lernen“ – jeweils mit eigener maximaler Lautstärke, Wiedergabereihenfolge (der Reihe nach oder zufällig) und Wiederholungsmodus.
+DEIN AUDIO
+- Lokale Dateien – Audiodateien, die schon auf deinem Gerät sind
+- Podcasts – nach Titel suchen oder einen Feed-Link einfügen; die Karte spielt die neueste oder eine zufällige Folge
+- Musikserver – verbinde deinen eigenen Subsonic-kompatiblen Server (Navidrome, Airsonic, Gonic u. a.) und speichere die Songs auf Wunsch auf dem Gerät
 
-ELTERNFUNKTIONEN
+Jede Karte spielt der Reihe nach oder zufällig, einmal oder in Wiederholung, und macht auf Wunsch dort weiter, wo sie aufgehört hat.
+
+SETS FÜR JEDE GELEGENHEIT
+Fasse Karten zu Sets zusammen, etwa „Gute Nacht“ oder „Autofahrt“, jedes mit eigener Bedienung und maximaler Lautstärke.
+
+EIN SET AUF MEHREREN HANDYS
+Kopple ein Set zwischen Handys im selben WLAN, damit beide Eltern oder die Großeltern dieselben Karten haben. Alles geht direkt von Handy zu Handy, verschlüsselt und ohne Cloud. Oder teile ein Set als Datei.
+
+FÜR ELTERN
 - 4-Tasten-Passwort zum Verlassen des Kindermodus
-- Maximale Lautstärke pro Set, damit es nie zu laut wird
-- Vollständiger Wiedergabeverlauf mit wöchentlichen Top 5, damit du immer weißt, was gehört wurde
+- Kiosk-Modus, damit dein Kind die App nicht über die Home- oder Zurück-Taste verlässt
+- Maximale Lautstärke pro Set
+- Verlauf der letzten 7 Tage mit Top 5
 
 DATENSCHUTZ VON ANFANG AN
-Lauti funktioniert für lokale Dateien vollständig offline, ganz ohne Konto, ohne Werbung und ohne jegliches Tracking oder Analyse-Tools. Von dir angelegte Daten (Karten, Wiedergabelisten, Verlauf) bleiben auf deinem Gerät. Eine Internetverbindung wird nur genutzt, wenn du einen Podcast-Feed einbindest, deinen eigenen Musikserver verbindest oder freiwillig über Ko-fi spendest. Details findest du in unserer vollständigen Datenschutzerklärung.
+Karten, Wiedergabelisten und Verlauf bleiben auf deinem Gerät. Ins Internet geht Lauti nur für Dinge, die du selbst nutzt: Podcasts und die Podcast-Suche, deinen eigenen Musikserver oder eine freiwillige Spende. Details findest du in der Datenschutzerklärung.
 
-FÜR WEN GEEIGNET
-Für Eltern, die ihren Kindern Selbstständigkeit im Umgang mit Hörinhalten geben möchten – ganz ohne Bildschirm. Perfekt für Gute-Nacht-Geschichten, Autofahrten, ruhige Momente und um die Freude am Zuhören zu fördern.
-
-Lauti wird mit viel Liebe entwickelt und stetig verbessert. Feedback und Anregungen sind jederzeit willkommen.
+Lauti ist kostenlos, Open Source und wird mit viel Liebe entwickelt. Feedback und Anregungen sind jederzeit willkommen.
